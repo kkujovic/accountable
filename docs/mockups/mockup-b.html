@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Mockup B: Focus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<style>
+  :root {
+    --page: #F0F4F5; --panel: #fff; --ink: #073B4C; --muted: #53707A; --soft: #F4F7F8;
+    --sea: #06D6A0; --sea-ink: #047A5B; --sea-tint: #E1F9F2;
+    --mari-ink: #8A5A00; --cer-ink: #0E7596; --rasp: #EF476F; --rasp-ink: #C9284F; --rasp-tint: #FDE7EC;
+    --sans: "Instrument Sans", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #DCE4E6; font-family: var(--sans); color: var(--ink); font-size: 14px; padding: 32px 0; }
+  .caption { width: 1440px; margin: 0 auto 12px; font: 500 13px var(--sans); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .frame { width: 1440px; min-height: 900px; margin: 0 auto 48px; background: var(--page); display: grid; grid-template-columns: 80px 1fr; border-radius: 20px; overflow: hidden; }
+
+  .rail { background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 0; }
+  .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--sea); display: grid; place-items: center; font-weight: 700; font-size: 18px; margin-bottom: 18px; }
+  .rail .n { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--muted); position: relative; }
+  .rail .n.on { background: var(--sea-tint); color: var(--sea-ink); }
+  .rail .n span { position: absolute; top: 54px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .rail .n { margin-bottom: 14px; }
+  .rail .me { margin-top: auto; width: 40px; height: 40px; border-radius: 50%; background: #FFF6E3; color: var(--mari-ink); display: grid; place-items: center; font-weight: 700; }
+
+  main { padding: 26px 36px 40px; min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .top h1 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .top h1 em { font: 400 26px var(--serif); color: var(--muted); margin-left: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 0; font: 600 14px var(--sans); background: var(--sea); color: var(--ink); }
+  .btn.ghost { background: var(--panel); }
+  .search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; background: var(--panel); border-radius: 12px; color: var(--muted); width: 280px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+
+  .panel { background: var(--panel); border-radius: 20px; padding: 24px 26px; }
+  h2 { font-size: 16px; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .mono { font-family: var(--mono); }
+
+  .hero { display: grid; grid-template-columns: 330px 1fr; gap: 36px; margin-bottom: 20px; }
+  .big { font: 600 44px var(--mono); letter-spacing: -.04em; margin: 10px 0 2px; }
+  .big small { font-size: 15px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+  .stats { margin-top: 26px; display: grid; gap: 10px; }
+  .stat { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--soft); }
+  .stat .l { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .stat .l i { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-style: normal; }
+  .stat .v { font: 600 16px var(--mono); }
+  .stat .v small { font-size: 11px; color: var(--muted); margin-left: 3px; }
+  .delta { font: 600 11px var(--mono); color: var(--rasp-ink); background: var(--rasp-tint); padding: 2px 7px; border-radius: 999px; margin-left: 8px; }
+  .charthead { display: flex; justify-content: space-between; align-items: baseline; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .strip { margin-bottom: 20px; }
+  .strip .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+  .strip .figs { display: flex; gap: 36px; text-align: right; }
+  .strip .figs .n { font: 600 24px var(--mono); letter-spacing: -.02em; }
+  .strip .figs .n small { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .seg { display: flex; gap: 4px; height: 56px; }
+  .seg > div { border-radius: 12px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; position: relative; overflow: hidden; }
+  .seg .exp { position: absolute; left: 0; bottom: 0; height: 6px; background: rgba(7,59,76,.35); }
+  .seg b { font-size: 14px; font-weight: 600; }
+  .seg span { font: 600 14px var(--mono); }
+  .seglab { display: flex; gap: 4px; margin-top: 10px; }
+  .seglab > div { font: 500 12px var(--mono); color: var(--muted); padding: 0 14px; }
+
+  .three { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap: 20px; }
+  .group { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+  .group.red { color: var(--rasp-ink); }
+  .fu { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: start; padding: 8px 0; }
+  .box { width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px #B9C9CE; margin-top: 1px; }
+  .fu .t { font-weight: 500; line-height: 1.35; }
+  .fu .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .fu .d { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; }
+  .fu .d.red { color: var(--rasp-ink); font-weight: 600; }
+  .feed { position: relative; margin-top: 14px; }
+  .feed::before { content: ""; position: absolute; left: 15px; top: 10px; bottom: 10px; width: 2px; background: #EDF2F3; }
+  .ev { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 7px 0; position: relative; }
+  .ev .ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 4px #fff; }
+  .ev .t { line-height: 1.35; }
+  .ev .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* Board */
+  .summary { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin-bottom: 18px; }
+  .summary .figs { display: flex; gap: 28px; }
+  .summary .n { font: 600 26px var(--mono); letter-spacing: -.03em; }
+  .summary .n small { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .mini { display: flex; gap: 3px; height: 12px; }
+  .mini div { border-radius: 4px; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, .82fr)); gap: 12px; align-items: start; }
+  .col { background: var(--panel); border-radius: 18px; padding: 14px 12px 12px; }
+  .ch { padding: 2px 4px 12px; }
+  .ch .name { display: flex; align-items: center; gap: 8px; }
+  .tag { padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+  .ch .cnt { margin-left: auto; font: 600 12px var(--mono); color: var(--muted); }
+  .ch .v { font: 600 18px var(--mono); letter-spacing: -.02em; margin-top: 12px; }
+  .ch .e { font: 500 11px var(--mono); color: var(--muted); }
+  .share { height: 4px; border-radius: 4px; background: var(--soft); margin-top: 10px; overflow: hidden; }
+  .share div { height: 100%; border-radius: 4px; }
+  .card { background: var(--soft); border-radius: 14px; padding: 12px; margin-top: 8px; }
+  .card .v { display: flex; align-items: center; justify-content: space-between; }
+  .card .v b { font: 600 16px var(--mono); letter-spacing: -.02em; }
+  .card .nm { font-weight: 600; margin: 6px 0 2px; line-height: 1.3; }
+  .card .org { font-size: 12px; color: var(--muted); }
+  .card .f { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .card .date { font: 500 11.5px var(--mono); color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .late { display: inline-flex; align-items: center; gap: 4px; background: var(--rasp-tint); color: var(--rasp-ink); padding: 2px 8px; border-radius: 999px; font: 600 11px var(--sans); white-space: nowrap; }
+  .av { width: 24px; height: 24px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 600 10px var(--sans); }
+  .card.mini-card { padding: 10px 12px; }
+  .card.mini-card .nm { margin: 0; font-size: 13px; }
+  .reason { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 4px; }
+  .add { margin-top: 8px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-weight: 500; font-size: 13px; box-shadow: inset 0 0 0 1.5px #E1E8EA; }
+  .card.drag { background: #fff; transform: rotate(-2deg); box-shadow: 0 20px 44px rgba(7,59,76,.24); }
+  .slot { height: 104px; border-radius: 14px; margin-top: 8px; background: var(--sea-tint); box-shadow: inset 0 0 0 2px rgba(6,214,160,.6); }
+  .more { text-align: center; font-size: 12px; color: var(--muted); padding: 10px 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="caption">Mockup B · Focus · Dashboard</div>
+<div class="frame">
+  <aside class="rail" data-on="dashboard"></aside>
+  <main>
+    <div class="top">
+      <h1>Dashboard<em>Friday, 11 December</em></h1>
+      <div class="row"><div class="search" id="s1"></div><button class="btn ghost" id="b-log"></button><button class="btn" id="b-add"></button></div>
+    </div>
+
+    <div class="panel hero">
+      <div>
+        <h2>Revenue won</h2>
+        <div class="muted">Last 6 months, July to December</div>
+        <div class="big" id="rev6"></div>
+        <div class="muted">from 25 deals won</div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div>
+        <div class="charthead"><div></div><div class="legend"><span><i style="background:#06D6A0"></i>Revenue won</span><span><i style="background:#FFC145"></i>Deals won</span></div></div>
+        <div id="combo"></div>
+      </div>
+    </div>
+
+    <div class="panel strip">
+      <div class="head">
+        <div><h2>Open pipeline by stage</h2><div class="muted" style="margin-top:3px">Bar width is value. The dark line along the bottom is expected revenue.</div></div>
+        <div class="figs" id="stripfigs"></div>
+      </div>
+      <div class="seg" id="seg"></div>
+      <div class="seglab" id="seglab"></div>
+    </div>
+
+    <div class="three">
+      <div class="panel"><h2>Sales funnel</h2><div class="muted" style="margin-top:3px">Value reaching each stage, last 6 months</div><div id="funnel"></div></div>
+      <div class="panel"><div class="charthead"><h2>Follow-ups</h2><span class="muted">7 to do</span></div><div id="fu"></div></div>
+      <div class="panel"><div class="charthead"><h2>Recent activity</h2><span class="muted">View all</span></div><div class="feed" id="feed"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="caption">Mockup B · Focus · Pipeline</div>
+<div class="frame">
+  <aside class="rail" data-on="pipeline"></aside>
+  <main>
+    <div class="top">
+      <h1>Pipeline<em>22 open deals</em></h1>
+      <div class="row"><div class="search" id="s2"></div><button class="btn" id="b-add2"></button></div>
+    </div>
+    <div class="panel summary">
+      <div class="figs" id="sumfigs"></div>
+      <div><div class="mini" id="mini"></div><div class="muted" style="margin-top:8px">Share of open value by stage</div></div>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script>
+const M = window.MOCK, I = window.ICON;
+const tint = { call: ["#E3F1F6", "#0E7596"], email: ["#FFF6E3", "#8A5A00"], note: ["#FEEFEA", "#B4502F"], stage: ["#E1F9F2", "#047A5B"] };
+
+document.querySelectorAll(".rail").forEach((el) => {
+  const on = el.dataset.on;
+  const items = [["dashboard", "dashboard", "Home"], ["building", "orgs", "Orgs"], ["users", "contacts", "Contacts"], ["briefcase", "deals", "Deals"], ["kanban", "pipeline", "Pipeline"]];
+  el.innerHTML = `<div class="mark">A</div>` + items.map(([i, k, l]) => `<div class="n ${k === on ? "on" : ""}">${I(i, 20)}<span>${l}</span></div>`).join("") + `<div class="me">JE</div>`;
+});
+["s1", "s2"].forEach((id) => (document.getElementById(id).innerHTML = I("search", 16) + "Search Accountable"));
+document.getElementById("b-log").innerHTML = I("note", 16) + "Log activity";
+document.getElementById("b-add").innerHTML = I("plus", 16) + "Add deal";
+document.getElementById("b-add2").innerHTML = I("plus", 16) + "Add deal";
+
+document.getElementById("rev6").innerHTML = `${M.money(M.kpi.revenue6)}<small>USD</small>`;
+const stat = (icon, bg, fg, label, v) => `<div class="stat"><div class="l"><i style="background:${bg};color:${fg}">${I(icon, 15)}</i>${label}</div><div class="v">${v}</div></div>`;
+document.getElementById("stats").innerHTML =
+  stat("calendar", "#E1F9F2", "#047A5B", "This month so far", `${M.money(M.kpi.monthRevenue)}<span class="delta">−47%</span>`) +
+  stat("briefcase", "#E3F1F6", "#0E7596", "Open pipeline", `${M.money(M.openValue)}`) +
+  stat("target", "#FFF6E3", "#8A5A00", "Expected revenue", `${M.money(M.openExpected)}`) +
+  stat("check", "#FEEFEA", "#B4502F", "Win rate", `${M.kpi.winRate}%<small>25 of 37</small>`);
+
+// Line chart above, bar chart below, sharing months.
+(() => {
+  const W = 900, L = 60, R = 20, lineH = 250, barTop = 290, barH = 90, max = 350000;
+  const x = (i) => L + 40 + (i * (W - L - R - 80)) / 5;
+  const y = (v) => 20 + (1 - v / max) * (lineH - 40);
+  const pts = M.months.map((m, i) => [x(i), y(m.rev)]);
+  const curve = pts.map((p, i) => (i ? `C${(pts[i - 1][0] + p[0]) / 2},${pts[i - 1][1]} ${(pts[i - 1][0] + p[0]) / 2},${p[1]} ${p[0]},${p[1]}` : `M${p[0]},${p[1]}`)).join(" ");
+  let s = `<defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".28"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient></defs>`;
+  for (let v = 0; v <= 300000; v += 100000) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#EDF2F3"/><text x="${L - 12}" y="${y(v) + 4}" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#53707A">${v ? "$" + v / 1000 + "k" : "$0"}</text>`;
+  s += `<path d="${curve} L${pts[5][0]},${y(0)} L${pts[0][0]},${y(0)} Z" fill="url(#gb)"/><path d="${curve}" fill="none" stroke="#06D6A0" stroke-width="3.5" stroke-linecap="round"/>`;
+  pts.forEach((p, i) => {
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="#06D6A0" stroke-width="3"/>`;
+    s += `<text x="${p[0]}" y="${p[1] - 14}" text-anchor="middle" font-size="12" font-weight="600" font-family="JetBrains Mono" fill="#073B4C">${M.short(M.months[i].rev)}</text>`;
+  });
+  s += `<text x="${L - 12}" y="${barTop + 14}" text-anchor="end" font-size="11" font-family="Instrument Sans" fill="#53707A">Deals</text>`;
+  M.months.forEach((m, i) => {
+    const h = (m.won / 6) * barH, cx = x(i), bw = 56;
+    s += `<rect x="${cx - bw / 2}" y="${barTop + barH - h}" width="${bw}" height="${h}" rx="8" fill="${i === 5 ? "#FFE0A3" : "#FFC145"}"/>`;
+    s += `<text x="${cx}" y="${barTop + barH - h + 20}" text-anchor="middle" font-size="13" font-weight="600" font-family="JetBrains Mono" fill="#073B4C">${m.won}</text>`;
+    s += `<text x="${cx}" y="${barTop + barH + 24}" text-anchor="middle" font-size="12" font-family="Instrument Sans" fill="#53707A">${m.m}</text>`;
+  });
+  document.getElementById("combo").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${barTop + barH + 34}">${s}</svg>`;
+})();
+
+// Segmented pipeline strip
+document.getElementById("stripfigs").innerHTML =
+  `<div><div class="muted">Open value</div><div class="n">${M.money(M.openValue)}<small>USD</small></div></div>` +
+  `<div><div class="muted">Expected revenue</div><div class="n">${M.money(M.openExpected)}<small>USD</small></div></div>`;
+document.getElementById("seg").innerHTML = M.open.map((c) =>
+  `<div style="flex:${c.value};background:${c.color};color:${c.text}"><b>${c.label} · ${c.count}</b><span>${M.money(c.value)}</span><div class="exp" style="width:${c.p}%;background:${c.text === "#fff" ? "rgba(255,255,255,.6)" : "rgba(7,59,76,.45)"}"></div></div>`).join("");
+document.getElementById("seglab").innerHTML = M.open.map((c) => `<div style="flex:${c.value}">${M.money(c.expected)} expected · ${c.p}%</div>`).join("");
+
+// Funnel as stacked trapezoids
+(() => {
+  const W = 380, rowH = 52, gap = 6, max = M.funnel[0].value;
+  let s = "";
+  M.funnel.forEach((f, i) => {
+    const st = M.stageOf(f.key), w = (f.value / max) * (W - 120), nw = i < 4 ? (M.funnel[i + 1].value / max) * (W - 120) : w * 0.9;
+    const cx = (W - 120) / 2, y0 = i * (rowH + gap);
+    s += `<path d="M${cx - w / 2},${y0} L${cx + w / 2},${y0} L${cx + nw / 2},${y0 + rowH} L${cx - nw / 2},${y0 + rowH} Z" fill="${st.color}"/>`;
+    s += `<text x="${cx}" y="${y0 + 22}" text-anchor="middle" font-size="14" font-weight="600" font-family="Instrument Sans" fill="${st.text}">${st.label}</text>`;
+    s += `<text x="${cx}" y="${y0 + 41}" text-anchor="middle" font-size="14" font-weight="600" font-family="JetBrains Mono" fill="${st.text}">${M.short(f.value)}</text>`;
+    if (i) s += `<text x="${W - 6}" y="${y0 + 30}" text-anchor="end" font-size="12" font-weight="600" font-family="JetBrains Mono" fill="#53707A">${Math.round((f.value / M.funnel[i - 1].value) * 100)}%</text>`;
+  });
+  s += `<text x="${W - 6}" y="14" text-anchor="end" font-size="11" font-family="Instrument Sans" fill="#53707A">kept</text>`;
+  document.getElementById("funnel").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${5 * (rowH + gap)}" style="margin-top:20px">${s}</svg><div class="muted" style="margin-top:12px">41% of the value that entered New was won.</div>`;
+})();
+
+// Follow-ups grouped
+(() => {
+  const groups = [["Overdue", (f) => f.overdue, "red"], ["Today", (f) => f.today, ""], ["Next 7 days", (f) => !f.overdue && !f.today, ""]];
+  document.getElementById("fu").innerHTML = groups.map(([g, fn, cls]) => `<div class="group ${cls}">${g}</div>` + M.followUps.filter(fn).map((f) =>
+    `<div class="fu"><span class="box"></span><div><div class="t">${f.text}</div><div class="s">${f.on}</div></div><span class="d ${f.overdue ? "red" : ""}">${f.due}</span></div>`).join("")).join("");
+})();
+
+// Feed
+document.getElementById("feed").innerHTML = M.activity.map((a) => {
+  const [bg, fg] = tint[a.type];
+  const body = a.type === "stage"
+    ? `<div class="t"><b>${a.who}</b> moved to <span class="dot" style="background:${M.stageOf(a.to).color}"></span> ${M.stageOf(a.to).label}</div><div class="s">from ${M.stageOf(a.from).label} · ${a.on} · ${a.when}</div>`
+    : `<div class="t">${a.text}</div><div class="s">${a.type[0].toUpperCase() + a.type.slice(1)} · ${a.who} · ${a.when}</div>`;
+  return `<div class="ev"><span class="ic" style="background:${bg};color:${fg}">${I(a.type, 14)}</span><div>${body}</div></div>`;
+}).join("");
+
+// Board
+document.getElementById("sumfigs").innerHTML =
+  `<div><div class="muted">Open pipeline</div><div class="n">${M.money(M.openValue)}<small>USD</small></div></div>` +
+  `<div><div class="muted">Expected revenue</div><div class="n">${M.money(M.openExpected)}<small>USD</small></div></div>`;
+document.getElementById("mini").innerHTML = M.open.map((c) => `<div style="flex:${c.value};background:${c.color}"></div>`).join("");
+
+const ring = (p, color) => {
+  const r = 9, c = 2 * Math.PI * r;
+  return `<span style="display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);color:var(--muted)"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="${r}" fill="none" stroke="#E1E8EA" stroke-width="3"/><circle cx="11" cy="11" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${(c * p) / 100} ${c}" transform="rotate(-90 11 11)" stroke-linecap="round"/></svg>${p}%</span>`;
+};
+const card = (d, c, cls = "") => `<div class="card ${cls}"><div class="v"><b>${M.money(d.value)}</b>${ring(c.p, c.color)}</div><div class="nm">${d.name}</div><div class="org">${d.org}</div>
+  <div class="f"><span style="display:flex;gap:6px;align-items:center"><span class="date" ${d.late ? 'style="color:var(--rasp-ink);font-weight:600"' : ""}>${I("calendar", 12)}${d.close}</span>${d.late ? `<span class="late">Late ${d.late} days</span>` : ""}</span><span class="av">${M.initials(d.contact)}</span></div></div>`;
+const mini = (d) => `<div class="card mini-card"><div class="v"><b style="font-size:14px">${M.money(d.value)}</b><span class="date">${d.close}</span></div><div class="nm">${d.name}</div><div class="org">${d.org}</div>${d.reason ? `<div class="reason">“${d.reason}”</div>` : ""}</div>`;
+
+document.getElementById("board").innerHTML = M.columns.map((c) => {
+  const closed = c.p === 0 || c.p === 100;
+  const share = closed ? "" : `<div class="share"><div style="width:${(c.value / M.openValue) * 100}%;background:${c.color}"></div></div>`;
+  let cards = closed ? c.deals.map(mini) : c.deals.map((d) => card(d, c));
+  if (c.key === "negotiation") cards.splice(1, 0, `<div class="slot"></div>`);
+  if (c.key === "proposal") cards[1] = card(c.deals[1], c, "drag");
+  return `<div class="col"><div class="ch"><div class="name"><span class="tag" style="background:${c.tint};color:${c.ink}">${c.label}</span><span class="cnt">${c.count}</span></div>
+    <div class="v">${M.money(c.value)}</div><div class="e">${closed ? (c.key === "won" ? "won, all time" : "lost, all time") : M.money(c.expected) + " expected"}</div>${share}</div>
+    ${closed ? "" : `<div class="add">${I("plus", 14)}Add deal</div>`}${cards.join("")}${closed ? `<div class="more">${c.count - c.deals.length} more</div>` : ""}</div>`;
+}).join("");
+</script>
+</body>
+</html>

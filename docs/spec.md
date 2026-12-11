@@ -258,22 +258,32 @@ All under `/api`, JSON in and out. Money is integer cents, dates are `YYYY-MM-DD
 
 On `PATCH /deals/{id}`, if `stage` changes and `probability` isn't in the body, the probability becomes the new stage's. If both are sent and the new stage is open, the sent probability is kept (the user changed both in the form).
 
+### Chosen mockup
+
+The student chose **mockup C, Ledger** (`docs/mockups/mockup-c.html` and `mockup-c.png`), with one change taken from mockup A: the revenue chart is a smooth curve, not straight segments. The mockup already shows this change. The screens below describe the chosen design, and the build matches the mockup wherever this spec doesn't say otherwise.
+
+Two things in the mockup go beyond the intent and are left out of the MVP:
+
+- The "Late" and "Closing this month" filter chips above the board. The board's search box stays.
+- Trend lines under the open pipeline and expected revenue figures. Showing them would need a record of the pipeline's value each month, which the data model doesn't keep. Those two figures show a thin bar split by stage instead. Revenue won and win rate keep their trend lines, worked out from closed deals.
+
 ### Screens
 
-The app frame: a fixed sidebar on the left (232px, white panel on the `#F0F4F5` page) with the Accountable wordmark and the five sections, each with a Lucide icon; the active section gets a pale Sea Green pill with Sea Green ink text. The main area has a page header (title, a one-line summary such as "42 deals · $1,840,000 USD open", and the page's main action button on the right), then the content. Content sits in white panels with 16px rounded corners and no outline, separated by space, not lines.
+The app frame: a 256px sidebar sitting on the `#F0F4F5` page, with no panel behind it. At the top, the Accountable wordmark and the tagline "Sales, kept in order" in italic Instrument Serif. Then the five sections, each with a Lucide icon and, for Organizations, Contacts, Deals and Pipeline, a count of its records (Pipeline counts open deals) in JetBrains Mono. The active section is a white pill with a Sea Green ink icon. At the bottom, a white "Today" card lists follow-ups overdue, follow-ups due today and late deals, the overdue and late counts in Raspberry ink; each line links to where those records are.
+
+The main area has a page header: a small uppercase eyebrow line (the date on the dashboard, "22 open deals" on the pipeline), the page title in Instrument Sans 30px, and a one-line summary under it in Instrument Serif with its figures in JetBrains Mono, such as "December so far: **$141,500 USD** won from 2 deals." The page's buttons sit on the right, rounded as pills. Content sits in white panels with 18px rounded corners and no outline, separated by space, not lines.
 
 **Dashboard.** A 12-column grid.
-- Row 1: four headline cards (H1). The figure in JetBrains Mono at 32px, a label above in Instrument Sans, and a small change badge (Sea Green ink up, Raspberry ink down).
-- Row 2: the revenue line chart (H2, 8 columns), a smooth Sea Green line with a soft Sea Green area fill below it (the one gradient on the page), dots on each month, and a tooltip with the month, revenue and deal count. Beside it, the deals-won bar chart (H3, 4 columns), Marigold bars with rounded tops.
-- Row 3: the pipeline visual (H4, 6 columns), one horizontal bar per open stage in its stage color, showing value with expected revenue as a darker inner segment; and the funnel (H5, 6 columns), tapering bars from New to Won in stage colors, each labelled with its value and the share kept from the stage before.
-- Row 4: follow-ups (H7, 6 columns), a checklist with the due date as a pill ("Overdue · 3 days" in Raspberry tint, "Today", "In 4 days"); and recent activity (H6, 6 columns), a list with a round icon per type and links to the record.
-- A short Instrument Serif line under the page title gives the date, such as "Friday, 11 December".
+- Row 1: one wide panel with the four headline figures (H1), side by side. Each has a label, the figure in JetBrains Mono at 28px, and a footer line: a change badge or a short note, with a small trend line (revenue won, win rate) or stage bar (open pipeline, expected revenue) on the right.
+- Row 2: the revenue line chart (H2, 7 columns), a smooth Sea Green curve with a soft Sea Green area fill below it (the one gradient on the page). Months are labels along the bottom, the hovered month gets a pale band behind it and a filled dot, and a Midnight tooltip above the dot gives the month and the revenue in USD. Beside it, the deals-won chart (H3, 5 columns): one horizontal Marigold bar per month, with the count inside the bar and the revenue at the end of the row. The current month is a paler Marigold, since it isn't over, and a note under the chart says so.
+- Row 3: the funnel (H5, 12 columns), five arrow-shaped steps from New to Won in their stage colors, each with the stage name and its value in USD (14px or larger, so white text on Cerulean and Midnight passes the contrast rule). Under each step, the share kept from the step before ("91% kept from New").
+- Row 4: the pipeline visual (H4, 4 columns), a ring chart of open value by stage with expected revenue in the middle and a legend giving each stage's value and expected revenue; follow-ups (H7, 4 columns), each with a calendar tile for its date (Raspberry tint when overdue, Marigold tint for today), the text, how overdue or soon it is, the record it's on, and a "Done" button; and recent activity (H6, 4 columns), a list with a rounded icon per type and the record and time under each entry.
 
 **Tables (Organizations, Contacts, Deals).** One shared table component. Above the table: the search box (with a search icon, filtering as you type) and, for Contacts, the status filter as segmented pills with counts. Headings show a sort arrow when sorted. Rows are 52px with a pale hover tint, numbers right-aligned in JetBrains Mono, and Edit and Delete as icon buttons that appear on row hover and on keyboard focus. An empty search result says "No contacts match ‘xyz’" with a button to clear the search.
 
 **Record pages.** A header card with the record's name, key facts as label and value pairs, and Edit and Delete buttons. Below, a two-column layout: linked records on the left (organization page: contacts and deals tables; contact page: organization card and deals list; deal page: organization and main contact cards), and the timeline on the right with the "Log activity" button at its top. Each timeline entry has a round type icon, the description, the related record if it came from elsewhere ("on deal Acme renewal"), the time, and a follow-up pill with a done checkbox. Stage changes show as a smaller line with the two stage dots: "Moved from Proposal to Negotiation".
 
-**Pipeline.** The board header shows the open total and expected revenue in large JetBrains Mono figures. Columns sit on the grey page, each with a header: a stage color dot, the name, the count, and its value and expected revenue. Cards are white with 12px corners and a soft shadow; the value is the most prominent line. While a card is dragged it lifts with a larger shadow and a slight tilt, and a gap opens where it will land. The "Add deal" button sits at the top of each column. The Won and Lost columns have a lightly tinted header (Sea Green and Slate) to set them apart from open stages.
+**Pipeline.** The header summary gives the open total and expected revenue, with "Add deal" on the right and the search box below. Across the top of the board, one header per column: arrow-shaped for the four open stages, so they read as a flow, and rounded for Won and Lost. Each header is a pale tint of its stage color with a stage dot, the name, the count, the value and the expected revenue (Won and Lost show their totals). Won and Lost columns are a little narrower. Under each open stage's header, an "Add deal" button, then the cards, straight on the grey page with no column background. An open deal's card is white with 14px corners: the deal name, the organization, the value in JetBrains Mono at 19px, a probability bar in the stage color, then the main contact's initials and name and the close date. A late card has a "Late by N days" banner at the top in Raspberry tint, and its close date is in Raspberry ink. Won and Lost cards are compact: name, value, organization and close date, and for Lost the reason in italic Instrument Serif. While a card is dragged it lifts with a larger shadow and a slight tilt, and a Cerulean outlined gap opens where it will land.
 
 **Forms and dialogs.** Forms open in a Radix dialog over the page, 520px wide, with labels above fields, required fields marked, and Save and Cancel at the bottom right. The organization and contact fields in the deal form are searchable selects. Delete confirmations are smaller dialogs with a Raspberry Delete button and the impact text from G4. The lost reason dialog has one text field, "Save reason" and "Skip".
 
@@ -284,7 +294,7 @@ The brand skill takes priority over any general design advice.
 #### Fonts
 
 - Instrument Sans for headings, labels and body. Page titles 28px semibold, panel titles 16px semibold, body 14px.
-- Instrument Serif for the dashboard's date line and empty-state messages only.
+- Instrument Serif for the sidebar tagline, the summary line under each page title, lost reasons on the board and empty-state messages.
 - JetBrains Mono for money, percentages, counts, dates in tables and IDs.
 
 #### Colors
