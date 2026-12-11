@@ -1,0 +1,17 @@
+{
+  "_comment": "Shared by test_pipeline.py and frontend boardState.test.ts, so the board and the server agree on every move. `index` is the place in the target column after the deal has left its old place.",
+  "cases": [
+    {"name": "within a column to the top", "before": {"new": ["A", "B", "C", "D"]}, "move": {"deal": "D", "stage": "new", "index": 0}, "after": {"new": ["D", "A", "B", "C"]}},
+    {"name": "within a column to the middle", "before": {"new": ["A", "B", "C", "D"]}, "move": {"deal": "A", "stage": "new", "index": 2}, "after": {"new": ["B", "C", "A", "D"]}},
+    {"name": "within a column up to the middle", "before": {"new": ["A", "B", "C", "D"]}, "move": {"deal": "D", "stage": "new", "index": 1}, "after": {"new": ["A", "D", "B", "C"]}},
+    {"name": "within a column to the bottom", "before": {"new": ["A", "B", "C", "D"]}, "move": {"deal": "A", "stage": "new", "index": 3}, "after": {"new": ["B", "C", "D", "A"]}},
+    {"name": "within a column to its own place", "before": {"new": ["A", "B", "C"]}, "move": {"deal": "B", "stage": "new", "index": 1}, "after": {"new": ["A", "B", "C"]}},
+    {"name": "within a column, index past the end is clamped", "before": {"new": ["A", "B", "C", "D"]}, "move": {"deal": "A", "stage": "new", "index": 99}, "after": {"new": ["B", "C", "D", "A"]}},
+    {"name": "across to the top", "before": {"new": ["A", "B", "C"], "qualified": ["E", "F", "G"]}, "move": {"deal": "B", "stage": "qualified", "index": 0}, "after": {"new": ["A", "C"], "qualified": ["B", "E", "F", "G"]}},
+    {"name": "across to the middle", "before": {"new": ["A", "B", "C"], "qualified": ["E", "F", "G"]}, "move": {"deal": "B", "stage": "qualified", "index": 2}, "after": {"new": ["A", "C"], "qualified": ["E", "F", "B", "G"]}},
+    {"name": "across to the bottom", "before": {"new": ["A", "B", "C"], "qualified": ["E", "F", "G"]}, "move": {"deal": "B", "stage": "qualified", "index": 3}, "after": {"new": ["A", "C"], "qualified": ["E", "F", "G", "B"]}},
+    {"name": "across, index past the end is clamped", "before": {"new": ["A", "B", "C"], "qualified": ["E", "F", "G"]}, "move": {"deal": "C", "stage": "qualified", "index": 42}, "after": {"new": ["A", "B"], "qualified": ["E", "F", "G", "C"]}},
+    {"name": "across to an empty column", "before": {"new": ["A", "B", "C"]}, "move": {"deal": "B", "stage": "proposal", "index": 0}, "after": {"new": ["A", "C"], "proposal": ["B"]}},
+    {"name": "the last card out of a column", "before": {"negotiation": ["N"], "won": ["W"]}, "move": {"deal": "N", "stage": "won", "index": 1}, "after": {"negotiation": [], "won": ["W", "N"]}}
+  ]
+}

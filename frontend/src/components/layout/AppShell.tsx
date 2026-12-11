@@ -1,0 +1,21 @@
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router";
+import { Sidebar } from "./Sidebar";
+
+export function AppShell() {
+  const { pathname, hash } = useLocation();
+
+  // A new page starts at the top, unless the link names a spot on it (such as /#follow-ups).
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <main className="min-w-0 flex-1 pt-[30px] pr-9 pb-10 pl-5">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "name": "accountable",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n api,web,open -c cyan,green,gray \"uv run uvicorn accountable.main:app --port 8000\" \"npm -w frontend run dev\" \"node scripts/open-chrome.mjs\"",
+    "seed": "uv run python -m accountable.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm -w frontend run test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^10.1.0",
+    "open": "^11.0.4",
+    "wait-on": "^9.5.1"
+  }
+}
