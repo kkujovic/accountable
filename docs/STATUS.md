@@ -11,6 +11,8 @@ npm install
 uv sync
 ```
 
+`npm install` also sets up the git pre-commit hook (lefthook, `lefthook.yml`), which formats the staged files and runs lint, types and gitleaks, without the tests.
+
 Daily use:
 
 - `npm run dev` starts the API on port 8000 and the app on port 5173, then opens the dashboard in Chrome. The first start creates `data/accountable.db` with the sample business. Stop it with Ctrl+C.
@@ -80,3 +82,7 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - `jsx-a11y/no-autofocus`: dialogs now move focus to the marked first field through Radix's `onOpenAutoFocus`, so the same field has focus as before.
   - `typescript-eslint` can't read TypeScript 7 yet, so `typescript` is the 6.0 compatibility build and `tsc` is still 7. `jsx-a11y` doesn't declare ESLint 10, so `package.json` overrides that; its rules were checked to fire.
   - Not covered: `e2e/`, `scripts/` and `playwright.config.ts` get no lint or type check.
+- Hooks: three, each tried against cases it should stop and cases it should let through.
+  - Git pre-commit (`lefthook.yml`): formats the staged files, then runs lint, types and gitleaks over the staged changes. No tests. It refuses the commit if lefthook or gitleaks isn't installed.
+  - Claude Code, end of turn (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` and sends a failure back to the agent. It blocks once, then lets the agent stop.
+  - Claude Code, before a tool call (`.claude/hooks/protect-env.mjs`): refuses edits to `.env` and `.env.*`, though not `.env.example`, and any shell command that names them. It reads the command's text, so it stops mistakes rather than a determined workaround: a name built at run time, such as by a glob, gets through.

@@ -1,0 +1,34 @@
+# Git hooks, set up by `npm install`. The tests are left out so that commits stay quick:
+# `npm run check` runs everything.
+assert_lefthook_installed: true
+
+pre-commit:
+  jobs:
+    - name: format
+      group:
+        jobs:
+          - name: format frontend
+            root: frontend/
+            run: npx --no-install prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: format backend
+            root: backend/
+            glob: "*.py"
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: lint frontend
+            run: npm -w frontend run lint
+          - name: lint backend
+            run: uv run ruff check backend
+          - name: types frontend
+            run: npm -w frontend run typecheck
+          - name: types backend
+            run: uv run ty check backend
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --redact --verbose .
+            fail_text: "gitleaks found a secret, or isn't installed (brew install gitleaks)"
