@@ -18,10 +18,19 @@ Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` (w
 
 ## Testing
 
-Run `npm test` from the repo root before you say a piece of work is done. It runs every test and exits non-zero if any fails:
+Run `npm run check` from the repo root before you say a piece of work is done. It runs every check and exits non-zero if any fails:
 
-1. `npm run test:backend`: backend unit tests (pytest, `backend/tests/`)
-2. `npm run test:frontend`: frontend unit tests (Vitest, `frontend/src/**/*.test.ts(x)`)
+1. Frontend: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules) and `tsc`
+2. Backend: `ruff format --check`, `ruff check` and `ty`
+3. gitleaks over the git history and the files, except the git-ignored `.env` (install it separately: `brew install gitleaks`)
+4. `npm test` (below)
+
+`npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting. A function's cyclomatic complexity is at most 15, and unit tests must cover at least 80% of the frontend and of the backend. Don't weaken or suppress a rule to get a pass; if a rule doesn't suit the project, ask first.
+
+`npm test` runs these suites in order and stops at the first one that fails:
+
+1. `npm run test:backend`: backend unit tests with coverage (pytest, `backend/tests/`)
+2. `npm run test:frontend`: frontend unit tests with coverage (Vitest, `frontend/src/**/*.test.ts(x)`)
 3. `npm run test:e2e`: end-to-end tests (Playwright in installed Chrome, `e2e/`). They start the API on port 8100 and the app on port 5273 with their own database, `data/e2e.db`, so nothing else needs to be running.
 
-The suites run in that order and stop at the first one that fails. To run just one suite while fixing it, use its script on its own. Fix failures until `npm test` passes.
+To run just one suite while fixing it, use its script on its own.

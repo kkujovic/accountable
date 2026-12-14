@@ -17,7 +17,15 @@ export interface ConfirmDeleteProps<T> {
   onConfirm: () => Promise<unknown>;
 }
 
-export function ConfirmDeleteDialog<T>({ open, onOpenChange, name, impactKey, loadImpact, describe, onConfirm }: ConfirmDeleteProps<T>) {
+export function ConfirmDeleteDialog<T>({
+  open,
+  onOpenChange,
+  name,
+  impactKey,
+  loadImpact,
+  describe,
+  onConfirm,
+}: ConfirmDeleteProps<T>) {
   const [busy, setBusy] = useState(false);
   const impact = useQuery({
     queryKey: impactKey,
@@ -27,6 +35,11 @@ export function ConfirmDeleteDialog<T>({ open, onOpenChange, name, impactKey, lo
     staleTime: 0,
   });
   const ready = !loadImpact || impact.isSuccess;
+
+  function description() {
+    if (impact.isError) return "Couldn't check what's linked to it. Close this and try again.";
+    return ready ? describe(impact.data) : "Checking what's linked to it…";
+  }
 
   async function confirm() {
     setBusy(true);
@@ -41,10 +54,17 @@ export function ConfirmDeleteDialog<T>({ open, onOpenChange, name, impactKey, lo
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={`Delete ${name}?`} width={440}
-      description={ready ? describe(impact.data) : "Checking what's linked to it…"}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Delete ${name}?`}
+      width={440}
+      description={description()}
+    >
       <DialogActions>
-        <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+        <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          Cancel
+        </Button>
         <Button variant="danger" onClick={confirm} disabled={!ready || busy}>
           {busy ? "Deleting…" : "Delete"}
         </Button>

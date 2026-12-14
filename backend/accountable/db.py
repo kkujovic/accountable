@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Connection, DateTime, Engine, create_engine, event
 from sqlalchemy.types import TypeDecorator
 
@@ -39,7 +40,7 @@ def make_engine(settings: Settings) -> Engine:
     )
 
     @event.listens_for(engine, "connect")
-    def _sqlite_pragmas(dbapi_connection, _record):  # noqa: ANN001
+    def _sqlite_pragmas(dbapi_connection, _record):
         # SQLite ignores foreign keys unless asked, on every connection (Risk 7).
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
@@ -51,10 +52,13 @@ def make_engine(settings: Settings) -> Engine:
 def get_conn(request: Request) -> Iterator[Connection]:
     """A connection inside a transaction: committed on success, rolled back on error.
 
-    Use it as `Depends(get_conn, scope="function")`. With FastAPI's default scope the
-    commit runs after the response has been sent, so a client could refetch and read the
-    old rows, or be told a save worked when the commit then failed (G2).
+    Routes take it as `DbConnection`, which sets `scope="function"`. With FastAPI's default
+    scope the commit runs after the response has been sent, so a client could refetch and
+    read the old rows, or be told a save worked when the commit then failed (G2).
     """
     engine: Engine = request.app.state.engine
     with engine.begin() as conn:
         yield conn
+
+
+DbConnection = Annotated[Connection, Depends(get_conn, scope="function")]

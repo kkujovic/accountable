@@ -1,9 +1,8 @@
 """The API answers only requests addressed to this computer (DNS rebinding)."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "localhost:5173", "127.0.0.1:8000"])

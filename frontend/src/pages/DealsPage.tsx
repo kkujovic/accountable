@@ -27,11 +27,18 @@ export function DealStage({ deal, meta }: { deal: Deal; meta: Meta | undefined }
   if (deal.stage !== "lost" || !deal.lost_reason) return pill;
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <span tabIndex={0} aria-label={`Lost: ${deal.lost_reason}`} className="rounded-full" onClick={(e) => e.stopPropagation()}>{pill}</span>
+      <Tooltip.Trigger
+        aria-label={`Lost: ${deal.lost_reason}`}
+        className="inline-flex rounded-full"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {pill}
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content sideOffset={6} className="z-50 max-w-[280px] rounded-[12px] bg-midnight px-3.5 py-2.5 font-serif text-[16px] leading-snug text-white italic shadow-pop">
+        <Tooltip.Content
+          sideOffset={6}
+          className="z-50 max-w-[280px] rounded-[12px] bg-midnight px-3.5 py-2.5 font-serif text-[16px] leading-snug text-white italic shadow-pop"
+        >
           {deal.lost_reason}
           <Tooltip.Arrow className="fill-midnight" />
         </Tooltip.Content>
@@ -40,10 +47,20 @@ export function DealStage({ deal, meta }: { deal: Deal; meta: Meta | undefined }
   );
 }
 
-export function CloseDate({ deal, badge = true }: { deal: Pick<Deal, "close_date" | "is_late" | "days_late">; badge?: boolean }) {
+export function CloseDate({
+  deal,
+  badge = true,
+}: {
+  deal: Pick<Deal, "close_date" | "is_late" | "days_late">;
+  badge?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`font-mono text-[13px] ${deal.is_late ? "font-semibold text-raspberry-ink" : ""}`}>{plainDate(deal.close_date)}</span>
+      <span
+        className={`font-mono text-[13px] ${deal.is_late ? "font-semibold text-raspberry-ink" : ""}`}
+      >
+        {plainDate(deal.close_date)}
+      </span>
       {badge && deal.is_late && <LateBadge days={deal.days_late} compact />}
     </span>
   );
@@ -51,14 +68,67 @@ export function CloseDate({ deal, badge = true }: { deal: Pick<Deal, "close_date
 
 function columns(meta: Meta | undefined): Column<Deal>[] {
   return [
-    { id: "name", header: "Name", value: (d) => d.name, searchable: true, cell: (d) => <span className="font-semibold">{d.name}</span>, maxWidth: "120px" },
-    { id: "organization", header: "Organization", value: (d) => d.organization_name, searchable: true, cell: (d) => d.organization_name ?? <NoOrganization />, maxWidth: "110px" },
-    { id: "contact", header: "Main contact", value: (d) => d.main_contact_name, searchable: true, maxWidth: "90px" },
-    { id: "stage", header: "Stage", value: (d) => findStage(meta, d.stage)?.order ?? 0, cell: (d) => <DealStage deal={d} meta={meta} />, width: "130px" },
-    { id: "value", header: "Value", value: (d) => d.value_cents, numeric: true, cell: (d) => money(d.value_cents), width: "105px" },
-    { id: "probability", header: "Probability", value: (d) => d.probability, numeric: true, cell: (d) => `${d.probability}%`, width: "100px" },
-    { id: "expected", header: "Expected", value: (d) => d.expected_cents, numeric: true, cell: (d) => money(d.expected_cents), width: "105px" },
-    { id: "close_date", header: "Close date", value: (d) => d.close_date, cell: (d) => <CloseDate deal={d} />, width: "165px" },
+    {
+      id: "name",
+      header: "Name",
+      value: (d) => d.name,
+      searchable: true,
+      cell: (d) => <span className="font-semibold">{d.name}</span>,
+      maxWidth: "120px",
+    },
+    {
+      id: "organization",
+      header: "Organization",
+      value: (d) => d.organization_name,
+      searchable: true,
+      cell: (d) => d.organization_name ?? <NoOrganization />,
+      maxWidth: "110px",
+    },
+    {
+      id: "contact",
+      header: "Main contact",
+      value: (d) => d.main_contact_name,
+      searchable: true,
+      maxWidth: "90px",
+    },
+    {
+      id: "stage",
+      header: "Stage",
+      value: (d) => findStage(meta, d.stage)?.order ?? 0,
+      cell: (d) => <DealStage deal={d} meta={meta} />,
+      width: "130px",
+    },
+    {
+      id: "value",
+      header: "Value",
+      value: (d) => d.value_cents,
+      numeric: true,
+      cell: (d) => money(d.value_cents),
+      width: "105px",
+    },
+    {
+      id: "probability",
+      header: "Probability",
+      value: (d) => d.probability,
+      numeric: true,
+      cell: (d) => `${d.probability}%`,
+      width: "100px",
+    },
+    {
+      id: "expected",
+      header: "Expected",
+      value: (d) => d.expected_cents,
+      numeric: true,
+      cell: (d) => money(d.expected_cents),
+      width: "105px",
+    },
+    {
+      id: "close_date",
+      header: "Close date",
+      value: (d) => d.close_date,
+      cell: (d) => <CloseDate deal={d} />,
+      width: "165px",
+    },
   ];
 }
 
@@ -71,7 +141,10 @@ export function DealsPage() {
   const [deleting, setDeleting] = useState<Deal | null>(null);
   const cols = useMemo(() => columns(meta), [meta]);
 
-  const open = useMemo(() => (data ?? []).filter((d) => d.stage !== "won" && d.stage !== "lost"), [data]);
+  const open = useMemo(
+    () => (data ?? []).filter((d) => d.stage !== "won" && d.stage !== "lost"),
+    [data],
+  );
   const openValue = open.reduce((s, d) => s + d.value_cents, 0);
   const late = open.filter((d) => d.is_late).length;
 
@@ -80,8 +153,19 @@ export function DealsPage() {
       <PageHeader
         eyebrow={data ? `${plural(data.length, "deal")} · ${open.length} open` : "Deals"}
         title="Deals"
-        summary={data && <><Figure>{money(openValue, { usd: true })}</Figure> in open deals{late ? <>, {late} of them late</> : null}.</>}
-        actions={<Button icon={<Plus size={16} />} onClick={() => setForm({})}>Add deal</Button>}
+        summary={
+          data && (
+            <>
+              <Figure>{money(openValue, { usd: true })}</Figure> in open deals
+              {late ? <>, {late} of them late</> : null}.
+            </>
+          )
+        }
+        actions={
+          <Button icon={<Plus size={16} />} onClick={() => setForm({})}>
+            Add deal
+          </Button>
+        }
       />
       {data ? (
         <DataTable

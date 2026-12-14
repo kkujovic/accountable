@@ -38,8 +38,8 @@ class OrganizationListItem(OrganizationOut):
 
 
 class OrganizationDetail(OrganizationListItem):
-    contacts: list["ContactListItem"]
-    deals: list["DealListItem"]
+    contacts: list[ContactListItem]
+    deals: list[DealListItem]
 
 
 class OrganizationDeleteImpact(BaseModel):
@@ -47,7 +47,7 @@ class OrganizationDeleteImpact(BaseModel):
     deals: int
 
 
-from .contacts import ContactListItem  # noqa: E402
-from .deals import DealListItem  # noqa: E402
+from .contacts import ContactListItem
+from .deals import DealListItem
 
 OrganizationDetail.model_rebuild()

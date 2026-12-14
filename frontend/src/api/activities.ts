@@ -17,7 +17,9 @@ export function useSaveActivity() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id?: number; input: Partial<ActivityInput> }) =>
-      id ? api.patch<Activity>(`/activities/${id}`, input) : api.post<Activity>("/activities", input),
+      id
+        ? api.patch<Activity>(`/activities/${id}`, input)
+        : api.post<Activity>("/activities", input),
     onSuccess: () => refreshAfterChange(client),
   });
 }

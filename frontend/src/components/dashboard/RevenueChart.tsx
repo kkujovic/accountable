@@ -1,5 +1,14 @@
 import { useRef, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { money, moneyShort, monthName } from "../../lib/format";
 import type { Month } from "../../lib/types";
 
@@ -16,7 +25,10 @@ interface Point {
 
 /** Up to 4 steps on a clean scale: $0, $50k, $100k, $150k, $200k and so on. */
 export function niceTicks(maxDollars: number): number[] {
-  const steps = [1_000, 2_000, 2_500, 5_000, 10_000, 20_000, 25_000, 50_000, 100_000, 200_000, 250_000, 500_000, 1_000_000, 2_000_000, 2_500_000, 5_000_000];
+  const steps = [
+    1_000, 2_000, 2_500, 5_000, 10_000, 20_000, 25_000, 50_000, 100_000, 200_000, 250_000, 500_000,
+    1_000_000, 2_000_000, 2_500_000, 5_000_000,
+  ];
   const step = steps.find((s) => s * 4 >= maxDollars) ?? steps[steps.length - 1];
   const top = Math.max(step, Math.ceil(maxDollars / step) * step);
   const ticks: number[] = [];
@@ -25,11 +37,27 @@ export function niceTicks(maxDollars: number): number[] {
 }
 
 /** The pale band behind the hovered month. Recharts passes the cursor's points and the plot box. */
-function HoverBand(props: { points?: { x: number }[]; top?: number; height?: number; width?: number; count: number }) {
+function HoverBand(props: {
+  points?: { x: number }[];
+  top?: number;
+  height?: number;
+  width?: number;
+  count: number;
+}) {
   const x = props.points?.[0]?.x;
   if (x === undefined || props.width === undefined) return null;
   const band = props.width / props.count;
-  return <rect x={x - band / 2 + 4} y={(props.top ?? 0) - 10} width={band - 8} height={(props.height ?? 0) + 10} rx={10} fill="#073B4C" fillOpacity={0.045} />;
+  return (
+    <rect
+      x={x - band / 2 + 4}
+      y={(props.top ?? 0) - 10}
+      width={band - 8}
+      height={(props.height ?? 0) + 10}
+      rx={10}
+      fill="#073B4C"
+      fillOpacity={0.045}
+    />
+  );
 }
 
 /**
@@ -60,8 +88,19 @@ export function RevenueChart({ months }: { months: Month[] }) {
         <circle cx={cx} cy={cy} r={7} fill={SEA} stroke="#fff" strokeWidth={2} />
         <g transform={`translate(${left},${cy - 70})`} data-testid="revenue-tooltip">
           <rect width={boxWidth} height={54} rx={10} fill="#073B4C" />
-          <text x={14} y={22} fontSize={11} fill="#CDD8DB" fontFamily="Instrument Sans">{payload.long}</text>
-          <text x={14} y={42} fontSize={15} fontWeight={600} fill="#fff" fontFamily="JetBrains Mono">{text}</text>
+          <text x={14} y={22} fontSize={11} fill="#CDD8DB" fontFamily="Instrument Sans">
+            {payload.long}
+          </text>
+          <text
+            x={14}
+            y={42}
+            fontSize={15}
+            fontWeight={600}
+            fill="#fff"
+            fontFamily="JetBrains Mono"
+          >
+            {text}
+          </text>
         </g>
       </g>
     );
@@ -75,7 +114,9 @@ export function RevenueChart({ months }: { months: Month[] }) {
         <AreaChart
           data={data}
           margin={{ top: 78, right: 14, bottom: 0, left: 0 }}
-          onMouseMove={(state) => setActive(state.activeTooltipIndex == null ? null : Number(state.activeTooltipIndex))}
+          onMouseMove={(state) =>
+            setActive(state.activeTooltipIndex == null ? null : Number(state.activeTooltipIndex))
+          }
           onMouseLeave={() => setActive(null)}
         >
           <defs>
@@ -93,8 +134,15 @@ export function RevenueChart({ months }: { months: Month[] }) {
             interval={0}
             padding={{ left: 30, right: 30 }}
             tick={({ x, y, payload, index }) => (
-              <text x={x} y={Number(y) + 14} textAnchor="middle" fontSize={12} fontFamily="Instrument Sans"
-                fill={index === active ? "#073B4C" : MUTED} fontWeight={index === active ? 600 : 400}>
+              <text
+                x={x}
+                y={Number(y) + 14}
+                textAnchor="middle"
+                fontSize={12}
+                fontFamily="Instrument Sans"
+                fill={index === active ? "#073B4C" : MUTED}
+                fontWeight={index === active ? 600 : 400}
+              >
                 {payload.value}
               </text>
             )}
@@ -108,7 +156,11 @@ export function RevenueChart({ months }: { months: Month[] }) {
             tickFormatter={(v: number) => (v === 0 ? "$0" : moneyShort(v * 100))}
             tick={{ fontSize: 11, fontFamily: "JetBrains Mono", fill: MUTED }}
           />
-          <Tooltip content={() => null} cursor={<HoverBand count={data.length} />} isAnimationActive={false} />
+          <Tooltip
+            content={() => null}
+            cursor={<HoverBand count={data.length} />}
+            isAnimationActive={false}
+          />
           <Area
             type="monotone"
             dataKey="dollars"
@@ -124,8 +176,20 @@ export function RevenueChart({ months }: { months: Month[] }) {
       </ResponsiveContainer>
       <table className="sr-only">
         <caption>Revenue won by month</caption>
-        <thead><tr><th scope="col">Month</th><th scope="col">Revenue won</th></tr></thead>
-        <tbody>{data.map((d) => <tr key={d.label}><th scope="row">{d.long}</th><td>{money(d.cents, { usd: true })}</td></tr>)}</tbody>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col">Revenue won</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.label}>
+              <th scope="row">{d.long}</th>
+              <td>{money(d.cents, { usd: true })}</td>
+            </tr>
+          ))}
+        </tbody>
       </table>
     </div>
   );

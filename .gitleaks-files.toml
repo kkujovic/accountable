@@ -1,0 +1,8 @@
+# For the scan of the files only. The history and staged scans take no exception,
+# so a .env that gets committed or staged is still reported.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env at the repo root, where real secrets are meant to live"
+paths = ['''^\.env$''']

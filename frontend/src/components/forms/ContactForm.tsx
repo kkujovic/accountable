@@ -28,15 +28,63 @@ interface Props {
 
 export function ContactForm({ open, onOpenChange, contact, defaults, onSaved }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={contact ? "Edit contact" : "Add contact"}>
-      <ContactFormBody contact={contact} defaults={defaults} onDone={(saved) => { onOpenChange(false); onSaved?.(saved); }} onCancel={() => onOpenChange(false)} />
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={contact ? "Edit contact" : "Add contact"}
+    >
+      <ContactFormBody
+        contact={contact}
+        defaults={defaults}
+        onDone={(saved) => {
+          onOpenChange(false);
+          onSaved?.(saved);
+        }}
+        onCancel={() => onOpenChange(false)}
+      />
     </Dialog>
   );
 }
 
-const FIELDS = ["first_name", "last_name", "email", "phone", "job_title", "organization_id", "status"] as const;
+const FIELDS = [
+  "first_name",
+  "last_name",
+  "email",
+  "phone",
+  "job_title",
+  "organization_id",
+  "status",
+] as const;
 
-function ContactFormBody({ contact, defaults, onDone, onCancel }: {
+function startingContactValues(contact?: Contact, defaults?: ContactDefaults): ContactValues {
+  if (!contact) {
+    return {
+      first_name: "",
+      last_name: "",
+      email: "",
+      phone: "",
+      job_title: "",
+      organization_id: defaults?.organization_id ?? null,
+      status: defaults?.status ?? "lead",
+    };
+  }
+  return {
+    first_name: contact.first_name,
+    last_name: contact.last_name,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+    organization_id: contact.organization_id,
+    status: contact.status,
+  };
+}
+
+function ContactFormBody({
+  contact,
+  defaults,
+  onDone,
+  onCancel,
+}: {
   contact?: Contact;
   defaults?: ContactDefaults;
   onDone: (c: ContactListItem) => void;
@@ -46,17 +94,15 @@ function ContactFormBody({ contact, defaults, onDone, onCancel }: {
   const { data: meta } = useMeta();
   const { data: organizations = [] } = useOrganizations();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, control, formState: { errors } } = useForm<ContactValues>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      first_name: contact?.first_name ?? "",
-      last_name: contact?.last_name ?? "",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: contact ? contact.organization_id : (defaults?.organization_id ?? null),
-      status: contact?.status ?? defaults?.status ?? "lead",
-    },
+    defaultValues: startingContactValues(contact, defaults),
   });
 
   const onSubmit = handleSubmit(async (v) => {
@@ -82,14 +128,26 @@ function ContactFormBody({ contact, defaults, onDone, onCancel }: {
   });
 
   const statuses = meta?.contact_statuses ?? [
-    { key: "lead", label: "Lead" }, { key: "qualified", label: "Qualified" }, { key: "customer", label: "Customer" },
+    { key: "lead", label: "Lead" },
+    { key: "qualified", label: "Qualified" },
+    { key: "customer", label: "Customer" },
   ];
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <Field label="First name" htmlFor="contact-first" required error={errors.first_name?.message}>
-          <TextInput id="contact-first" autoFocus invalid={!!errors.first_name} {...register("first_name")} />
+        <Field
+          label="First name"
+          htmlFor="contact-first"
+          required
+          error={errors.first_name?.message}
+        >
+          <TextInput
+            id="contact-first"
+            data-autofocus
+            invalid={!!errors.first_name}
+            {...register("first_name")}
+          />
         </Field>
         <Field label="Last name" htmlFor="contact-last" required error={errors.last_name?.message}>
           <TextInput id="contact-last" invalid={!!errors.last_name} {...register("last_name")} />
@@ -97,10 +155,20 @@ function ContactFormBody({ contact, defaults, onDone, onCancel }: {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <TextInput id="contact-email" type="email" invalid={!!errors.email} {...register("email")} />
+          <TextInput
+            id="contact-email"
+            type="email"
+            invalid={!!errors.email}
+            {...register("email")}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
-          <TextInput id="contact-phone" type="tel" invalid={!!errors.phone} {...register("phone")} />
+          <TextInput
+            id="contact-phone"
+            type="tel"
+            invalid={!!errors.phone}
+            {...register("phone")}
+          />
         </Field>
       </div>
       <Field label="Job title" htmlFor="contact-title" error={errors.job_title?.message}>
@@ -120,14 +188,22 @@ function ContactFormBody({ contact, defaults, onDone, onCancel }: {
                 noneLabel="No organization"
                 searchPlaceholder="Search organizations"
                 invalid={!!errors.organization_id}
-                options={organizations.map((o) => ({ value: o.id, label: o.name, hint: o.industry }))}
+                options={organizations.map((o) => ({
+                  value: o.id,
+                  label: o.name,
+                  hint: o.industry,
+                }))}
               />
             )}
           />
         </Field>
         <Field label="Status" htmlFor="contact-status" required error={errors.status?.message}>
           <Select id="contact-status" invalid={!!errors.status} {...register("status")}>
-            {statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            {statuses.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
           </Select>
         </Field>
       </div>

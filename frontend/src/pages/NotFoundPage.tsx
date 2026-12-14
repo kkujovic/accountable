@@ -13,7 +13,9 @@ export function NotFoundPage({ what = "page" }: { what?: string }) {
           message={`This ${what} doesn't exist. It may have been deleted.`}
           action={
             <Link to="/">
-              <Button variant="ghost" tabIndex={-1}>Back to the dashboard</Button>
+              <Button variant="ghost" tabIndex={-1}>
+                Back to the dashboard
+              </Button>
             </Link>
           }
         />

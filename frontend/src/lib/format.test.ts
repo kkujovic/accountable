@@ -1,6 +1,18 @@
 import {
-  addDays, daysBetween, dueLabel, initials, lateLabel, localTime, money, moneyShort, monthName, percent,
-  plainDate, shortDate, timeAgo, toCents,
+  addDays,
+  daysBetween,
+  dueLabel,
+  initials,
+  lateLabel,
+  localTime,
+  money,
+  moneyShort,
+  monthName,
+  percent,
+  plainDate,
+  shortDate,
+  timeAgo,
+  toCents,
 } from "./format";
 
 describe("money", () => {

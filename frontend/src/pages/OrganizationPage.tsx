@@ -53,43 +53,88 @@ function OrganizationView({ id }: { id: number }) {
           {
             label: "Website",
             value: org.website && (
-              <a href={websiteHref(org.website)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-cerulean-ink hover:underline">
-                {org.website}<ExternalLink size={13} aria-hidden="true" />
+              <a
+                href={websiteHref(org.website)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-cerulean-ink hover:underline"
+              >
+                {org.website}
+                <ExternalLink size={13} aria-hidden="true" />
               </a>
             ),
           },
           { label: "Contacts", value: <span className="num">{org.contact_count}</span> },
           { label: "Open deals", value: <span className="num">{org.open_deal_count}</span> },
-          { label: "Open value", value: <span className="num">{money(org.open_value_cents)}</span> },
+          {
+            label: "Open value",
+            value: <span className="num">{money(org.open_value_cents)}</span>,
+          },
         ]}
       >
-        {org.notes && <p className="mt-5 max-w-[760px] text-[14px] leading-relaxed whitespace-pre-line text-ink-muted">{org.notes}</p>}
+        {org.notes && (
+          <p className="mt-5 max-w-[760px] text-[14px] leading-relaxed whitespace-pre-line text-ink-muted">
+            {org.notes}
+          </p>
+        )}
       </RecordHeader>
 
       <div className="grid grid-cols-2 items-start gap-[18px]">
         <Panel aria-label="Contacts">
-          <PanelHeader title="Contacts" aside={org.contacts.length || undefined}
-            action={<Button size="sm" variant="ghost" icon={<Plus size={15} />} onClick={() => setAdding("contact")}>Add contact</Button>} />
+          <PanelHeader
+            title="Contacts"
+            aside={org.contacts.length || undefined}
+            action={
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Plus size={15} />}
+                onClick={() => setAdding("contact")}
+              >
+                Add contact
+              </Button>
+            }
+          />
           <MiniTable
             rows={org.contacts}
             rowKey={(c) => c.id}
             empty="No contacts here yet."
             cells={[
-              (c) => <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline">{c.full_name}</Link>,
+              (c) => (
+                <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline">
+                  {c.full_name}
+                </Link>
+              ),
               (c) => <span className="text-ink-muted">{c.job_title}</span>,
               (c) => <StatusPill status={c.status} />,
             ]}
           />
         </Panel>
         <Panel aria-label="Deals">
-          <PanelHeader title="Deals" aside={org.deals.length || undefined}
-            action={<Button size="sm" variant="ghost" icon={<Plus size={15} />} onClick={() => setAdding("deal")}>Add deal</Button>} />
+          <PanelHeader
+            title="Deals"
+            aside={org.deals.length || undefined}
+            action={
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Plus size={15} />}
+                onClick={() => setAdding("deal")}
+              >
+                Add deal
+              </Button>
+            }
+          />
           <MiniTable
             rows={org.deals}
             rowKey={(d) => d.id}
             empty="No deals here yet."
             cells={[
-              (d) => <Link to={`/deals/${d.id}`} className="font-semibold hover:underline">{d.name}</Link>,
+              (d) => (
+                <Link to={`/deals/${d.id}`} className="font-semibold hover:underline">
+                  {d.name}
+                </Link>
+              ),
               (d) => <DealStage deal={d} meta={meta} />,
               (d) => <span className="num">{money(d.value_cents)}</span>,
               (d) => <CloseDate deal={d} />,
@@ -99,8 +144,16 @@ function OrganizationView({ id }: { id: number }) {
       </div>
 
       <OrganizationForm open={editing} onOpenChange={setEditing} organization={org} />
-      <ContactForm open={adding === "contact"} onOpenChange={(o) => !o && setAdding(null)} defaults={{ organization_id: org.id }} />
-      <DealForm open={adding === "deal"} onOpenChange={(o) => !o && setAdding(null)} defaults={{ organization_id: org.id }} />
+      <ContactForm
+        open={adding === "contact"}
+        onOpenChange={(o) => !o && setAdding(null)}
+        defaults={{ organization_id: org.id }}
+      />
+      <DealForm
+        open={adding === "deal"}
+        onOpenChange={(o) => !o && setAdding(null)}
+        defaults={{ organization_id: org.id }}
+      />
       <ConfirmDeleteDialog
         open={deleting}
         onOpenChange={setDeleting}

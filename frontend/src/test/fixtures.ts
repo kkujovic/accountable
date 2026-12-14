@@ -25,13 +25,39 @@ export const META: Meta = {
 const stamp = { created_at: "2026-11-01T10:00:00Z", updated_at: "2026-11-01T10:00:00Z" };
 
 const org = (id: number, name: string, industry: string): OrganizationListItem => ({
-  id, name, industry, website: null, notes: null, contact_count: 0, open_deal_count: 0, open_value_cents: 0, ...stamp,
+  id,
+  name,
+  industry,
+  website: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value_cents: 0,
+  ...stamp,
 });
-export const ORGANIZATIONS: OrganizationListItem[] = [org(1, "Acme Corp", "Retail"), org(2, "Zenith Bank", "Banking")];
+export const ORGANIZATIONS: OrganizationListItem[] = [
+  org(1, "Acme Corp", "Retail"),
+  org(2, "Zenith Bank", "Banking"),
+];
 
-const contact = (id: number, first: string, last: string, organization: OrganizationListItem | null, status: ContactListItem["status"]): ContactListItem => ({
-  id, first_name: first, last_name: last, full_name: `${first} ${last}`, email: `${first.toLowerCase()}@example.com`, phone: null,
-  job_title: null, organization_id: organization?.id ?? null, organization_name: organization?.name ?? null, status, ...stamp,
+const contact = (
+  id: number,
+  first: string,
+  last: string,
+  organization: OrganizationListItem | null,
+  status: ContactListItem["status"],
+): ContactListItem => ({
+  id,
+  first_name: first,
+  last_name: last,
+  full_name: `${first} ${last}`,
+  email: `${first.toLowerCase()}@example.com`,
+  phone: null,
+  job_title: null,
+  organization_id: organization?.id ?? null,
+  organization_name: organization?.name ?? null,
+  status,
+  ...stamp,
 });
 export const CONTACTS: ContactListItem[] = [
   contact(1, "Anna", "Berg", ORGANIZATIONS[1], "customer"),
@@ -43,9 +69,22 @@ export const CONTACTS: ContactListItem[] = [
 export const COUNTS: StatusCounts = { all: 5, lead: 2, qualified: 1, customer: 2 };
 
 export const DEAL: Deal = {
-  id: 7, name: "Store rollout", organization_id: 1, organization_name: "Acme Corp", main_contact_id: 2, main_contact_name: "Ben Cole",
-  stage: "proposal", value_cents: 4_000_000, probability: 50, expected_cents: 2_000_000, close_date: "2099-02-15",
-  lost_reason: null, position: 0, is_late: false, days_late: 0, ...stamp,
+  id: 7,
+  name: "Store rollout",
+  organization_id: 1,
+  organization_name: "Acme Corp",
+  main_contact_id: 2,
+  main_contact_name: "Ben Cole",
+  stage: "proposal",
+  value_cents: 4_000_000,
+  probability: 50,
+  expected_cents: 2_000_000,
+  close_date: "2099-02-15",
+  lost_reason: null,
+  position: 0,
+  is_late: false,
+  days_late: 0,
+  ...stamp,
 };
 
 /** GET answers for the fake API. */

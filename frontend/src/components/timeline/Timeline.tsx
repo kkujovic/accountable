@@ -15,7 +15,11 @@ import { ACTIVITY_NOUN, ActivityEntry } from "./ActivityEntry";
 import { StageChangeEntry } from "./StageChangeEntry";
 
 /** A record's timeline: activities and stage changes, newest first (A3, A4, C5, D5). */
-export function Timeline({ entries, target, targetName }: {
+export function Timeline({
+  entries,
+  target,
+  targetName,
+}: {
   entries: TimelineEntry[] | undefined;
   target: ActivityTarget;
   targetName: string;
@@ -33,7 +37,9 @@ export function Timeline({ entries, target, targetName }: {
       toast.success(done ? "Follow-up done" : "Follow-up open again");
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? `Not saved. ${error.message}` : "The follow-up wasn't saved");
+      toast.error(
+        error instanceof Error ? `Not saved. ${error.message}` : "The follow-up wasn't saved",
+      );
       return false;
     }
   }
@@ -53,7 +59,11 @@ export function Timeline({ entries, target, targetName }: {
     <Panel aria-label="Timeline">
       <PanelHeader
         title="Timeline"
-        action={<Button size="sm" icon={<Plus size={15} />} onClick={() => setLogging(true)}>Log activity</Button>}
+        action={
+          <Button size="sm" icon={<Plus size={15} />} onClick={() => setLogging(true)}>
+            Log activity
+          </Button>
+        }
       />
       {entries === undefined ? (
         <p className="py-6 text-[13px] text-ink-muted">Loading…</p>
@@ -63,7 +73,11 @@ export function Timeline({ entries, target, targetName }: {
         <ol className="[&>li+li]:shadow-[inset_0_1px_0_#EDF2F3]">
           {entries.map((entry) =>
             entry.kind === "stage_change" ? (
-              <StageChangeEntry key={`s${entry.id}`} entry={entry} label={(s) => stageLabel(meta, s)} />
+              <StageChangeEntry
+                key={`s${entry.id}`}
+                entry={entry}
+                label={(s) => stageLabel(meta, s)}
+              />
             ) : (
               <ActivityEntry
                 key={`a${entry.id}`}
@@ -77,7 +91,12 @@ export function Timeline({ entries, target, targetName }: {
         </ol>
       )}
 
-      <ActivityForm open={logging} onOpenChange={setLogging} target={target} targetName={targetName} />
+      <ActivityForm
+        open={logging}
+        onOpenChange={setLogging}
+        target={target}
+        targetName={targetName}
+      />
       <ActivityForm
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
@@ -88,7 +107,11 @@ export function Timeline({ entries, target, targetName }: {
       <ConfirmDeleteDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        name={deleting ? `the ${ACTIVITY_NOUN[deleting.type ?? "note"].toLowerCase()} from ${localTime(deleting.at)}` : ""}
+        name={
+          deleting
+            ? `the ${ACTIVITY_NOUN[deleting.type ?? "note"].toLowerCase()} from ${localTime(deleting.at)}`
+            : ""
+        }
         impactKey={["impact", "activity", deleting?.id ?? 0]}
         describe={() => "The activity and its follow-up will be removed. This can't be undone."}
         onConfirm={async () => {

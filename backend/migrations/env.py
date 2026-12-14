@@ -1,15 +1,14 @@
 """Alembic environment. Uses the connection handed over by accountable.migrate when there is one."""
 
-from alembic import context
-from sqlalchemy import create_engine
-
 from accountable.config import Settings
 from accountable.schema import metadata
+from alembic import context
+from sqlalchemy import create_engine
 
 config = context.config
 
 
-def _run(connection) -> None:  # noqa: ANN001
+def _run(connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=metadata,

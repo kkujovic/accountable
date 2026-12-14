@@ -5,6 +5,7 @@ from conftest import ok
 
 def at(hours_ago: float) -> str:
     from accountable import clock
+
     return (clock.now_utc() - timedelta(hours=hours_ago)).isoformat()
 
 
@@ -49,7 +50,9 @@ def test_changing_the_main_contact_moves_the_deals_entries(client, make):
     assert len(ok(client.get(f"/api/contacts/{first['id']}/timeline"))) == 1
     ok(client.patch(f"/api/deals/{d['id']}", json={"main_contact_id": second["id"]}))
     assert ok(client.get(f"/api/contacts/{first['id']}/timeline")) == []
-    assert [e["description"] for e in ok(client.get(f"/api/contacts/{second['id']}/timeline"))] == ["on deal"]
+    assert [e["description"] for e in ok(client.get(f"/api/contacts/{second['id']}/timeline"))] == [
+        "on deal"
+    ]
 
 
 def test_missing_records(client):

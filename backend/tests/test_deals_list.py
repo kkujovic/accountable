@@ -8,7 +8,13 @@ def by_id(client):
 def test_names_and_expected_revenue(client, make):
     org = make.org(name="Acme")
     c = make.contact(first_name="Ana", last_name="Souza")
-    d = make.deal(organization_id=org["id"], main_contact_id=c["id"], stage="proposal", value_cents=125_000_00, probability=33)
+    d = make.deal(
+        organization_id=org["id"],
+        main_contact_id=c["id"],
+        stage="proposal",
+        value_cents=125_000_00,
+        probability=33,
+    )
     row = by_id(client)[d["id"]]
     assert row["organization_name"] == "Acme"
     assert row["main_contact_name"] == "Ana Souza"
@@ -43,7 +49,10 @@ def test_delete_removes_activities_and_stage_changes(client, make):
     d = make.deal(stage="new")
     client.patch(f"/api/deals/{d['id']}", json={"stage": "proposal"})
     a = make.activity(deal_id=d["id"])
-    assert ok(client.get(f"/api/deals/{d['id']}/delete-impact")) == {"activities": 1, "stage_changes": 1}
+    assert ok(client.get(f"/api/deals/{d['id']}/delete-impact")) == {
+        "activities": 1,
+        "stage_changes": 1,
+    }
     ok(client.delete(f"/api/deals/{d['id']}"), 204)
     assert client.get(f"/api/deals/{d['id']}").status_code == 404
     assert client.get(f"/api/activities/{a['id']}").status_code == 404

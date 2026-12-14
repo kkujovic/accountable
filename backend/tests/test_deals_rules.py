@@ -1,10 +1,9 @@
 """D3, D8-D12 and Concern 6, through create, PATCH and move."""
 
 import pytest
-from sqlalchemy import select
-
 from accountable.schema import stage_changes
 from conftest import ok
+from sqlalchemy import select
 
 
 def patch(client, deal, **body):
@@ -17,11 +16,17 @@ def move(client, deal, stage, index=0):
 
 def changes(engine, deal_id):
     with engine.connect() as conn:
-        q = select(stage_changes.c.from_stage, stage_changes.c.to_stage).where(stage_changes.c.deal_id == deal_id).order_by(stage_changes.c.id)
+        q = (
+            select(stage_changes.c.from_stage, stage_changes.c.to_stage)
+            .where(stage_changes.c.deal_id == deal_id)
+            .order_by(stage_changes.c.id)
+        )
         return [tuple(r) for r in conn.execute(q)]
 
 
-@pytest.mark.parametrize("stage,probability", [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75)])
+@pytest.mark.parametrize(
+    "stage,probability", [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75)]
+)
 def test_create_takes_the_stage_probability(make, stage, probability):
     assert make.deal(stage=stage)["probability"] == probability
 
@@ -53,7 +58,9 @@ def test_won_and_lost_force_their_probability(client, make, stage, expected):
 def test_won_and_lost_set_close_date_to_today_by_every_route(client, make, clock, stage):
     far = clock.days(90)
     assert make.deal(stage=stage, close_date=far)["close_date"] == clock.days(0)
-    assert patch(client, make.deal(close_date=far), stage=stage, close_date=far)["close_date"] == clock.days(0)
+    assert patch(client, make.deal(close_date=far), stage=stage, close_date=far)[
+        "close_date"
+    ] == clock.days(0)
     assert move(client, make.deal(close_date=far), stage)["close_date"] == clock.days(0)
 
 
@@ -104,15 +111,27 @@ def test_lost_reason_kept_on_lost_and_cleared_when_leaving_lost(client, make):
 def test_lost_reason_only_on_lost_deals(client, make):
     # Refused, not dropped: a reason saved after a move to Lost that failed must not look saved.
     org = make.org()
-    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "proposal",
-                                        "value_cents": 1, "close_date": "2027-01-01", "lost_reason": "nope"})
+    r = client.post(
+        "/api/deals",
+        json={
+            "name": "X",
+            "organization_id": org["id"],
+            "stage": "proposal",
+            "value_cents": 1,
+            "close_date": "2027-01-01",
+            "lost_reason": "nope",
+        },
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "lost_reason"]
     d = make.deal(stage="proposal")
     r = client.patch(f"/api/deals/{d['id']}", json={"lost_reason": "nope"})
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "lost_reason"]
     assert ok(client.get(f"/api/deals/{d['id']}"))["lost_reason"] is None
     # Moving to Lost and giving the reason in the same save is fine.
-    assert patch(client, d, stage="lost", lost_reason="Budget frozen")["lost_reason"] == "Budget frozen"
+    assert (
+        patch(client, d, stage="lost", lost_reason="Budget frozen")["lost_reason"]
+        == "Budget frozen"
+    )
     # A null reason is fine on any stage (the form sends every field).
     assert patch(client, d, stage="new", lost_reason=None)["lost_reason"] is None
 
@@ -121,7 +140,15 @@ def test_patch_with_only_lost_reason_changes_nothing_else(client, make, engine):
     d = make.deal(stage="lost", close_date="2026-12-11")
     before = ok(client.get(f"/api/deals/{d['id']}"))
     after = patch(client, d, lost_reason="Built it in house")
-    for key in ("stage", "probability", "close_date", "value_cents", "position", "organization_id", "main_contact_id"):
+    for key in (
+        "stage",
+        "probability",
+        "close_date",
+        "value_cents",
+        "position",
+        "organization_id",
+        "main_contact_id",
+    ):
         assert after[key] == before[key], key
     assert changes(engine, d["id"]) == []
 
@@ -129,8 +156,16 @@ def test_patch_with_only_lost_reason_changes_nothing_else(client, make, engine):
 def test_lost_reason_sent_as_null_or_blank_is_accepted(client, make):
     # A form sends every field, so a null or blank reason must be fine on create and on PATCH.
     org = make.org()
-    r = client.post("/api/deals", json={"name": "Null reason", "organization_id": org["id"], "value_cents": 100,
-                                        "close_date": "2027-01-01", "lost_reason": None})
+    r = client.post(
+        "/api/deals",
+        json={
+            "name": "Null reason",
+            "organization_id": org["id"],
+            "value_cents": 100,
+            "close_date": "2027-01-01",
+            "lost_reason": None,
+        },
+    )
     d = ok(r, 201)
     assert d["lost_reason"] is None
     lost = make.deal(stage="lost", lost_reason="Budget frozen")
@@ -155,13 +190,23 @@ def test_every_stage_change_writes_one_row_and_other_saves_none(client, make, en
     move(client, d, "negotiation")
     move(client, d, "negotiation", index=0)  # same column: no change
     patch(client, d, stage="won")
-    assert changes(engine, d["id"]) == [("new", "proposal"), ("proposal", "negotiation"), ("negotiation", "won")]
+    assert changes(engine, d["id"]) == [
+        ("new", "proposal"),
+        ("proposal", "negotiation"),
+        ("negotiation", "won"),
+    ]
 
 
 def test_organization_is_required(client, make):
-    r = client.post("/api/deals", json={"name": "X", "stage": "new", "value_cents": 1, "close_date": "2027-01-01"})
+    r = client.post(
+        "/api/deals",
+        json={"name": "X", "stage": "new", "value_cents": 1, "close_date": "2027-01-01"},
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "organization_id"]
-    r = client.post("/api/deals", json={"name": "X", "organization_id": 999, "value_cents": 1, "close_date": "2027-01-01"})
+    r = client.post(
+        "/api/deals",
+        json={"name": "X", "organization_id": 999, "value_cents": 1, "close_date": "2027-01-01"},
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "organization_id"]
     d = make.deal()
     r = client.patch(f"/api/deals/{d['id']}", json={"organization_id": None})
@@ -178,13 +223,29 @@ def test_deal_with_no_organization_can_still_move_and_take_a_reason(client, make
 
 def test_value_must_be_zero_or_more(client, make):
     org = make.org()
-    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "value_cents": -1, "close_date": "2027-01-01"})
+    r = client.post(
+        "/api/deals",
+        json={
+            "name": "X",
+            "organization_id": org["id"],
+            "value_cents": -1,
+            "close_date": "2027-01-01",
+        },
+    )
     assert r.status_code == 422
     assert make.deal(value_cents=0)["value_cents"] == 0
 
 
 def test_unknown_main_contact_refused(client, make):
     org = make.org()
-    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "main_contact_id": 999,
-                                        "value_cents": 1, "close_date": "2027-01-01"})
+    r = client.post(
+        "/api/deals",
+        json={
+            "name": "X",
+            "organization_id": org["id"],
+            "main_contact_id": 999,
+            "value_cents": 1,
+            "close_date": "2027-01-01",
+        },
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "main_contact_id"]

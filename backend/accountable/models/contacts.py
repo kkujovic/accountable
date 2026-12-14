@@ -60,8 +60,8 @@ class ContactListItem(ContactOut):
 
 
 class ContactDetail(ContactListItem):
-    organization: "OrganizationOut | None"
-    deals: list["DealListItem"]
+    organization: OrganizationOut | None
+    deals: list[DealListItem]
 
 
 class StatusCounts(BaseModel):
@@ -76,7 +76,7 @@ class ContactDeleteImpact(BaseModel):
     deals: int
 
 
-from .deals import DealListItem  # noqa: E402
-from .organizations import OrganizationOut  # noqa: E402
+from .deals import DealListItem
+from .organizations import OrganizationOut
 
 ContactDetail.model_rebuild()

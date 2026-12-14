@@ -30,7 +30,10 @@ function startsWith(key: QueryKey, prefix: QueryKey): boolean {
  * still on screen (the record page that deleted it, about to navigate away) is left to be
  * garbage-collected, since dropping it would make that page fetch it again.
  */
-export async function refreshAfterChange(client: QueryClient, gone: QueryKey[] = []): Promise<void> {
+export async function refreshAfterChange(
+  client: QueryClient,
+  gone: QueryKey[] = [],
+): Promise<void> {
   const cache = client.getQueryCache();
   for (const prefix of gone) {
     for (const query of cache.findAll({ queryKey: prefix })) {
@@ -38,6 +41,9 @@ export async function refreshAfterChange(client: QueryClient, gone: QueryKey[] =
     }
   }
   await client.invalidateQueries({
-    predicate: (q) => q.queryKey[0] !== "meta" && q.queryKey[0] !== "impact" && !gone.some((p) => startsWith(q.queryKey, p)),
+    predicate: (q) =>
+      q.queryKey[0] !== "meta" &&
+      q.queryKey[0] !== "impact" &&
+      !gone.some((p) => startsWith(q.queryKey, p)),
   });
 }

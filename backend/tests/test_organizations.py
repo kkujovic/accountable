@@ -66,7 +66,10 @@ def test_delete_impact_counts(client, make):
         make.contact(organization_id=org["id"])
     for _ in range(3):
         make.deal(organization_id=org["id"])
-    assert ok(client.get(f"/api/organizations/{org['id']}/delete-impact")) == {"contacts": 4, "deals": 3}
+    assert ok(client.get(f"/api/organizations/{org['id']}/delete-impact")) == {
+        "contacts": 4,
+        "deals": 3,
+    }
 
 
 def test_delete_keeps_contacts_and_deals_with_no_organization(client, make):

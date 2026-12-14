@@ -10,7 +10,12 @@ const STAGES: Stage[] = [
   { key: "lost", label: "Lost", order: 5, probability: 0, is_open: false },
 ];
 const TODAY = "2026-12-11";
-const deal: StageFields = { stage: "proposal", probability: 60, close_date: "2027-01-20", lost_reason: null };
+const deal: StageFields = {
+  stage: "proposal",
+  probability: 60,
+  close_date: "2027-01-20",
+  lost_reason: null,
+};
 
 test("a stage change gives the new stage's probability, replacing a hand-set one (D8)", () => {
   expect(fieldsAfterStageChange(deal, "negotiation", STAGES, TODAY).probability).toBe(75);
@@ -22,14 +27,28 @@ test("no stage change keeps everything", () => {
 });
 
 test("Won is 100 and Lost is 0, with today's close date (D8, D9)", () => {
-  expect(fieldsAfterStageChange(deal, "won", STAGES, TODAY)).toMatchObject({ probability: 100, close_date: TODAY });
-  expect(fieldsAfterStageChange(deal, "lost", STAGES, TODAY)).toMatchObject({ probability: 0, close_date: TODAY });
+  expect(fieldsAfterStageChange(deal, "won", STAGES, TODAY)).toMatchObject({
+    probability: 100,
+    close_date: TODAY,
+  });
+  expect(fieldsAfterStageChange(deal, "lost", STAGES, TODAY)).toMatchObject({
+    probability: 0,
+    close_date: TODAY,
+  });
 });
 
 test("reopening keeps the close date and clears the lost reason (Concern 6)", () => {
-  const lost: StageFields = { stage: "lost", probability: 0, close_date: "2026-11-30", lost_reason: "Budget" };
+  const lost: StageFields = {
+    stage: "lost",
+    probability: 0,
+    close_date: "2026-11-30",
+    lost_reason: "Budget",
+  };
   expect(fieldsAfterStageChange(lost, "qualified", STAGES, TODAY)).toEqual({
-    stage: "qualified", probability: 25, close_date: "2026-11-30", lost_reason: null,
+    stage: "qualified",
+    probability: 25,
+    close_date: "2026-11-30",
+    lost_reason: null,
   });
 });
 

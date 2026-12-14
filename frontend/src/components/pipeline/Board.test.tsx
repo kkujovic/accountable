@@ -9,10 +9,23 @@ function deal(id: number, name: string, stage: StageKey, dollars: number): Deal 
   const probability = META.stages.find((s) => s.key === stage)!.probability;
   const value_cents = dollars * 100;
   return {
-    id, name, stage, value_cents, probability, expected_cents: (value_cents * probability) / 100,
-    organization_id: 1, organization_name: "Acme Corp", main_contact_id: null, main_contact_name: null,
-    close_date: "2099-01-31", lost_reason: null, position: 0, is_late: false, days_late: 0,
-    created_at: "2026-11-01T10:00:00Z", updated_at: "2026-11-01T10:00:00Z",
+    id,
+    name,
+    stage,
+    value_cents,
+    probability,
+    expected_cents: (value_cents * probability) / 100,
+    organization_id: 1,
+    organization_name: "Acme Corp",
+    main_contact_id: null,
+    main_contact_name: null,
+    close_date: "2099-01-31",
+    lost_reason: null,
+    position: 0,
+    is_late: false,
+    days_late: 0,
+    created_at: "2026-11-01T10:00:00Z",
+    updated_at: "2026-11-01T10:00:00Z",
   };
 }
 
@@ -24,7 +37,11 @@ function board(): Pipeline {
   const columns = META.stages.map((s) => {
     const deals = (byStage[s.key] ?? []).map((d, position) => ({ ...d, position }));
     return {
-      stage: s.key, label: s.label, is_open: s.is_open, deals, count: deals.length,
+      stage: s.key,
+      label: s.label,
+      is_open: s.is_open,
+      deals,
+      count: deals.length,
       value_cents: deals.reduce((a, d) => a + d.value_cents, 0),
       expected_cents: deals.reduce((a, d) => a + d.expected_cents, 0),
     };
@@ -36,7 +53,17 @@ function board(): Pipeline {
 // keyboard sensor can find the next column: columns 200px apart, cards 110px apart.
 function layOut(this: Element): DOMRect {
   const box = (x: number, y: number, width: number, height: number) =>
-    ({ x, y, left: x, top: y, width, height, right: x + width, bottom: y + height, toJSON: () => ({}) }) as DOMRect;
+    ({
+      x,
+      y,
+      left: x,
+      top: y,
+      width,
+      height,
+      right: x + width,
+      bottom: y + height,
+      toJSON: () => ({}),
+    }) as DOMRect;
   const list = this.closest("[data-stage-index]");
   if (!list) return box(0, 0, 180, 100);
   const left = Number(list.getAttribute("data-stage-index")) * 200;
@@ -54,7 +81,9 @@ function header(stage: StageKey) {
   };
 }
 const names = (label: string) =>
-  within(screen.getByRole("list", { name: `${label} deals` })).queryAllByRole("button").map((b) => b.getAttribute("aria-label")!.split(",")[0]);
+  within(screen.getByRole("list", { name: `${label} deals` }))
+    .queryAllByRole("button")
+    .map((b) => b.getAttribute("aria-label")!.split(",")[0]);
 
 async function press(code: string) {
   fireEvent.keyDown(document.activeElement!, { code, key: code === "Space" ? " " : code });
@@ -99,16 +128,28 @@ test("a keyboard move updates the column totals before the server replies (P6, P
 
   await moveAlphaRight();
 
-  expect(api.writes()).toEqual([{ method: "POST", path: "/deals/1/move", body: { stage: "qualified", index: 0 } }]);
+  expect(api.writes()).toEqual([
+    { method: "POST", path: "/deals/1/move", body: { stage: "qualified", index: 0 } },
+  ]);
   // The server hasn't answered, and the board already shows the move.
   expect(names("Qualified")).toEqual(["Alpha rollout", "Gamma pilot"]);
   expect(names("New")).toEqual(["Beta licence"]);
   // The cache is written once the board's own queries are cancelled, a moment after the drop.
-  await waitFor(() => expect(header("new")).toEqual({ count: "1", value: "$20,000", expected: "$2,000 expected" }));
-  expect(header("qualified")).toEqual({ count: "2", value: "$15,000", expected: "$3,750 expected" });
-  expect(screen.getByTestId("board-totals")).toHaveTextContent("$35,000 USD open, $5,750 USD expected.");
+  await waitFor(() =>
+    expect(header("new")).toEqual({ count: "1", value: "$20,000", expected: "$2,000 expected" }),
+  );
+  expect(header("qualified")).toEqual({
+    count: "2",
+    value: "$15,000",
+    expected: "$3,750 expected",
+  });
+  expect(screen.getByTestId("board-totals")).toHaveTextContent(
+    "$35,000 USD open, $5,750 USD expected.",
+  );
 
-  await act(async () => held.release({ status: 200, body: { ...deal(1, "Alpha rollout", "qualified", 10_000) } }));
+  await act(async () =>
+    held.release({ status: 200, body: { ...deal(1, "Alpha rollout", "qualified", 10_000) } }),
+  );
 });
 
 test("a failed save puts the card back and says so (P6)", async () => {
@@ -124,7 +165,9 @@ test("a failed save puts the card back and says so (P6)", async () => {
   expect(names("Qualified")).toEqual(["Gamma pilot"]);
   expect(header("new")).toEqual({ count: "2", value: "$30,000", expected: "$3,000 expected" });
   expect(header("qualified")).toEqual({ count: "1", value: "$5,000", expected: "$1,250 expected" });
-  expect(await screen.findByText("The move wasn't saved, so the card went back.")).toBeInTheDocument();
+  expect(
+    await screen.findByText("The move wasn't saved, so the card went back."),
+  ).toBeInTheDocument();
 });
 
 test("Up and Down move a card within its column, and Escape cancels", async () => {
@@ -141,5 +184,7 @@ test("Up and Down move a card within its column, and Escape cancels", async () =
   await press("ArrowDown");
   await press("Space");
   expect(names("New")).toEqual(["Beta licence", "Alpha rollout"]);
-  expect(api.writes()).toEqual([{ method: "POST", path: "/deals/1/move", body: { stage: "new", index: 1 } }]);
+  expect(api.writes()).toEqual([
+    { method: "POST", path: "/deals/1/move", body: { stage: "new", index: 1 } },
+  ]);
 });

@@ -34,10 +34,17 @@ export function parseError(status: number, body: unknown): ApiError {
       }
     }
     const first = Object.values(fieldErrors)[0];
-    return new ApiError(status, first ? "Some fields need attention" : "The request was refused", fieldErrors);
+    return new ApiError(
+      status,
+      first ? "Some fields need attention" : "The request was refused",
+      fieldErrors,
+    );
   }
   if (typeof detail === "string") return new ApiError(status, detail);
-  return new ApiError(status, status >= 500 ? "Something went wrong on the server" : "The request was refused");
+  return new ApiError(
+    status,
+    status >= 500 ? "Something went wrong on the server" : "The request was refused",
+  );
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {

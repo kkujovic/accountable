@@ -15,6 +15,9 @@ dependencies = [
 dev = [
     "httpx2>=2.18.1",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
 ]
 
 [build-system]
@@ -27,3 +30,21 @@ packages = ["backend/accountable"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["backend/accountable"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

@@ -10,7 +10,12 @@ interface Line {
 
 // Follow-ups live on the dashboard's Follow-ups panel; late deals carry their banner on the board.
 const LINES: Line[] = [
-  { label: "Follow-ups overdue", to: "/#follow-ups", value: (s) => s.follow_ups_overdue, alert: true },
+  {
+    label: "Follow-ups overdue",
+    to: "/#follow-ups",
+    value: (s) => s.follow_ups_overdue,
+    alert: true,
+  },
   { label: "Due today", to: "/#follow-ups", value: (s) => s.follow_ups_due_today, alert: false },
   { label: "Late deals", to: "/pipeline", value: (s) => s.late_deals, alert: true },
 ];
@@ -24,9 +29,16 @@ export function TodayCard({ summary }: { summary: Summary | undefined }) {
           const n = summary ? value(summary) : null;
           return (
             <li key={label}>
-              <Link to={to} className="-mx-2 flex justify-between rounded-lg px-2 py-[5px] text-[13px] text-ink-muted hover:bg-soft hover:text-ink">
+              <Link
+                to={to}
+                className="-mx-2 flex justify-between rounded-lg px-2 py-[5px] text-[13px] text-ink-muted hover:bg-soft hover:text-ink"
+              >
                 {label}
-                <b className={`font-mono text-[13px] font-semibold ${alert && n ? "text-raspberry-ink" : "text-ink"}`}>{n ?? ""}</b>
+                <b
+                  className={`font-mono text-[13px] font-semibold ${alert && n ? "text-raspberry-ink" : "text-ink"}`}
+                >
+                  {n ?? ""}
+                </b>
               </Link>
             </li>
           );

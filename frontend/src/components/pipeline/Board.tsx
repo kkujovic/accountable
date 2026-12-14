@@ -15,7 +15,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router";
 import { useMeta } from "../../api/meta";
 import { useMoveDeal } from "../../api/pipeline";
@@ -33,7 +33,9 @@ const GRID = "grid grid-cols-[repeat(4,minmax(0,1fr))_repeat(2,minmax(0,0.9fr))]
 
 function matches(deal: Deal, needle: string): boolean {
   if (!needle) return true;
-  return [deal.name, deal.organization_name, deal.main_contact_name].some((v) => v?.toLowerCase().includes(needle));
+  return [deal.name, deal.organization_name, deal.main_contact_name].some((v) =>
+    v?.toLowerCase().includes(needle),
+  );
 }
 
 /**
@@ -41,7 +43,12 @@ function matches(deal: Deal, needle: string): boolean {
  * after removal (P3). With a search on, some cards are hidden; the card goes just before
  * the visible card it was dropped above, or just after the last visible one.
  */
-export function indexInFullColumn(full: number[], visible: number[], position: number, dealId: number): number {
+export function indexInFullColumn(
+  full: number[],
+  visible: number[],
+  position: number,
+  dealId: number,
+): number {
   const rest = full.filter((id) => id !== dealId);
   const shown = visible.filter((id) => id !== dealId);
   if (shown.length === 0) return 0;
@@ -57,35 +64,45 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
   const move = useMoveDeal({ today: todayPlain(), stages });
   const [preview, setPreview] = useState<Lists | null>(null);
   const [dropped, setDropped] = useState(false);
+  const [shownPipeline, setShownPipeline] = useState(pipeline);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [origin, setOrigin] = useState<{ stage: StageKey; index: number } | null>(null);
   const [lost, setLost] = useState<LostDeal | null>(null);
   const [adding, setAdding] = useState<StageKey | null>(null);
 
   const needle = search.trim().toLowerCase();
-  const dealsById = useMemo(() => new Map(pipeline.columns.flatMap((c) => c.deals).map((d) => [d.id, d])), [pipeline]);
+  const dealsById = useMemo(
+    () => new Map(pipeline.columns.flatMap((c) => c.deals).map((d) => [d.id, d])),
+    [pipeline],
+  );
   const visibleLists = useMemo(() => {
     const lists = {} as Lists;
-    for (const c of pipeline.columns) lists[c.stage] = c.deals.filter((d) => matches(d, needle)).map((d) => d.id);
+    for (const c of pipeline.columns)
+      lists[c.stage] = c.deals.filter((d) => matches(d, needle)).map((d) => d.id);
     return lists;
   }, [pipeline, needle]);
   const lists = preview ?? visibleLists;
 
   // After a drop, the preview stays until the board in the cache changes (the optimistic
-  // move), so the card never flickers back to where it came from.
-  useEffect(() => {
+  // move), so the card never flickers back to where it came from. Adjusted during render, not
+  // in an effect, so the new board is never drawn with the old preview.
+  if (pipeline !== shownPipeline) {
+    setShownPipeline(pipeline);
     if (dropped) {
       setPreview(null);
       setDropped(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pipeline]);
+  }
 
   // Left and Right go to the next column, at the same place in the list where there is one.
   // dnd-kit's own getter picks the nearest card to the right, which can be in the same
   // column, so it is used only for Up and Down.
+  // The keyboard sensor keeps the getter from the render where the drag began, so the getter
+  // reads the lists from a ref.
   const listsRef = useRef(lists);
-  listsRef.current = lists;
+  useLayoutEffect(() => {
+    listsRef.current = lists;
+  });
   const stageOrder = pipeline.columns.map((c) => c.stage);
   const coordinateGetter: KeyboardCoordinateGetter = (event, args) => {
     const step = event.code === "ArrowRight" ? 1 : event.code === "ArrowLeft" ? -1 : 0;
@@ -106,24 +123,29 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
     const card = droppableRects.get(target[Math.min(position, target.length - 1)]);
     if (!card) return undefined;
     // Past the end of the target column: just below its last card.
-    return position < target.length ? { x: card.left, y: card.top } : { x: card.left, y: card.bottom + 10 };
+    return position < target.length
+      ? { x: card.left, y: card.top }
+      : { x: card.left, y: card.bottom + 10 };
   };
 
-  // With the mouse, the column is the one under the pointer, found by x alone; the place in
-  // it is the nearest card. Collision by corners across the whole board flips back and forth
-  // between neighbouring columns, because moving the card changes both columns' layout.
+  // The column is found by x alone (under the pointer, or under the middle of a card moved by
+  // keyboard); the place in it is the nearest card. Collision by corners across the whole board
+  // flips back and forth between neighbouring columns as a mouse drag changes their layout, and
+  // passes over a tall empty column, whose far bottom corners lose to the next column's cards.
   const lastOver = useRef<UniqueIdentifier | null>(null);
   const collisionDetection: CollisionDetection = (args) => {
-    const pointer = args.pointerCoordinates;
-    if (!pointer) return closestCorners(args);
+    const x = args.pointerCoordinates?.x ?? args.collisionRect.left + args.collisionRect.width / 2;
     const stage = stageOrder.find((s) => {
       const rect = args.droppableRects.get(columnId(s));
-      return rect && pointer.x >= rect.left && pointer.x <= rect.right;
+      return rect && x >= rect.left && x <= rect.right;
     });
     // In the gap between two columns, stay where it was.
     if (!stage) return lastOver.current === null ? [] : [{ id: lastOver.current }];
-    const ids = new Set<UniqueIdentifier>([columnId(stage), ...listsRef.current[stage]]);
-    const hits = closestCorners({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(c.id)) });
+    const ids = new Set<UniqueIdentifier>([columnId(stage), ...lists[stage]]);
+    const hits = closestCorners({
+      ...args,
+      droppableContainers: args.droppableContainers.filter((c) => ids.has(c.id)),
+    });
     lastOver.current = hits[0]?.id ?? null;
     return hits;
   };
@@ -137,8 +159,10 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
   );
 
   function stageOf(id: UniqueIdentifier, from: Lists): StageKey | null {
-    if (typeof id === "string" && id.startsWith("column-")) return id.slice("column-".length) as StageKey;
-    for (const [stage, ids] of Object.entries(from) as [StageKey, number[]][]) if (ids.includes(id as number)) return stage;
+    if (typeof id === "string" && id.startsWith("column-"))
+      return id.slice("column-".length) as StageKey;
+    for (const [stage, ids] of Object.entries(from) as [StageKey, number[]][])
+      if (ids.includes(id as number)) return stage;
     return null;
   }
 
@@ -202,17 +226,31 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
     // P4, Concern 8: the move happens first, then the reason is asked for. If the move
     // fails the deal isn't Lost, so the question goes away with the card.
     const losing = stage === "lost" && origin.stage !== "lost";
-    move.mutate({ dealId: id, stage, index }, { onError: () => { if (losing) setLost(null); } });
+    move.mutate(
+      { dealId: id, stage, index },
+      {
+        onError: () => {
+          if (losing) setLost(null);
+        },
+      },
+    );
     if (losing) setLost({ id, name: deal.name });
   }
 
-  const labelOf = (stage: StageKey | null) => pipeline.columns.find((c) => c.stage === stage)?.label ?? "";
+  const labelOf = (stage: StageKey | null) =>
+    pipeline.columns.find((c) => c.stage === stage)?.label ?? "";
   const nameOf = (id: UniqueIdentifier) => dealsById.get(id as number)?.name ?? "the deal";
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
-    onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} is over ${labelOf(stageOf(over.id, lists))}.` : undefined),
-    onDragEnd: ({ active, over }) => (over ? `${nameOf(active.id)} dropped in ${labelOf(stageOf(active.id, lists))}.` : `${nameOf(active.id)} put back.`),
-    onDragCancel: ({ active }) => `Moving ${nameOf(active.id)} was cancelled. It went back to where it was.`,
+    onDragStart: ({ active }) =>
+      `Picked up ${nameOf(active.id)}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${nameOf(active.id)} is over ${labelOf(stageOf(over.id, lists))}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} dropped in ${labelOf(stageOf(active.id, lists))}.`
+        : `${nameOf(active.id)} put back.`,
+    onDragCancel: ({ active }) =>
+      `Moving ${nameOf(active.id)} was cancelled. It went back to where it was.`,
   };
 
   const active = activeId === null ? null : dealsById.get(activeId);
@@ -223,7 +261,9 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
       <div ref={boardRef} className="overflow-x-auto pb-2" data-testid="board" style={fit}>
         <div className="min-w-[1128px]">
           <div className={`${GRID} mb-3.5`}>
-            {pipeline.columns.map((c, i) => <ColumnHeader key={c.stage} column={c} first={i === 0} />)}
+            {pipeline.columns.map((c, i) => (
+              <ColumnHeader key={c.stage} column={c} first={i === 0} />
+            ))}
           </div>
           <DndContext
             sensors={sensors}
@@ -234,7 +274,10 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
             onDragCancel={reset}
             accessibility={{
               announcements,
-              screenReaderInstructions: { draggable: "To move a deal, press Space to pick it up, the arrow keys to move it, and Space again to drop it. Press Enter to open it." },
+              screenReaderInstructions: {
+                draggable:
+                  "To move a deal, press Space to pick it up, the arrow keys to move it, and Space again to drop it. Press Enter to open it.",
+              },
             }}
           >
             <div ref={rowRef} className={`${GRID} items-start`}>
@@ -261,7 +304,11 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
           </DndContext>
         </div>
       </div>
-      <DealForm open={adding !== null} onOpenChange={(o) => !o && setAdding(null)} defaults={{ stage: adding ?? "new" }} />
+      <DealForm
+        open={adding !== null}
+        onOpenChange={(o) => !o && setAdding(null)}
+        defaults={{ stage: adding ?? "new" }}
+      />
       <LostReasonDialog deal={lost} onClose={() => setLost(null)} waiting={move.isPending} />
     </>
   );
@@ -304,6 +351,11 @@ function useFitToWindow() {
     };
   }, []);
 
-  const fit = space && ({ "--board-rows-top": `${space.top}px`, "--board-below": `${space.below}px` } as CSSProperties);
+  const fit =
+    space &&
+    ({
+      "--board-rows-top": `${space.top}px`,
+      "--board-below": `${space.below}px`,
+    } as CSSProperties);
   return { boardRef, rowRef, fit };
 }

@@ -3,11 +3,15 @@ from conftest import ok
 
 def test_crud_and_status_defaults_to_lead(client, make):
     org = make.org(name="Acme")
-    c = make.contact(first_name="Ana", last_name="Souza", email="ana@acme.example", organization_id=org["id"])
+    c = make.contact(
+        first_name="Ana", last_name="Souza", email="ana@acme.example", organization_id=org["id"]
+    )
     assert c["status"] == "lead"
     assert c["full_name"] == "Ana Souza"
     assert c["organization_name"] == "Acme"
-    updated = ok(client.patch(f"/api/contacts/{c['id']}", json={"status": "qualified", "job_title": "CFO"}))
+    updated = ok(
+        client.patch(f"/api/contacts/{c['id']}", json={"status": "qualified", "job_title": "CFO"})
+    )
     assert updated["status"] == "qualified" and updated["job_title"] == "CFO"
     ok(client.delete(f"/api/contacts/{c['id']}"), 204)
     assert client.get(f"/api/contacts/{c['id']}").status_code == 404
@@ -15,10 +19,19 @@ def test_crud_and_status_defaults_to_lead(client, make):
 
 def test_validation(client, make):
     assert client.post("/api/contacts", json={"first_name": "A"}).status_code == 422
-    assert client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "status": "vip"}).status_code == 422
-    r = client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "email": "not-an-email"})
+    assert (
+        client.post(
+            "/api/contacts", json={"first_name": "A", "last_name": "B", "status": "vip"}
+        ).status_code
+        == 422
+    )
+    r = client.post(
+        "/api/contacts", json={"first_name": "A", "last_name": "B", "email": "not-an-email"}
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "email"]
-    r = client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": 999})
+    r = client.post(
+        "/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": 999}
+    )
     assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "organization_id"]
     c = make.contact()
     assert client.patch(f"/api/contacts/{c['id']}", json={"status": None}).status_code == 422
@@ -42,7 +55,12 @@ def test_status_filter_and_counts(client, make):
     assert len(ok(client.get("/api/contacts?status=customer"))) == 3
     assert len(ok(client.get("/api/contacts"))) == 6
     assert client.get("/api/contacts?status=vip").status_code == 422
-    assert ok(client.get("/api/contacts/status-counts")) == {"all": 6, "lead": 2, "qualified": 1, "customer": 3}
+    assert ok(client.get("/api/contacts/status-counts")) == {
+        "all": 6,
+        "lead": 2,
+        "qualified": 1,
+        "customer": 3,
+    }
 
 
 def test_detail_includes_organization_and_deals(client, make):

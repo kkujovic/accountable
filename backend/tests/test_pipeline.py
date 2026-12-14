@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from conftest import ok
 
 CASES = json.loads((Path(__file__).parent / "move_cases.json").read_text())["cases"]
@@ -35,7 +34,12 @@ def build(make, columns: dict[str, list[str]]) -> dict[str, dict]:
 def test_move(client, make, case):
     made = build(make, case["before"])
     m = case["move"]
-    ok(client.post(f"/api/deals/{made[m['deal']]['id']}/move", json={"stage": m["stage"], "index": m["index"]}))
+    ok(
+        client.post(
+            f"/api/deals/{made[m['deal']]['id']}/move",
+            json={"stage": m["stage"], "index": m["index"]},
+        )
+    )
     after = names(client)
     for stage, expected in case["after"].items():
         assert after[stage] == expected, stage
@@ -52,8 +56,15 @@ def test_board_groups_by_stage_with_totals(client, make):
     body = ok(client.get("/api/pipeline"))
     assert [c["stage"] for c in body["columns"]] == STAGES
     cols = {c["stage"]: c for c in body["columns"]}
-    assert (cols["new"]["count"], cols["new"]["value_cents"], cols["new"]["expected_cents"]) == (2, 400_00, 40_00)
-    assert (cols["proposal"]["value_cents"], cols["proposal"]["expected_cents"]) == (1_000_00, 400_00)
+    assert (cols["new"]["count"], cols["new"]["value_cents"], cols["new"]["expected_cents"]) == (
+        2,
+        400_00,
+        40_00,
+    )
+    assert (cols["proposal"]["value_cents"], cols["proposal"]["expected_cents"]) == (
+        1_000_00,
+        400_00,
+    )
     assert cols["won"]["value_cents"] == 5_000_00
     # Board totals cover the open stages only (P5).
     assert body["totals"] == {"count": 3, "value_cents": 1_400_00, "expected_cents": 440_00}
@@ -85,7 +96,12 @@ def test_delete_closes_the_gap(client, make):
 def test_move_to_won_and_lost_applies_the_stage_rules(client, make, clock, engine):
     c = make.contact(status="qualified")
     made = build(make, {"negotiation": ["N", "M"]})
-    ok(client.patch(f"/api/deals/{made['N']['id']}", json={"main_contact_id": c["id"], "close_date": clock.days(30)}))
+    ok(
+        client.patch(
+            f"/api/deals/{made['N']['id']}",
+            json={"main_contact_id": c["id"], "close_date": clock.days(30)},
+        )
+    )
     won = ok(client.post(f"/api/deals/{made['N']['id']}/move", json={"stage": "won", "index": 0}))
     assert (won["stage"], won["probability"], won["close_date"]) == ("won", 100, clock.days(0))
     assert ok(client.get(f"/api/contacts/{c['id']}"))["status"] == "customer"
@@ -97,6 +113,12 @@ def test_move_to_won_and_lost_applies_the_stage_rules(client, make, clock, engin
 
 def test_move_refuses_bad_input(client, make):
     d = make.deal()
-    assert client.post(f"/api/deals/{d['id']}/move", json={"stage": "closed", "index": 0}).status_code == 422
-    assert client.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": -1}).status_code == 422
+    assert (
+        client.post(f"/api/deals/{d['id']}/move", json={"stage": "closed", "index": 0}).status_code
+        == 422
+    )
+    assert (
+        client.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": -1}).status_code
+        == 422
+    )
     assert client.post("/api/deals/999/move", json={"stage": "new", "index": 0}).status_code == 404

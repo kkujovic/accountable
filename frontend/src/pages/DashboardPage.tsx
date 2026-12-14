@@ -23,7 +23,8 @@ function Summary({ data }: { data: Dashboard }) {
   if (h.deals_won_this_month === 0) return <>{month} so far: nothing won yet.</>;
   return (
     <span data-testid="dashboard-summary">
-      {month} so far: <Figure>{money(h.revenue_won_this_month_cents, { usd: true })}</Figure> won from {plural(h.deals_won_this_month, "deal")}.
+      {month} so far: <Figure>{money(h.revenue_won_this_month_cents, { usd: true })}</Figure> won
+      from {plural(h.deals_won_this_month, "deal")}.
     </span>
   );
 }
@@ -47,7 +48,11 @@ export function DashboardPage() {
         eyebrow={data ? longDay(data.today) : "Today"}
         title="Dashboard"
         summary={data && <Summary data={data} />}
-        actions={<Button icon={<Plus size={16} />} onClick={() => setAdding(true)}>Add deal</Button>}
+        actions={
+          <Button icon={<Plus size={16} />} onClick={() => setAdding(true)}>
+            Add deal
+          </Button>
+        }
       />
       {!data ? (
         <RecordStatus error={error} />
@@ -70,11 +75,17 @@ export function DashboardPage() {
             <Funnel steps={data.funnel} />
           </Panel>
           <Panel className="col-span-4" aria-label="Open pipeline">
-            <PanelHeader title="Open pipeline" aside={plural(data.headline.open_deal_count, "deal")} />
+            <PanelHeader
+              title="Open pipeline"
+              aside={plural(data.headline.open_deal_count, "deal")}
+            />
             <PipelineRing stages={data.pipeline} />
           </Panel>
           <Panel className="col-span-4 scroll-mt-6" id="follow-ups" aria-label="Follow-ups">
-            <PanelHeader title="Follow-ups" aside={overdue ? `${overdue} overdue` : plural(data.follow_ups.length, "due", "due")} />
+            <PanelHeader
+              title="Follow-ups"
+              aside={overdue ? `${overdue} overdue` : plural(data.follow_ups.length, "due", "due")}
+            />
             <FollowUps items={data.follow_ups} />
           </Panel>
           <Panel className="col-span-4" aria-label="Recent activity">

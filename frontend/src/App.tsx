@@ -19,7 +19,8 @@ export function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         // A 4xx answer won't change on a retry; a dropped connection might.
-        retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+        retry: (failures, error) =>
+          failures < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
         refetchOnWindowFocus: false,
       },
     },

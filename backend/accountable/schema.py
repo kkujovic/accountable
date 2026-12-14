@@ -38,7 +38,13 @@ def _in(column: str, values: tuple[str, ...]) -> str:
 def _timestamps() -> list[Column]:
     return [
         Column("created_at", UTCDateTime(), nullable=False, default=clock.now_utc),
-        Column("updated_at", UTCDateTime(), nullable=False, default=clock.now_utc, onupdate=clock.now_utc),
+        Column(
+            "updated_at",
+            UTCDateTime(),
+            nullable=False,
+            default=clock.now_utc,
+            onupdate=clock.now_utc,
+        ),
     ]
 
 
@@ -62,7 +68,9 @@ contacts = Table(
     Column("email", Text),
     Column("phone", Text),
     Column("job_title", Text),
-    Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
+    ),
     Column("status", Text, nullable=False, server_default="lead"),
     *_timestamps(),
     CheckConstraint(_in("status", CONTACT_STATUS_KEYS), name="status"),
@@ -73,7 +81,9 @@ deals = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("name", Text, nullable=False),
-    Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
+    ),
     Column("main_contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
     Column("stage", Text, nullable=False),
     Column("value_cents", Integer, nullable=False),
@@ -85,7 +95,9 @@ deals = Table(
     CheckConstraint(_in("stage", STAGE_KEYS), name="stage"),
     CheckConstraint("value_cents >= 0", name="value_cents"),
     CheckConstraint("probability >= 0 AND probability <= 100", name="probability"),
-    CheckConstraint(f"lost_reason IS NULL OR length(lost_reason) <= {LOST_REASON_MAX}", name="lost_reason"),
+    CheckConstraint(
+        f"lost_reason IS NULL OR length(lost_reason) <= {LOST_REASON_MAX}", name="lost_reason"
+    ),
     Index("ix_deals_stage_position", "stage", "position"),
 )
 
@@ -109,7 +121,9 @@ stage_changes = Table(
     "stage_changes",
     metadata,
     Column("id", Integer, primary_key=True),
-    Column("deal_id", Integer, ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column(
+        "deal_id", Integer, ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True
+    ),
     Column("from_stage", Text, nullable=False),
     Column("to_stage", Text, nullable=False),
     Column("changed_at", UTCDateTime(), nullable=False),

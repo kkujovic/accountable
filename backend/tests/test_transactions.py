@@ -2,10 +2,9 @@
 
 import sqlite3
 
-from fastapi.testclient import TestClient
-
 from accountable.main import create_app
 from conftest import LOCAL
+from fastapi.testclient import TestClient
 
 
 def test_a_save_is_in_the_database_when_its_response_starts(settings):
@@ -30,6 +29,8 @@ def test_a_save_is_in_the_database_when_its_response_starts(settings):
 def test_a_failed_save_leaves_nothing_behind(client, make):
     deal = make.deal()
     # The PATCH passes the model's checks, then the service refuses it: nothing is written.
-    r = client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "lost_reason": "Not lost"})
+    r = client.patch(
+        f"/api/deals/{deal['id']}", json={"name": "Renamed", "lost_reason": "Not lost"}
+    )
     assert r.status_code == 422
     assert client.get(f"/api/deals/{deal['id']}").json()["name"] == deal["name"]

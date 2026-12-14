@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, TypedDict
 
 from sqlalchemy import Connection, select
 
@@ -16,6 +16,23 @@ from .common import full_name
 
 MONTHS = 6
 FOLLOW_UP_DAYS = 7
+
+
+class MonthFigures(TypedDict):
+    month: str
+    revenue_won_cents: int
+    deals_won: int
+    deals_lost: int
+    win_rate_pct: int | None
+    is_current: bool
+
+
+class FunnelFigures(TypedDict):
+    stage: str
+    label: str
+    count: int
+    value_cents: int
+    kept_pct: int | None
 
 
 # ---------------------------------------------------------------- months
@@ -52,11 +69,20 @@ def _closed_deals(conn: Connection, since: date) -> list[dict[str, Any]]:
     return [dict(r) for r in conn.execute(q).mappings()]
 
 
-def months(conn: Connection, today: date) -> list[dict[str, Any]]:
+def months(conn: Connection, today: date) -> list[MonthFigures]:
     """Revenue won and deals won per month, by close date (H2, H3)."""
     starts = last_months(today)
-    rows = {month_key(s): {"month": month_key(s), "revenue_won_cents": 0, "deals_won": 0, "deals_lost": 0,
-                           "is_current": s == starts[-1]} for s in starts}
+    rows = {
+        month_key(s): MonthFigures(
+            month=month_key(s),
+            revenue_won_cents=0,
+            deals_won=0,
+            deals_lost=0,
+            win_rate_pct=None,
+            is_current=s == starts[-1],
+        )
+        for s in starts
+    }
     for d in _closed_deals(conn, starts[0]):
         if d["close_date"] > today:
             continue
@@ -77,7 +103,9 @@ def months(conn: Connection, today: date) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------- headline
 
 
-def headline(conn: Connection, month_rows: list[dict[str, Any]], pipeline: list[dict[str, Any]]) -> dict[str, Any]:
+def headline(
+    conn: Connection, month_rows: list[MonthFigures], pipeline: list[dict[str, Any]]
+) -> dict[str, Any]:
     this_month, last_month = month_rows[-1], month_rows[-2]
     won = sum(m["deals_won"] for m in month_rows)
     lost = sum(m["deals_lost"] for m in month_rows)
@@ -86,8 +114,13 @@ def headline(conn: Connection, month_rows: list[dict[str, Any]], pipeline: list[
         "deals_won_this_month": this_month["deals_won"],
         "revenue_won_last_month_cents": last_month["revenue_won_cents"],
         "change_vs_last_month_pct": (
-            round((this_month["revenue_won_cents"] - last_month["revenue_won_cents"]) * 100 / last_month["revenue_won_cents"])
-            if last_month["revenue_won_cents"] else None
+            round(
+                (this_month["revenue_won_cents"] - last_month["revenue_won_cents"])
+                * 100
+                / last_month["revenue_won_cents"]
+            )
+            if last_month["revenue_won_cents"]
+            else None
         ),
         "open_value_cents": sum(s["value_cents"] for s in pipeline),
         "open_expected_cents": sum(s["expected_cents"] for s in pipeline),
@@ -105,16 +138,22 @@ def headline(conn: Connection, month_rows: list[dict[str, Any]], pipeline: list[
 def pipeline_by_stage(conn: Connection) -> list[dict[str, Any]]:
     board = pipeline_service.get_board(conn)
     return [
-        {"stage": c["stage"], "label": c["label"], "count": c["count"],
-         "value_cents": c["value_cents"], "expected_cents": c["expected_cents"]}
-        for c in board["columns"] if c["is_open"]
+        {
+            "stage": c["stage"],
+            "label": c["label"],
+            "count": c["count"],
+            "value_cents": c["value_cents"],
+            "expected_cents": c["expected_cents"],
+        }
+        for c in board["columns"]
+        if c["is_open"]
     ]
 
 
 # ---------------------------------------------------------------- funnel (H5, Concern 5)
 
 
-def funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
+def funnel(conn: Connection, today: date) -> list[FunnelFigures]:
     """Value reaching each stage from New to Won, cumulatively.
 
     A deal counts in every stage up to the furthest it has reached. A lost deal counts up
@@ -124,7 +163,10 @@ def funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
     start = window_start(today)
     order = {s.key: s.order for s in stages.STAGES}
     created = [
-        dict(r) for r in conn.execute(select(deals.c.id, deals.c.stage, deals.c.value_cents, deals.c.created_at)).mappings()
+        dict(r)
+        for r in conn.execute(
+            select(deals.c.id, deals.c.stage, deals.c.value_cents, deals.c.created_at)
+        ).mappings()
         if clock.to_local(r["created_at"]).date() >= start
     ]
     history: dict[int, set[str]] = {}
@@ -133,7 +175,10 @@ def funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
     ):
         history.setdefault(deal_id, set()).update((from_stage, to_stage))
 
-    steps = [{"stage": key, "label": stages.label(key), "count": 0, "value_cents": 0} for key in stages.FUNNEL_STAGES]
+    steps = [
+        FunnelFigures(stage=key, label=stages.label(key), count=0, value_cents=0, kept_pct=None)
+        for key in stages.FUNNEL_STAGES
+    ]
     for d in created:
         reached = (history.get(d["id"], set()) | {d["stage"]}) - {stages.LOST}
         furthest = max((order[s] for s in reached), default=0)
@@ -152,10 +197,13 @@ def funnel(conn: Connection, today: date) -> list[dict[str, Any]]:
 def follow_ups(conn: Connection, today: date) -> list[dict[str, Any]]:
     """Not done, and overdue or due within the next 7 days (today included). Soonest first."""
     q = (
-        select(activities, contacts.c.first_name, contacts.c.last_name, deals.c.name.label("deal_name"))
+        select(
+            activities, contacts.c.first_name, contacts.c.last_name, deals.c.name.label("deal_name")
+        )
         .select_from(
-            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-            .outerjoin(deals, activities.c.deal_id == deals.c.id)
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+                deals, activities.c.deal_id == deals.c.id
+            )
         )
         .where(
             activities.c.follow_up_date.is_not(None),
@@ -167,13 +215,21 @@ def follow_ups(conn: Connection, today: date) -> list[dict[str, Any]]:
     out = []
     for r in conn.execute(q).mappings():
         days = (r["follow_up_date"] - today).days
-        out.append({
-            "activity_id": r["id"], "type": r["type"], "description": r["description"],
-            "follow_up_date": r["follow_up_date"], "days_from_today": days,
-            "is_overdue": days < 0, "is_today": days == 0,
-            "contact_id": r["contact_id"], "contact_name": full_name(r["first_name"], r["last_name"]),
-            "deal_id": r["deal_id"], "deal_name": r["deal_name"],
-        })
+        out.append(
+            {
+                "activity_id": r["id"],
+                "type": r["type"],
+                "description": r["description"],
+                "follow_up_date": r["follow_up_date"],
+                "days_from_today": days,
+                "is_overdue": days < 0,
+                "is_today": days == 0,
+                "contact_id": r["contact_id"],
+                "contact_name": full_name(r["first_name"], r["last_name"]),
+                "deal_id": r["deal_id"],
+                "deal_name": r["deal_name"],
+            }
+        )
     return out
 
 

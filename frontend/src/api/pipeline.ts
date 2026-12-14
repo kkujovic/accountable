@@ -22,7 +22,8 @@ export interface MoveInput {
 export function useMoveDeal(context: { today: string; stages: import("../lib/types").Stage[] }) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ dealId, stage, index }: MoveInput) => api.post<Deal>(`/deals/${dealId}/move`, { stage, index }),
+    mutationFn: ({ dealId, stage, index }: MoveInput) =>
+      api.post<Deal>(`/deals/${dealId}/move`, { stage, index }),
     onMutate: async (move) => {
       await client.cancelQueries({ queryKey: keys.pipeline });
       const snapshot = client.getQueryData<Pipeline>(keys.pipeline);

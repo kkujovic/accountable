@@ -42,7 +42,9 @@ def create_activity(conn: Connection, body: ActivityIn) -> dict[str, Any]:
     if values["follow_up_done"] and values["follow_up_date"] is None:
         raise field_error("follow_up_done", "Only a follow-up can be marked done")
     _check(values)
-    activity_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    activity_id = conn.execute(
+        insert(activities).values(**values).returning(activities.c.id)
+    ).scalar_one()
     return get_activity(conn, activity_id)
 
 
@@ -56,8 +58,15 @@ def update_activity(conn: Connection, activity_id: int, body: ActivityPatch) -> 
     if data.get("follow_up_done") and values["follow_up_date"] is None:
         raise field_error("follow_up_done", "Only a follow-up can be marked done")
     _check(values)
-    changes = {k: values[k] for k in ("type", "description", "occurred_at", "follow_up_date", "follow_up_done")}
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes, updated_at=clock.now_utc()))
+    changes = {
+        k: values[k]
+        for k in ("type", "description", "occurred_at", "follow_up_date", "follow_up_done")
+    }
+    conn.execute(
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(**changes, updated_at=clock.now_utc())
+    )
     return get_activity(conn, activity_id)
 
 

@@ -7,8 +7,12 @@
   "scripts": {
     "dev": "concurrently --kill-others-on-fail -n api,web,open -c cyan,green,gray \"uv run uvicorn accountable.main:app --port 8000\" \"npm -w frontend run dev\" \"node scripts/open-chrome.mjs\"",
     "seed": "uv run python -m accountable.seed",
+    "format": "npm -w frontend run format && uv run ruff format backend",
+    "check": "npm run check:static && npm test",
+    "check:quick": "npm run check:static && npm run test:backend && npm run test:frontend",
+    "check:static": "npm -w frontend run format:check && npm -w frontend run lint && npm -w frontend run typecheck && uv run ruff format --check backend && uv run ruff check backend && uv run ty check backend && gitleaks git . && gitleaks git --pre-commit --staged . && gitleaks dir . --config .gitleaks-files.toml",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov",
     "test:frontend": "npm -w frontend run test",
     "test:e2e": "playwright test"
   },
@@ -16,6 +20,12 @@
     "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0",
     "open": "^11.0.4",
-    "wait-on": "^9.5.1"
+    "wait-on": "^9.5.1",
+    "eslint": "^10.17.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

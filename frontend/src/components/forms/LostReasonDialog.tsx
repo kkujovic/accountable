@@ -18,16 +18,41 @@ export interface LostDeal {
  * while the move to Lost is still being saved, so the reason never reaches a deal that
  * isn't Lost yet.
  */
-export function LostReasonDialog({ deal, onClose, waiting = false }: { deal: LostDeal | null; onClose: () => void; waiting?: boolean }) {
+export function LostReasonDialog({
+  deal,
+  onClose,
+  waiting = false,
+}: {
+  deal: LostDeal | null;
+  onClose: () => void;
+  waiting?: boolean;
+}) {
   return (
-    <Dialog open={deal !== null} onOpenChange={(open) => !open && onClose()} title="Why was it lost?" width={480}
-      description={deal ? <>{deal.name} is now Lost. A reason helps when you look back. It's optional.</> : undefined}>
+    <Dialog
+      open={deal !== null}
+      onOpenChange={(open) => !open && onClose()}
+      title="Why was it lost?"
+      width={480}
+      description={
+        deal ? (
+          <>{deal.name} is now Lost. A reason helps when you look back. It's optional.</>
+        ) : undefined
+      }
+    >
       {deal && <LostReasonBody deal={deal} onClose={onClose} waiting={waiting} />}
     </Dialog>
   );
 }
 
-function LostReasonBody({ deal, onClose, waiting }: { deal: LostDeal; onClose: () => void; waiting: boolean }) {
+function LostReasonBody({
+  deal,
+  onClose,
+  waiting,
+}: {
+  deal: LostDeal;
+  onClose: () => void;
+  waiting: boolean;
+}) {
   const save = useSaveDeal();
   const [reason, setReason] = useState(deal.lost_reason ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +74,28 @@ function LostReasonBody({ deal, onClose, waiting }: { deal: LostDeal; onClose: (
 
   return (
     <form onSubmit={submit} noValidate>
-      <Field label="Lost reason" htmlFor="lost-reason" error={tooLong ? "Keep the reason to 200 characters or fewer" : (error ?? undefined)}
-        hint={`${reason.trim().length} of 200 characters`}>
-        <TextArea id="lost-reason" autoFocus value={reason} invalid={tooLong} onChange={(e) => setReason(e.target.value)}
-          placeholder="Went with a cheaper supplier" />
+      <Field
+        label="Lost reason"
+        htmlFor="lost-reason"
+        error={tooLong ? "Keep the reason to 200 characters or fewer" : (error ?? undefined)}
+        hint={`${reason.trim().length} of 200 characters`}
+      >
+        <TextArea
+          id="lost-reason"
+          data-autofocus
+          value={reason}
+          invalid={tooLong}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="Went with a cheaper supplier"
+        />
       </Field>
       <DialogActions>
-        <Button variant="ghost" onClick={onClose}>Skip</Button>
-        <Button type="submit" disabled={save.isPending || tooLong || waiting}>{save.isPending ? "Saving…" : "Save reason"}</Button>
+        <Button variant="ghost" onClick={onClose}>
+          Skip
+        </Button>
+        <Button type="submit" disabled={save.isPending || tooLong || waiting}>
+          {save.isPending ? "Saving…" : "Save reason"}
+        </Button>
       </DialogActions>
     </form>
   );

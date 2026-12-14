@@ -14,7 +14,8 @@ import { activitySchema, type ActivityOutput, type ActivityValues } from "./sche
 import { applyServerErrors } from "./serverErrors";
 
 /** Where an activity is logged: exactly one of a contact or a deal (A1). */
-export type ActivityTarget = { contact_id: number; deal_id?: never } | { deal_id: number; contact_id?: never };
+export type ActivityTarget =
+  { contact_id: number; deal_id?: never } | { deal_id: number; contact_id?: never };
 
 export interface EditableActivity {
   id: number;
@@ -42,7 +43,11 @@ export const ACTIVITY_TYPES: { key: ActivityType; label: string; icon: LucideIco
 
 export function ActivityForm({ open, onOpenChange, target, targetName, activity }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={activity ? "Edit activity" : `Log activity for ${targetName}`}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={activity ? "Edit activity" : `Log activity for ${targetName}`}
+    >
       <ActivityFormBody target={target} activity={activity} onDone={() => onOpenChange(false)} />
     </Dialog>
   );
@@ -50,10 +55,25 @@ export function ActivityForm({ open, onOpenChange, target, targetName, activity 
 
 const FIELDS = ["type", "description", "occurred_at", "follow_up_date", "follow_up_done"] as const;
 
-function ActivityFormBody({ target, activity, onDone }: { target: ActivityTarget; activity?: EditableActivity; onDone: () => void }) {
+function ActivityFormBody({
+  target,
+  activity,
+  onDone,
+}: {
+  target: ActivityTarget;
+  activity?: EditableActivity;
+  onDone: () => void;
+}) {
   const save = useSaveActivity();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, setValue, control, formState: { errors, dirtyFields } } = useForm<ActivityValues, unknown, ActivityOutput>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setValue,
+    control,
+    formState: { errors, dirtyFields },
+  } = useForm<ActivityValues, unknown, ActivityOutput>({
     resolver: zodResolver(activitySchema),
     defaultValues: {
       type: activity?.type ?? "",
@@ -74,7 +94,8 @@ function ActivityFormBody({ target, activity, onDone }: { target: ActivityTarget
       follow_up_done: v.follow_up_date ? v.follow_up_done : false,
     };
     // An untouched time keeps its seconds; the input only shows minutes.
-    if (!activity || dirtyFields.occurred_at) input.occurred_at = fromLocalInput(v.occurred_at).toISOString();
+    if (!activity || dirtyFields.occurred_at)
+      input.occurred_at = fromLocalInput(v.occurred_at).toISOString();
     if (!activity) Object.assign(input, target);
     try {
       await save.mutateAsync({ id: activity?.id, input });
@@ -92,7 +113,14 @@ function ActivityFormBody({ target, activity, onDone }: { target: ActivityTarget
           control={control}
           name="type"
           render={({ field }) => (
-            <div id="activity-type" role="radiogroup" aria-label="Type" aria-describedby={errors.type ? "activity-type-error" : undefined} aria-invalid={!!errors.type || undefined} className="flex gap-2">
+            <div
+              id="activity-type"
+              role="radiogroup"
+              aria-label="Type"
+              aria-describedby={errors.type ? "activity-type-error" : undefined}
+              aria-invalid={!!errors.type || undefined}
+              className="flex gap-2"
+            >
               {ACTIVITY_TYPES.map(({ key, label, icon: Icon }, i) => {
                 const on = field.value === key;
                 const style = ACTIVITY_STYLE[key];
@@ -106,17 +134,31 @@ function ActivityFormBody({ target, activity, onDone }: { target: ActivityTarget
                     tabIndex={on || (!field.value && i === 0) ? 0 : -1}
                     onClick={() => field.onChange(key)}
                     onKeyDown={(e) => {
-                      const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                      const step =
+                        e.key === "ArrowRight" || e.key === "ArrowDown"
+                          ? 1
+                          : e.key === "ArrowLeft" || e.key === "ArrowUp"
+                            ? -1
+                            : 0;
                       if (!step) return;
                       e.preventDefault();
-                      const next = ACTIVITY_TYPES[(i + step + ACTIVITY_TYPES.length) % ACTIVITY_TYPES.length];
+                      const next =
+                        ACTIVITY_TYPES[(i + step + ACTIVITY_TYPES.length) % ACTIVITY_TYPES.length];
                       field.onChange(next.key);
                       document.getElementById(`activity-type-${next.key}`)?.focus();
                     }}
                     className={`flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${
                       on ? "" : "bg-soft text-ink-muted hover:text-ink"
                     } ${errors.type ? "shadow-[inset_0_0_0_2px_#C9284F]" : ""}`}
-                    style={on ? { background: style.tint, color: style.ink, boxShadow: `inset 0 0 0 2px ${style.ink}` } : undefined}
+                    style={
+                      on
+                        ? {
+                            background: style.tint,
+                            color: style.ink,
+                            boxShadow: `inset 0 0 0 2px ${style.ink}`,
+                          }
+                        : undefined
+                    }
                   >
                     <Icon size={16} aria-hidden="true" />
                     {label}
@@ -127,22 +169,56 @@ function ActivityFormBody({ target, activity, onDone }: { target: ActivityTarget
           )}
         />
       </Field>
-      <Field label="Description" htmlFor="activity-description" required error={errors.description?.message}>
-        <TextArea id="activity-description" autoFocus invalid={!!errors.description} placeholder="What was said or agreed" {...register("description")} />
+      <Field
+        label="Description"
+        htmlFor="activity-description"
+        required
+        error={errors.description?.message}
+      >
+        <TextArea
+          id="activity-description"
+          data-autofocus
+          invalid={!!errors.description}
+          placeholder="What was said or agreed"
+          {...register("description")}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="When" htmlFor="activity-when" required error={errors.occurred_at?.message}>
-          <TextInput id="activity-when" type="datetime-local" className="font-mono text-[13px]" max={toLocalInput(new Date())}
-            invalid={!!errors.occurred_at} {...register("occurred_at")} />
+          <TextInput
+            id="activity-when"
+            type="datetime-local"
+            className="font-mono text-[13px]"
+            max={toLocalInput(new Date())}
+            invalid={!!errors.occurred_at}
+            {...register("occurred_at")}
+          />
         </Field>
-        <Field label="Follow-up date" htmlFor="activity-follow-up" error={errors.follow_up_date?.message}>
-          <TextInput id="activity-follow-up" type="date" className="font-mono text-[13px]" invalid={!!errors.follow_up_date}
-            {...register("follow_up_date", { onChange: (e) => { if (!e.target.value) setValue("follow_up_done", false); } })} />
+        <Field
+          label="Follow-up date"
+          htmlFor="activity-follow-up"
+          error={errors.follow_up_date?.message}
+        >
+          <TextInput
+            id="activity-follow-up"
+            type="date"
+            className="font-mono text-[13px]"
+            invalid={!!errors.follow_up_date}
+            {...register("follow_up_date", {
+              onChange: (e) => {
+                if (!e.target.value) setValue("follow_up_done", false);
+              },
+            })}
+          />
         </Field>
       </div>
       {followUp && (
         <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[14px]">
-          <input type="checkbox" className="h-4 w-4 accent-[#047A5B]" {...register("follow_up_done")} />
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[#047A5B]"
+            {...register("follow_up_done")}
+          />
           Follow-up done
         </label>
       )}

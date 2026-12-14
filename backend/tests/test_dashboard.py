@@ -1,7 +1,6 @@
 from datetime import date, datetime
 
 import pytest
-
 from accountable import clock as clock_module
 from conftest import DEFAULT_NOW, ok
 
@@ -58,11 +57,19 @@ def test_open_pipeline_and_expected_revenue(client, make):
     make.deal(stage="won", value_cents=9_999_00)
     body = dash(client)
     h = body["headline"]
-    assert (h["open_value_cents"], h["open_expected_cents"], h["open_deal_count"]) == (1_100_00, 410_00, 2)
+    assert (h["open_value_cents"], h["open_expected_cents"], h["open_deal_count"]) == (
+        1_100_00,
+        410_00,
+        2,
+    )
     # H4: the pipeline by open stage, which the headline adds up.
     pipe = {p["stage"]: p for p in body["pipeline"]}
     assert list(pipe) == ["new", "qualified", "proposal", "negotiation"]
-    assert (pipe["proposal"]["count"], pipe["proposal"]["value_cents"], pipe["proposal"]["expected_cents"]) == (1, 1_000_00, 400_00)
+    assert (
+        pipe["proposal"]["count"],
+        pipe["proposal"]["value_cents"],
+        pipe["proposal"]["expected_cents"],
+    ) == (1, 1_000_00, 400_00)
     assert pipe["qualified"]["count"] == 0
     # The same figures as the board.
     assert ok(client.get("/api/pipeline"))["totals"]["value_cents"] == h["open_value_cents"]
@@ -88,17 +95,27 @@ def test_six_months_oldest_first_with_zeros(client, close):
     close(date(2026, 8, 11), 5_00)
     close(date(2026, 12, 1), 7_00)
     months = dash(client)["months"]
-    assert [m["month"] for m in months] == ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
+    assert [m["month"] for m in months] == [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12",
+    ]
     assert [m["revenue_won_cents"] for m in months] == [0, 15_00, 0, 0, 0, 7_00]
     assert [m["deals_won"] for m in months] == [0, 2, 0, 0, 0, 1]
     assert [m["is_current"] for m in months] == [False] * 5 + [True]
 
 
-@pytest.mark.parametrize("today,expected_first,expected_last", [
-    (datetime(2026, 3, 1, 0, 30), "2025-10", "2026-03"),
-    (datetime(2026, 3, 31, 23, 30), "2025-10", "2026-03"),
-    (datetime(2027, 1, 1, 9, 0), "2026-08", "2027-01"),
-])
+@pytest.mark.parametrize(
+    "today,expected_first,expected_last",
+    [
+        (datetime(2026, 3, 1, 0, 30), "2025-10", "2026-03"),
+        (datetime(2026, 3, 31, 23, 30), "2025-10", "2026-03"),
+        (datetime(2027, 1, 1, 9, 0), "2026-08", "2027-01"),
+    ],
+)
 def test_month_boundaries(client, make, clock, today, expected_first, expected_last):
     clock.set(today)
     make.deal(stage="won", value_cents=3_00)  # closes today
@@ -165,16 +182,25 @@ def test_recent_activity_is_the_ten_latest(client, make, clock):
 def test_follow_ups(client, make, clock):
     c = make.contact(first_name="Sam", last_name="Carter")
     d = make.deal(name="Warehouse module")
-    long_overdue = make.activity(contact_id=c["id"], description="long overdue", follow_up_date=clock.days(-40))
+    long_overdue = make.activity(
+        contact_id=c["id"], description="long overdue", follow_up_date=clock.days(-40)
+    )
     today = make.activity(deal_id=d["id"], description="today", follow_up_date=clock.days(0))
     day7 = make.activity(contact_id=c["id"], description="day 7", follow_up_date=clock.days(7))
     make.activity(contact_id=c["id"], description="day 8", follow_up_date=clock.days(8))
-    make.activity(contact_id=c["id"], description="done", follow_up_date=clock.days(-1), follow_up_done=True)
+    make.activity(
+        contact_id=c["id"], description="done", follow_up_date=clock.days(-1), follow_up_done=True
+    )
     make.activity(contact_id=c["id"], description="no follow-up")
     overdue = make.activity(deal_id=d["id"], description="overdue", follow_up_date=clock.days(-2))
 
     fus = dash(client)["follow_ups"]
-    assert [f["activity_id"] for f in fus] == [long_overdue["id"], overdue["id"], today["id"], day7["id"]]
+    assert [f["activity_id"] for f in fus] == [
+        long_overdue["id"],
+        overdue["id"],
+        today["id"],
+        day7["id"],
+    ]
     by = {f["description"]: f for f in fus}
     assert by["overdue"]["is_overdue"] and by["overdue"]["days_from_today"] == -2
     assert by["overdue"]["deal_name"] == "Warehouse module"
@@ -189,8 +215,16 @@ def test_marking_a_deal_won_and_adding_a_follow_up_change_the_figures(client, ma
     ok(client.patch(f"/api/deals/{d['id']}", json={"stage": "won"}))
     make.activity(contact_id=c["id"], description="Kickoff", follow_up_date=clock.days(1))
     after = dash(client)
-    assert after["headline"]["revenue_won_this_month_cents"] == before["headline"]["revenue_won_this_month_cents"] + 50_000_00
-    assert after["headline"]["open_value_cents"] == before["headline"]["open_value_cents"] - 50_000_00
+    assert (
+        after["headline"]["revenue_won_this_month_cents"]
+        == before["headline"]["revenue_won_this_month_cents"] + 50_000_00
+    )
+    assert (
+        after["headline"]["open_value_cents"] == before["headline"]["open_value_cents"] - 50_000_00
+    )
     assert after["months"][-1]["deals_won"] == before["months"][-1]["deals_won"] + 1
     assert [f["description"] for f in after["follow_ups"]] == ["Kickoff"]
-    assert after["recent_activity"][0]["to_stage"] == "won" or after["recent_activity"][1]["to_stage"] == "won"
+    assert (
+        after["recent_activity"][0]["to_stage"] == "won"
+        or after["recent_activity"][1]["to_stage"] == "won"
+    )

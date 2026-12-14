@@ -38,20 +38,27 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
-export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { label: string; tone?: "default" | "danger" }>(
-  function IconButton({ label, tone = "default", className = "", children, type = "button", ...rest }, ref) {
-    const toneClass = tone === "danger" ? "hover:bg-raspberry-tint hover:text-raspberry-ink" : "hover:bg-soft hover:text-ink";
-    return (
-      <button
-        ref={ref}
-        type={type}
-        aria-label={label}
-        title={label}
-        className={`inline-grid h-8 w-8 place-items-center rounded-full text-ink-muted transition-colors ${toneClass} ${className}`}
-        {...rest}
-      >
-        {children}
-      </button>
-    );
-  },
-);
+export const IconButton = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { label: string; tone?: "default" | "danger" }
+>(function IconButton(
+  { label, tone = "default", className = "", children, type = "button", ...rest },
+  ref,
+) {
+  const toneClass =
+    tone === "danger"
+      ? "hover:bg-raspberry-tint hover:text-raspberry-ink"
+      : "hover:bg-soft hover:text-ink";
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      title={label}
+      className={`inline-grid h-8 w-8 place-items-center rounded-full text-ink-muted transition-colors ${toneClass} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+});

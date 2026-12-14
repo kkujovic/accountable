@@ -20,12 +20,19 @@ export function PipelinePage() {
       <PageHeader
         eyebrow={totals ? plural(totals.count, "open deal") : "Pipeline"}
         title="Pipeline"
-        summary={totals && (
-          <span data-testid="board-totals">
-            <Figure>{money(totals.value_cents, { usd: true })}</Figure> open, <Figure>{money(totals.expected_cents, { usd: true })}</Figure> expected.
-          </span>
-        )}
-        actions={<Button icon={<Plus size={16} />} onClick={() => setAdding(true)}>Add deal</Button>}
+        summary={
+          totals && (
+            <span data-testid="board-totals">
+              <Figure>{money(totals.value_cents, { usd: true })}</Figure> open,{" "}
+              <Figure>{money(totals.expected_cents, { usd: true })}</Figure> expected.
+            </span>
+          )
+        }
+        actions={
+          <Button icon={<Plus size={16} />} onClick={() => setAdding(true)}>
+            Add deal
+          </Button>
+        }
       />
       <div className="mb-[18px]">
         <SearchBox value={search} onChange={setSearch} placeholder="Search deals" />

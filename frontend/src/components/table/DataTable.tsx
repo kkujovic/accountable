@@ -63,7 +63,18 @@ export interface DataTableProps<T extends RowData> {
 }
 
 export function DataTable<T extends RowData>({
-  rows, columns, rowId, noun, searchPlaceholder, onOpen, onEdit, onDelete, rowLabel, toolbar, emptyMessage, initialSort = [],
+  rows,
+  columns,
+  rowId,
+  noun,
+  searchPlaceholder,
+  onOpen,
+  onEdit,
+  onDelete,
+  rowLabel,
+  toolbar,
+  emptyMessage,
+  initialSort = [],
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSort);
   const [search, setSearch] = useState("");
@@ -73,16 +84,19 @@ export function DataTable<T extends RowData>({
     const helper = createColumnHelper<typeof features, T>();
     return helper.columns(
       columns.map((c) =>
-        helper.accessor((row: T) => {
-          const v = c.value(row);
-          return v === null || v === "" ? undefined : v;
-        }, {
-          id: c.id,
-          header: c.header,
-          sortFn: c.numeric ? "basic" : "text",
-          sortUndefined: "last",
-          sortDescFirst: false,
-        }),
+        helper.accessor(
+          (row: T) => {
+            const v = c.value(row);
+            return v === null || v === "" ? undefined : v;
+          },
+          {
+            id: c.id,
+            header: c.header,
+            sortFn: c.numeric ? "basic" : "text",
+            sortUndefined: "last",
+            sortDescFirst: false,
+          },
+        ),
       ),
     );
   }, [columns]);
@@ -95,11 +109,21 @@ export function DataTable<T extends RowData>({
     state: { sorting, globalFilter: search },
     onSortingChange: setSorting,
     onGlobalFilterChange: (updater: unknown) =>
-      setSearch((prev) => (typeof updater === "function" ? (updater as (p: string) => string)(prev) : String(updater ?? ""))),
+      setSearch((prev) =>
+        typeof updater === "function"
+          ? (updater as (p: string) => string)(prev)
+          : String(updater ?? ""),
+      ),
     enableSortingRemoval: false,
     getColumnCanGlobalFilter: (column: { id: string }) => !!byId.get(column.id)?.searchable,
-    globalFilterFn: (row: { getValue: (id: string) => unknown }, columnId: string, filter: unknown) => {
-      const needle = String(filter ?? "").trim().toLowerCase();
+    globalFilterFn: (
+      row: { getValue: (id: string) => unknown },
+      columnId: string,
+      filter: unknown,
+    ) => {
+      const needle = String(filter ?? "")
+        .trim()
+        .toLowerCase();
       if (!needle) return true;
       const v = row.getValue(columnId);
       return v != null && String(v).toLowerCase().includes(needle);
@@ -125,7 +149,9 @@ export function DataTable<T extends RowData>({
                   <th
                     key={c.id}
                     scope="col"
-                    aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
+                    aria-sort={
+                      sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"
+                    }
                     className={`h-12 px-1.5 text-[12px] min-[1400px]:px-3 font-semibold whitespace-nowrap text-ink-muted first:pl-5 min-[1400px]:first:pl-6 ${c.numeric ? "text-right" : ""}`}
                     style={{ width: c.width }}
                   >
@@ -141,7 +167,9 @@ export function DataTable<T extends RowData>({
                   </th>
                 );
               })}
-              <th className="w-[76px] min-[1400px]:w-[88px]"><span className="sr-only">Actions</span></th>
+              <th className="w-[76px] min-[1400px]:w-[88px]">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -158,20 +186,46 @@ export function DataTable<T extends RowData>({
                   className="group h-[52px] cursor-pointer outline-none hover:bg-soft focus-visible:bg-soft [&+tr]:shadow-[inset_0_1px_0_#EDF2F3]"
                 >
                   {columns.map((c) => (
-                    <td key={c.id} className={`px-1.5 text-[14px] whitespace-nowrap first:pl-5 min-[1400px]:px-3 min-[1400px]:first:pl-6 ${c.numeric ? "num text-right" : ""}`}>
+                    <td
+                      key={c.id}
+                      className={`px-1.5 text-[14px] whitespace-nowrap first:pl-5 min-[1400px]:px-3 min-[1400px]:first:pl-6 ${c.numeric ? "num text-right" : ""}`}
+                    >
                       {c.maxWidth ? (
-                        <div className="max-w-(--max) truncate" style={{ "--max": c.maxWidth } as CSSProperties} title={String(c.value(row) ?? "")}>
-                          {c.cell ? c.cell(row) : (c.value(row) ?? <span className="text-ink-muted">—</span>)}
+                        <div
+                          className="max-w-(--max) truncate"
+                          style={{ "--max": c.maxWidth } as CSSProperties}
+                          title={String(c.value(row) ?? "")}
+                        >
+                          {c.cell
+                            ? c.cell(row)
+                            : (c.value(row) ?? <span className="text-ink-muted">—</span>)}
                         </div>
-                      ) : c.cell ? c.cell(row) : (c.value(row) ?? <span className="text-ink-muted">—</span>)}
+                      ) : c.cell ? (
+                        c.cell(row)
+                      ) : (
+                        (c.value(row) ?? <span className="text-ink-muted">—</span>)
+                      )}
                     </td>
                   ))}
                   <td className="pr-3 text-right min-[1400px]:pr-4">
                     <div className="inline-flex gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-within:opacity-100">
-                      <IconButton label={`Edit ${rowLabel(row)}`} onClick={(e) => { e.stopPropagation(); onEdit(row); }}>
+                      <IconButton
+                        label={`Edit ${rowLabel(row)}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEdit(row);
+                        }}
+                      >
                         <Pencil size={15} />
                       </IconButton>
-                      <IconButton label={`Delete ${rowLabel(row)}`} tone="danger" onClick={(e) => { e.stopPropagation(); onDelete(row); }}>
+                      <IconButton
+                        label={`Delete ${rowLabel(row)}`}
+                        tone="danger"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete(row);
+                        }}
+                      >
                         <Trash2 size={15} />
                       </IconButton>
                     </div>
@@ -181,16 +235,23 @@ export function DataTable<T extends RowData>({
             })}
           </tbody>
         </table>
-        {visible.length === 0 && (
-          search.trim() ? (
+        {visible.length === 0 &&
+          (search.trim() ? (
             <EmptyState
-              message={<>No {noun} match ‘{search.trim()}’</>}
-              action={<Button variant="ghost" size="sm" onClick={() => setSearch("")}>Clear search</Button>}
+              message={
+                <>
+                  No {noun} match ‘{search.trim()}’
+                </>
+              }
+              action={
+                <Button variant="ghost" size="sm" onClick={() => setSearch("")}>
+                  Clear search
+                </Button>
+              }
             />
           ) : (
             <EmptyState message={emptyMessage ?? <>No {noun} yet.</>} />
-          )
-        )}
+          ))}
       </div>
     </div>
   );
@@ -199,5 +260,9 @@ export function DataTable<T extends RowData>({
 // The slice of the v9 table API this component uses, so its generics stay in here.
 interface TableApi<T> {
   getRowModel: () => { rows: { id: string; original: T }[] };
-  getColumn: (id: string) => { getIsSorted: () => false | "asc" | "desc"; toggleSorting: (desc?: boolean) => void } | undefined;
+  getColumn: (
+    id: string,
+  ) =>
+    | { getIsSorted: () => false | "asc" | "desc"; toggleSorting: (desc?: boolean) => void }
+    | undefined;
 }

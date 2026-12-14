@@ -345,7 +345,9 @@ Each color also has a pale tint for pill and badge backgrounds, with its ink sha
 
 ## Testing
 
-`npm test` runs the three suites below and fails if any test fails. None of them touches the user's data.
+`npm test` runs the three suites below and fails if any test fails. None of them touches the user's data. The two unit suites also fail if their coverage is under 80%.
+
+`npm run check` runs the formatting, lint, type and secret checks, with a complexity limit of 15 per function, and then `npm test`. `AGENTS.md` lists them.
 
 - **Backend (pytest, `backend/tests/`)**: the business rules, the delete rules, timelines, dashboard figures, moving and renumbering, persistence and the sample data. Each test gets a fresh database.
 - **Frontend (Vitest, `frontend/src/`)**: formatting, the stage rules on screen (D13), the table, the forms and the board's optimistic totals (P6). The board's move cases are shared with the backend (`backend/tests/move_cases.json`).

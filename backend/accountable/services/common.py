@@ -20,7 +20,9 @@ def exists(conn: Connection, table: Table, row_id: int) -> bool:
     return conn.execute(select(table.c.id).where(table.c.id == row_id)).first() is not None
 
 
-def require_exists(conn: Connection, table: Table, row_id: int | None, field: str, what: str) -> None:
+def require_exists(
+    conn: Connection, table: Table, row_id: int | None, field: str, what: str
+) -> None:
     if row_id is not None and not exists(conn, table, row_id):
         raise field_error(field, f"{what} not found")
 
@@ -29,7 +31,9 @@ def count(conn: Connection, table: Table, *where) -> int:
     return conn.execute(select(func.count()).select_from(table).where(*where)).scalar_one()
 
 
-def reject_null(data: dict[str, Any], fields: tuple[str, ...], message: str = "This field is required") -> None:
+def reject_null(
+    data: dict[str, Any], fields: tuple[str, ...], message: str = "This field is required"
+) -> None:
     for name in fields:
         if name in data and data[name] is None:
             raise field_error(name, message)

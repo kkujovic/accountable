@@ -8,12 +8,31 @@ import { stageLabel } from "../../lib/stages";
 import { TypeIcon } from "../timeline/ActivityEntry";
 
 function StageDot({ stage }: { stage: StageKey }) {
-  return <span className="mx-1 inline-block h-2 w-2 rounded-full align-middle" style={{ background: stageStyle(stage).color }} aria-hidden="true" />;
+  return (
+    <span
+      className="mx-1 inline-block h-2 w-2 rounded-full align-middle"
+      style={{ background: stageStyle(stage).color }}
+      aria-hidden="true"
+    />
+  );
 }
 
 function RecordLink({ entry }: { entry: TimelineEntry }) {
-  if (entry.deal_id) return <Link to={`/deals/${entry.deal_id}`} className="font-medium hover:text-ink hover:underline">{entry.deal_name}</Link>;
-  if (entry.contact_id) return <Link to={`/contacts/${entry.contact_id}`} className="font-medium hover:text-ink hover:underline">{entry.contact_name}</Link>;
+  if (entry.deal_id)
+    return (
+      <Link to={`/deals/${entry.deal_id}`} className="font-medium hover:text-ink hover:underline">
+        {entry.deal_name}
+      </Link>
+    );
+  if (entry.contact_id)
+    return (
+      <Link
+        to={`/contacts/${entry.contact_id}`}
+        className="font-medium hover:text-ink hover:underline"
+      >
+        {entry.contact_name}
+      </Link>
+    );
   return null;
 }
 
@@ -30,9 +49,17 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
   return (
     <ol aria-label="Recent activity">
       {entries.map((e) => (
-        <li key={`${e.kind}-${e.id}`} className="grid grid-cols-[28px_1fr] gap-3 py-2" data-testid="recent-entry">
+        <li
+          key={`${e.kind}-${e.id}`}
+          className="grid grid-cols-[28px_1fr] gap-3 py-2"
+          data-testid="recent-entry"
+        >
           {e.kind === "stage_change" ? (
-            <span className="grid h-7 w-7 place-items-center rounded-[9px]" style={{ background: ACTIVITY_STYLE.stage.tint, color: ACTIVITY_STYLE.stage.ink }} aria-hidden="true">
+            <span
+              className="grid h-7 w-7 place-items-center rounded-[9px]"
+              style={{ background: ACTIVITY_STYLE.stage.tint, color: ACTIVITY_STYLE.stage.ink }}
+              aria-hidden="true"
+            >
               <ArrowRight size={14} />
             </span>
           ) : (
@@ -42,13 +69,16 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
             {e.kind === "stage_change" && e.from_stage && e.to_stage ? (
               <>
                 <p className="leading-[1.35]">
-                  Moved from <StageDot stage={e.from_stage} />{stageLabel(meta, e.from_stage)}
+                  Moved from <StageDot stage={e.from_stage} />
+                  {stageLabel(meta, e.from_stage)}
                   {" to "}
-                  <StageDot stage={e.to_stage} />{stageLabel(meta, e.to_stage)}
+                  <StageDot stage={e.to_stage} />
+                  {stageLabel(meta, e.to_stage)}
                 </p>
                 <p className="mt-0.5 truncate text-[12px] text-ink-muted">
                   <RecordLink entry={e} />
-                  {e.organization_name && <> · {e.organization_name}</>} · <time dateTime={e.at}>{timeAgo(e.at)}</time>
+                  {e.organization_name && <> · {e.organization_name}</>} ·{" "}
+                  <time dateTime={e.at}>{timeAgo(e.at)}</time>
                 </p>
               </>
             ) : (

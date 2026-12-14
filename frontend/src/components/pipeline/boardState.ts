@@ -28,7 +28,10 @@ function withColumnTotals(column: PipelineColumn, deals: Deal[]): PipelineColumn
   return { ...column, deals: deals.map((d, position) => ({ ...d, position })), ...totalsOf(deals) };
 }
 
-export function findDeal(board: Pipeline, dealId: number): { column: PipelineColumn; index: number } | null {
+export function findDeal(
+  board: Pipeline,
+  dealId: number,
+): { column: PipelineColumn; index: number } | null {
   for (const column of board.columns) {
     const index = column.deals.findIndex((d) => d.id === dealId);
     if (index >= 0) return { column, index };
@@ -36,7 +39,11 @@ export function findDeal(board: Pipeline, dealId: number): { column: PipelineCol
   return null;
 }
 
-export function applyMove(board: Pipeline, move: Move, context: { today: string; stages: Stage[] }): Pipeline {
+export function applyMove(
+  board: Pipeline,
+  move: Move,
+  context: { today: string; stages: Stage[] },
+): Pipeline {
   const found = findDeal(board, move.dealId);
   if (!found) return board;
   const original = found.column.deals[found.index];

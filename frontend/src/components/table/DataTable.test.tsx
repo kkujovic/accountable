@@ -2,7 +2,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DataTable, type Column } from "./DataTable";
 
-interface Row { id: number; name: string; city: string | null; value: number }
+interface Row {
+  id: number;
+  name: string;
+  city: string | null;
+  value: number;
+}
 
 const ROWS: Row[] = [
   { id: 1, name: "Acme", city: "Boston", value: 900 },
@@ -19,13 +24,24 @@ const COLUMNS: Column<Row>[] = [
 function setup() {
   const handlers = { onOpen: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() };
   render(
-    <DataTable rows={ROWS} columns={COLUMNS} rowId={(r) => r.id} noun="organizations" rowLabel={(r) => r.name}
-      searchPlaceholder="Search organizations" {...handlers} />,
+    <DataTable
+      rows={ROWS}
+      columns={COLUMNS}
+      rowId={(r) => r.id}
+      noun="organizations"
+      rowLabel={(r) => r.name}
+      searchPlaceholder="Search organizations"
+      {...handlers}
+    />,
   );
   return { user: userEvent.setup(), ...handlers };
 }
 
-const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+const names = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((r) => within(r).getAllByRole("cell")[0].textContent);
 
 test("search filters as you type across the searchable columns", async () => {
   const { user } = setup();
@@ -44,7 +60,10 @@ test("clicking a heading sorts, clicking again reverses, with the arrow shown", 
   const { user } = setup();
   await user.click(screen.getByRole("button", { name: "Name" }));
   expect(names()).toEqual(["Acme", "Brightline", "Zeta"]);
-  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending");
+  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
   expect(screen.getByLabelText("sorted ascending")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /Name/ }));
   expect(names()).toEqual(["Zeta", "Brightline", "Acme"]);
@@ -81,4 +100,12 @@ test("the empty state names the search and its button clears it", async () => {
   await user.click(screen.getByRole("button", { name: "Clear search" }));
   expect(names()).toHaveLength(3);
   expect(screen.getByRole("searchbox")).toHaveValue("");
+});
+
+test("the search box's clear button empties it and brings the rows back", async () => {
+  const { user } = setup();
+  await user.type(screen.getByRole("searchbox"), "zeta");
+  await user.click(screen.getByRole("button", { name: "Clear the search box" }));
+  expect(screen.getByRole("searchbox")).toHaveValue("");
+  expect(names()).toHaveLength(3);
 });

@@ -22,7 +22,7 @@ class Settings:
         return f"sqlite:///{self.db_path.as_posix()}"
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         raw = os.environ.get("ACCOUNTABLE_DB")
         path = Path(raw) if raw else DEFAULT_DB
         if not path.is_absolute():

@@ -52,10 +52,35 @@ function DealView({ id }: { id: number }) {
         facts={[
           { label: "Value", value: <span className="num">{money(deal.value_cents)}</span> },
           { label: "Probability", value: <span className="num">{deal.probability}%</span> },
-          { label: "Expected revenue", value: <span className="num">{money(deal.expected_cents)}</span> },
+          {
+            label: "Expected revenue",
+            value: <span className="num">{money(deal.expected_cents)}</span>,
+          },
           { label: "Close date", value: <CloseDate deal={deal} badge={false} /> },
-          { label: "Organization", value: org ? <Link to={`/organizations/${org.id}`} className="font-medium text-cerulean-ink hover:underline">{org.name}</Link> : <NoOrganization /> },
-          { label: "Main contact", value: contact && <Link to={`/contacts/${contact.id}`} className="font-medium text-cerulean-ink hover:underline">{contact.full_name}</Link> },
+          {
+            label: "Organization",
+            value: org ? (
+              <Link
+                to={`/organizations/${org.id}`}
+                className="font-medium text-cerulean-ink hover:underline"
+              >
+                {org.name}
+              </Link>
+            ) : (
+              <NoOrganization />
+            ),
+          },
+          {
+            label: "Main contact",
+            value: contact && (
+              <Link
+                to={`/contacts/${contact.id}`}
+                className="font-medium text-cerulean-ink hover:underline"
+              >
+                {contact.full_name}
+              </Link>
+            ),
+          },
         ]}
       >
         {deal.stage === "lost" && (
@@ -83,7 +108,15 @@ function DealView({ id }: { id: number }) {
               title="Main contact"
               to={contact ? `/contacts/${contact.id}` : undefined}
               name={contact?.full_name}
-              lines={contact ? [contact.job_title, contact.email, <StatusPill key="s" status={contact.status} />] : []}
+              lines={
+                contact
+                  ? [
+                      contact.job_title,
+                      contact.email,
+                      <StatusPill key="s" status={contact.status} />,
+                    ]
+                  : []
+              }
               empty="No main contact."
             />
           </>

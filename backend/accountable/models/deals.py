@@ -10,7 +10,9 @@ from .common import ApiModel, Cents, Probability, RequiredText, _blank_to_none
 
 StageKey = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 # The length limit sits on the text alone: applied to the whole `str | None`, it fails on null.
-LostReason = Annotated[Annotated[str, Field(max_length=LOST_REASON_MAX)] | None, BeforeValidator(_blank_to_none)]
+LostReason = Annotated[
+    Annotated[str, Field(max_length=LOST_REASON_MAX)] | None, BeforeValidator(_blank_to_none)
+]
 
 
 class DealIn(ApiModel):
@@ -61,8 +63,8 @@ class DealListItem(BaseModel):
 
 
 class DealDetail(DealListItem):
-    organization: "OrganizationOut | None"
-    main_contact: "ContactOut | None"
+    organization: OrganizationOut | None
+    main_contact: ContactOut | None
 
 
 class DealDeleteImpact(BaseModel):
@@ -70,7 +72,7 @@ class DealDeleteImpact(BaseModel):
     stage_changes: int
 
 
-from .contacts import ContactOut  # noqa: E402
-from .organizations import OrganizationOut  # noqa: E402
+from .contacts import ContactOut
+from .organizations import OrganizationOut
 
 DealDetail.model_rebuild()

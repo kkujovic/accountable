@@ -16,7 +16,8 @@ def _activity_rows(conn: Connection, *where, limit: int | None = None) -> list[d
     q = (
         select(
             activities,
-            contacts.c.first_name, contacts.c.last_name,
+            contacts.c.first_name,
+            contacts.c.last_name,
             deals.c.name.label("deal_name"),
             deal_org.c.name.label("deal_org_name"),
             contact_org.c.name.label("contact_org_name"),
@@ -34,23 +35,34 @@ def _activity_rows(conn: Connection, *where, limit: int | None = None) -> list[d
         q = q.limit(limit)
     out = []
     for r in conn.execute(q).mappings():
-        out.append({
-            "kind": "activity", "id": r["id"], "at": r["occurred_at"],
-            "type": r["type"], "description": r["description"],
-            "follow_up_date": r["follow_up_date"], "follow_up_done": r["follow_up_done"],
-            "contact_id": r["contact_id"], "contact_name": full_name(r["first_name"], r["last_name"]),
-            "deal_id": r["deal_id"], "deal_name": r["deal_name"],
-            "organization_name": r["deal_org_name"] or r["contact_org_name"],
-        })
+        out.append(
+            {
+                "kind": "activity",
+                "id": r["id"],
+                "at": r["occurred_at"],
+                "type": r["type"],
+                "description": r["description"],
+                "follow_up_date": r["follow_up_date"],
+                "follow_up_done": r["follow_up_done"],
+                "contact_id": r["contact_id"],
+                "contact_name": full_name(r["first_name"], r["last_name"]),
+                "deal_id": r["deal_id"],
+                "deal_name": r["deal_name"],
+                "organization_name": r["deal_org_name"] or r["contact_org_name"],
+            }
+        )
     return out
 
 
 def _stage_change_rows(conn: Connection, *where, limit: int | None = None) -> list[dict[str, Any]]:
     q = (
-        select(stage_changes, deals.c.name.label("deal_name"), organizations.c.name.label("org_name"))
+        select(
+            stage_changes, deals.c.name.label("deal_name"), organizations.c.name.label("org_name")
+        )
         .select_from(
-            stage_changes.join(deals, stage_changes.c.deal_id == deals.c.id)
-            .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
+            stage_changes.join(deals, stage_changes.c.deal_id == deals.c.id).outerjoin(
+                organizations, deals.c.organization_id == organizations.c.id
+            )
         )
         .where(*where)
         .order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc())
@@ -59,9 +71,14 @@ def _stage_change_rows(conn: Connection, *where, limit: int | None = None) -> li
         q = q.limit(limit)
     return [
         {
-            "kind": "stage_change", "id": r["id"], "at": r["changed_at"],
-            "from_stage": r["from_stage"], "to_stage": r["to_stage"],
-            "deal_id": r["deal_id"], "deal_name": r["deal_name"], "organization_name": r["org_name"],
+            "kind": "stage_change",
+            "id": r["id"],
+            "at": r["changed_at"],
+            "from_stage": r["from_stage"],
+            "to_stage": r["to_stage"],
+            "deal_id": r["deal_id"],
+            "deal_name": r["deal_name"],
+            "organization_name": r["org_name"],
         }
         for r in conn.execute(q).mappings()
     ]
@@ -74,7 +91,9 @@ def newest_first(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def deal_timeline(conn: Connection, deal_id: int) -> list[dict[str, Any]]:
     get_row(conn, deals, deal_id, "Deal")
-    entries = _activity_rows(conn, activities.c.deal_id == deal_id) + _stage_change_rows(conn, stage_changes.c.deal_id == deal_id)
+    entries = _activity_rows(conn, activities.c.deal_id == deal_id) + _stage_change_rows(
+        conn, stage_changes.c.deal_id == deal_id
+    )
     return newest_first(entries)
 
 

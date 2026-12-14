@@ -23,7 +23,10 @@ export function useDeal(id: number) {
 }
 
 export function useDealTimeline(id: number) {
-  return useQuery({ queryKey: keys.dealTimeline(id), queryFn: () => api.get<TimelineEntry[]>(`/deals/${id}/timeline`) });
+  return useQuery({
+    queryKey: keys.dealTimeline(id),
+    queryFn: () => api.get<TimelineEntry[]>(`/deals/${id}/timeline`),
+  });
 }
 
 export function useSaveDeal() {

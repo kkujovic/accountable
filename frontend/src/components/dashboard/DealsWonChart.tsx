@@ -22,7 +22,9 @@ export function DealsWonChart({ months }: { months: Month[] }) {
               className="grid grid-cols-[40px_1fr_64px] items-center gap-3 py-[7px]"
               aria-label={`${monthName(m.month, true)}: ${plural(m.deals_won, "deal")} won, ${moneyShort(m.revenue_won_cents)}${m.is_current ? ", month to date" : ""}`}
             >
-              <span className="font-medium text-ink-muted" aria-hidden="true">{monthName(m.month)}</span>
+              <span className="font-medium text-ink-muted" aria-hidden="true">
+                {monthName(m.month)}
+              </span>
               <div className="flex h-[26px] items-center rounded-[8px] bg-soft" aria-hidden="true">
                 {m.deals_won > 0 && (
                   <div
@@ -33,9 +35,18 @@ export function DealsWonChart({ months }: { months: Month[] }) {
                     {m.deals_won}
                   </div>
                 )}
-                {m.deals_won === 0 && <span className="pl-2.5 font-mono text-[14px] font-semibold text-ink-muted">0</span>}
+                {m.deals_won === 0 && (
+                  <span className="pl-2.5 font-mono text-[14px] font-semibold text-ink-muted">
+                    0
+                  </span>
+                )}
               </div>
-              <span className="text-right font-mono text-[12px] font-medium text-ink-muted" aria-hidden="true">{moneyShort(m.revenue_won_cents)}</span>
+              <span
+                className="text-right font-mono text-[12px] font-medium text-ink-muted"
+                aria-hidden="true"
+              >
+                {moneyShort(m.revenue_won_cents)}
+              </span>
             </li>
           );
         })}

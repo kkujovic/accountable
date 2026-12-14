@@ -3,8 +3,18 @@
 const dollars = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG_MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -17,7 +27,10 @@ export function money(cents: number, opts: { usd?: boolean } = {}): string {
 }
 
 /** Short money for chart labels: `$182k`, `$1.42M`. */
-export function moneyShort(cents: number, { oneDecimal = false }: { oneDecimal?: boolean } = {}): string {
+export function moneyShort(
+  cents: number,
+  { oneDecimal = false }: { oneDecimal?: boolean } = {},
+): string {
   const d = Math.round(cents / 100);
   if (Math.abs(d) >= 1_000_000) return `$${(d / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`;
   if (Math.abs(d) >= 10_000 && !oneDecimal) return `$${Math.round(d / 1000)}k`;

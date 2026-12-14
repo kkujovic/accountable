@@ -46,10 +46,14 @@ def upgrade() -> None:
         sa.Column("organization_id", sa.Integer()),
         sa.Column("status", sa.Text(), server_default="lead", nullable=False),
         *_timestamps(),
-        sa.CheckConstraint("status IN ('lead', 'qualified', 'customer')", name="ck_contacts_status"),
+        sa.CheckConstraint(
+            "status IN ('lead', 'qualified', 'customer')", name="ck_contacts_status"
+        ),
         sa.ForeignKeyConstraint(
-            ["organization_id"], ["organizations.id"],
-            name="fk_contacts_organization_id_organizations", ondelete="SET NULL",
+            ["organization_id"],
+            ["organizations.id"],
+            name="fk_contacts_organization_id_organizations",
+            ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_contacts"),
     )
@@ -71,14 +75,20 @@ def upgrade() -> None:
         sa.CheckConstraint(f"stage IN ({STAGES})", name="ck_deals_stage"),
         sa.CheckConstraint("value_cents >= 0", name="ck_deals_value_cents"),
         sa.CheckConstraint("probability >= 0 AND probability <= 100", name="ck_deals_probability"),
-        sa.CheckConstraint("lost_reason IS NULL OR length(lost_reason) <= 200", name="ck_deals_lost_reason"),
-        sa.ForeignKeyConstraint(
-            ["organization_id"], ["organizations.id"],
-            name="fk_deals_organization_id_organizations", ondelete="SET NULL",
+        sa.CheckConstraint(
+            "lost_reason IS NULL OR length(lost_reason) <= 200", name="ck_deals_lost_reason"
         ),
         sa.ForeignKeyConstraint(
-            ["main_contact_id"], ["contacts.id"],
-            name="fk_deals_main_contact_id_contacts", ondelete="SET NULL",
+            ["organization_id"],
+            ["organizations.id"],
+            name="fk_deals_organization_id_organizations",
+            ondelete="SET NULL",
+        ),
+        sa.ForeignKeyConstraint(
+            ["main_contact_id"],
+            ["contacts.id"],
+            name="fk_deals_main_contact_id_contacts",
+            ondelete="SET NULL",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_deals"),
     )
@@ -98,14 +108,20 @@ def upgrade() -> None:
         sa.Column("follow_up_done", sa.Boolean(), server_default=sa.false(), nullable=False),
         *_timestamps(),
         sa.CheckConstraint("type IN ('note', 'call', 'email')", name="ck_activities_type"),
-        sa.CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="ck_activities_one_parent"),
-        sa.ForeignKeyConstraint(
-            ["contact_id"], ["contacts.id"],
-            name="fk_activities_contact_id_contacts", ondelete="CASCADE",
+        sa.CheckConstraint(
+            "(contact_id IS NULL) <> (deal_id IS NULL)", name="ck_activities_one_parent"
         ),
         sa.ForeignKeyConstraint(
-            ["deal_id"], ["deals.id"],
-            name="fk_activities_deal_id_deals", ondelete="CASCADE",
+            ["contact_id"],
+            ["contacts.id"],
+            name="fk_activities_contact_id_contacts",
+            ondelete="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
+            ["deal_id"],
+            ["deals.id"],
+            name="fk_activities_deal_id_deals",
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_activities"),
     )
@@ -125,8 +141,10 @@ def upgrade() -> None:
         sa.CheckConstraint(f"from_stage IN ({STAGES})", name="ck_stage_changes_from_stage"),
         sa.CheckConstraint(f"to_stage IN ({STAGES})", name="ck_stage_changes_to_stage"),
         sa.ForeignKeyConstraint(
-            ["deal_id"], ["deals.id"],
-            name="fk_stage_changes_deal_id_deals", ondelete="CASCADE",
+            ["deal_id"],
+            ["deals.id"],
+            name="fk_stage_changes_deal_id_deals",
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name="pk_stage_changes"),
     )

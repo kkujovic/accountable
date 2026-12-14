@@ -8,7 +8,15 @@ export function Panel({ className = "", children, ...rest }: HTMLAttributes<HTML
   );
 }
 
-export function PanelHeader({ title, aside, action }: { title: ReactNode; aside?: ReactNode; action?: ReactNode }) {
+export function PanelHeader({
+  title,
+  aside,
+  action,
+}: {
+  title: ReactNode;
+  aside?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-3.5 flex items-center justify-between gap-3">
       <h2 className="text-[16px] font-semibold">{title}</h2>

@@ -1,4 +1,11 @@
-import { Briefcase, Building2, LayoutDashboard, SquareKanban, Users, type LucideIcon } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  LayoutDashboard,
+  SquareKanban,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { NavLink } from "react-router";
 import { useSummary } from "../../api/summary";
 import type { Summary } from "../../lib/types";
@@ -22,7 +29,10 @@ const SECTIONS: Section[] = [
 export function Wordmark() {
   return (
     <div className="flex items-center gap-2.5 px-3 pb-1.5 text-[19px] font-bold">
-      <span aria-hidden className="mr-1.5 h-3 w-3 rounded-[4px] bg-sea shadow-[8px_8px_0_var(--color-marigold)]" />
+      <span
+        aria-hidden
+        className="mr-1.5 h-3 w-3 rounded-[4px] bg-sea shadow-[8px_8px_0_var(--color-marigold)]"
+      />
       Accountable
     </div>
   );
@@ -33,7 +43,9 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col gap-0.5 overflow-y-auto px-[18px] py-[26px]">
       <Wordmark />
-      <p className="px-3 pb-[26px] font-serif text-[17px] text-ink-muted italic">Sales, kept in order</p>
+      <p className="px-3 pb-[26px] font-serif text-[17px] text-ink-muted italic">
+        Sales, kept in order
+      </p>
       <nav aria-label="Sections" className="flex flex-col gap-0.5">
         {SECTIONS.map(({ to, label, icon: Icon, count }) => (
           <NavLink
@@ -42,16 +54,26 @@ export function Sidebar() {
             end={to === "/"}
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${
-                isActive ? "bg-panel font-semibold text-ink shadow-card" : "font-medium text-ink-muted hover:bg-panel/60 hover:text-ink"
+                isActive
+                  ? "bg-panel font-semibold text-ink shadow-card"
+                  : "font-medium text-ink-muted hover:bg-panel/60 hover:text-ink"
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <Icon size={18} strokeWidth={1.8} aria-hidden className={isActive ? "text-sea-ink" : undefined} />
+                <Icon
+                  size={18}
+                  strokeWidth={1.8}
+                  aria-hidden
+                  className={isActive ? "text-sea-ink" : undefined}
+                />
                 {label}
                 {count && (
-                  <span className="ml-auto font-mono text-[12px] font-medium" aria-label={summary ? `${count(summary)} ${label.toLowerCase()}` : undefined}>
+                  <span
+                    className="ml-auto font-mono text-[12px] font-medium"
+                    aria-label={summary ? `${count(summary)} ${label.toLowerCase()}` : undefined}
+                  >
                     {summary ? count(summary) : ""}
                   </span>
                 )}

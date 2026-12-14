@@ -98,7 +98,9 @@ def late_count(conn: Connection) -> int:
 # ---------------------------------------------------------------- the stage rules
 
 
-def apply_stage_rules(values: dict[str, Any], old_stage: str | None, probability_sent: bool) -> bool:
+def apply_stage_rules(
+    values: dict[str, Any], old_stage: str | None, probability_sent: bool
+) -> bool:
     """Set probability, close date and lost reason for the deal's (new) stage.
 
     `values` holds the deal as it will be saved and is changed in place.
@@ -126,17 +128,28 @@ def apply_stage_rules(values: dict[str, Any], old_stage: str | None, probability
     return changed
 
 
-def after_stage_set(conn: Connection, deal_id: int, old_stage: str | None, new_stage: str, main_contact_id: int | None) -> None:
+def after_stage_set(
+    conn: Connection,
+    deal_id: int,
+    old_stage: str | None,
+    new_stage: str,
+    main_contact_id: int | None,
+) -> None:
     """Side effects of a stage change: the stage change row (D12) and the customer rule (D10)."""
     if old_stage is not None and old_stage != new_stage:
         conn.execute(
             insert(stage_changes).values(
-                deal_id=deal_id, from_stage=old_stage, to_stage=new_stage, changed_at=clock.now_utc()
+                deal_id=deal_id,
+                from_stage=old_stage,
+                to_stage=new_stage,
+                changed_at=clock.now_utc(),
             )
         )
     if old_stage != new_stage and new_stage == stages.WON and main_contact_id is not None:
         conn.execute(
-            update(contacts).where(contacts.c.id == main_contact_id).values(status="customer", updated_at=clock.now_utc())
+            update(contacts)
+            .where(contacts.c.id == main_contact_id)
+            .values(status="customer", updated_at=clock.now_utc())
         )
 
 
@@ -152,7 +165,11 @@ def column_ids(conn: Connection, stage: str, exclude: int | None = None) -> list
 
 def renumber(conn: Connection, ids: list[int]) -> None:
     """Give the column dense positions 0..n-1 in the order given (P3)."""
-    current = dict(conn.execute(select(deals.c.id, deals.c.position).where(deals.c.id.in_(ids))).all()) if ids else {}
+    current = (
+        dict(conn.execute(select(deals.c.id, deals.c.position).where(deals.c.id.in_(ids))).all())
+        if ids
+        else {}
+    )
     for position, deal_id in enumerate(ids):
         if current.get(deal_id) != position:
             conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
@@ -172,7 +189,9 @@ def _check_links(conn: Connection, data: dict[str, Any]) -> None:
     if "organization_id" in data:
         if data["organization_id"] is None:
             raise field_error("organization_id", "Choose an organization")  # D3
-        require_exists(conn, organizations, data["organization_id"], "organization_id", "Organization")
+        require_exists(
+            conn, organizations, data["organization_id"], "organization_id", "Organization"
+        )
     if "main_contact_id" in data:
         require_exists(conn, contacts, data["main_contact_id"], "main_contact_id", "Contact")
 
@@ -189,7 +208,7 @@ def create_deal(conn: Connection, body: DealIn) -> dict[str, Any]:
     # P7: new deals go to the top of their column.
     others = column_ids(conn, values["stage"])
     values["position"] = 0
-    deal_id = conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+    deal_id = conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
     renumber(conn, [deal_id, *others])
     after_stage_set(conn, deal_id, None, values["stage"], values["main_contact_id"])
     return get_item(conn, deal_id)
@@ -201,7 +220,7 @@ def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> dict[str, An
     reject_null(data, ("name", "stage", "value_cents", "close_date"))
     _check_links(conn, data)
 
-    values = {**current, **data}
+    values = current | data
     _check_lost_reason(data, values["stage"])
     if "probability" in data and data["probability"] is None:
         values["probability"] = current["probability"]
@@ -211,8 +230,20 @@ def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> dict[str, An
     if changed:
         # P8: a stage change outside the board puts the deal at the top of its new column.
         values["position"] = 0
-    columns = {k: values[k] for k in ("name", "organization_id", "main_contact_id", "stage", "value_cents",
-                                       "probability", "close_date", "lost_reason", "position")}
+    columns = {
+        k: values[k]
+        for k in (
+            "name",
+            "organization_id",
+            "main_contact_id",
+            "stage",
+            "value_cents",
+            "probability",
+            "close_date",
+            "lost_reason",
+            "position",
+        )
+    }
     if any(columns[k] != current[k] for k in columns):
         columns["updated_at"] = clock.now_utc()
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**columns))
@@ -233,7 +264,9 @@ def delete_impact(conn: Connection, deal_id: int) -> dict[str, int]:
 
 def delete_deal(conn: Connection, deal_id: int) -> None:
     current = get_row(conn, deals, deal_id, "Deal")
-    conn.execute(delete(deals).where(deals.c.id == deal_id))  # activities and stage changes cascade (D6)
+    conn.execute(
+        delete(deals).where(deals.c.id == deal_id)
+    )  # activities and stage changes cascade (D6)
     renumber(conn, column_ids(conn, current["stage"]))
 
 

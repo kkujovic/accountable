@@ -4,5 +4,9 @@ import type { Meta } from "../lib/types";
 import { keys } from "./keys";
 
 export function useMeta() {
-  return useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>("/meta"), staleTime: Infinity });
+  return useQuery({
+    queryKey: keys.meta,
+    queryFn: () => api.get<Meta>("/meta"),
+    staleTime: Infinity,
+  });
 }

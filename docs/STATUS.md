@@ -4,7 +4,7 @@ The MVP from `docs/changes/mvp/plan.md` is built: all nine phases are done and `
 
 ## Running it
 
-One-time setup, from the repo root, needs Node 22.22+, 24 or 26 (what React Router 8 and Vitest 5 support), [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12 itself) and Google Chrome:
+One-time setup, from the repo root, needs Node 22.22+, 24 or 26 (what React Router 8 and Vitest 5 support), [uv](https://docs.astral.sh/uv/) (it fetches Python 3.12 itself), Google Chrome and, for `npm run check`, [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks` on a Mac):
 
 ```
 npm install
@@ -15,6 +15,7 @@ Daily use:
 
 - `npm run dev` starts the API on port 8000 and the app on port 5173, then opens the dashboard in Chrome. The first start creates `data/accountable.db` with the sample business. Stop it with Ctrl+C.
 - `npm run seed` deletes everything and loads the sample data again. It asks you to type `yes` first.
+- `npm run check` runs every check and test; `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting.
 - `npm test` runs the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright in your installed Chrome). The end-to-end tests use their own database, `data/e2e.db`, on ports 8100 and 5273, so they never touch your data. Screenshots of every section at 1440px and 1280px land in `test-results/look/`.
 
 ## Still to do
@@ -74,3 +75,8 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - `npm test` failed while `npm run dev` was running, because Vite 8 refuses a second dev server for the same project. The tests' own server now passes `--bypass-lock`, since it runs on its own port with its own database. 123 backend, 60 Vitest and 42 Playwright tests pass.
 - Docs reorganized for future changes: the MVP's `intent.md` and `plan.md` are in `docs/changes/mvp/` (older entries here use their old paths), `docs/spec.md` now describes the whole product as built, `AGENTS.md` says to read it first and only the current change's folder, and `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 - `AGENTS.md` points to the coding guidelines in `docs/STANDARDS.md`, and `docs/REVIEW.md` checks every change against them. No code changed.
+- Checks: added `npm run check`, `npm run check:quick` and `npm run format` (Prettier, ESLint, `tsc`, ruff, ty, gitleaks, complexity at most 15, unit coverage at least 80%) and fixed what they found, with no rule switched off or suppressed. All code was reformatted at 100 columns. Frontend coverage went from about 50% to over 90%.
+  - Bugs fixed, each with a test: a Won or Lost deal lost its close date if the form went to the other closed stage and then reopened it; the offline save error ended "?."; the delete dialog stayed on "Checking…" if the check failed; on a tall window a keyboard move skipped an empty pipeline column (P9).
+  - `jsx-a11y/no-autofocus`: dialogs now move focus to the marked first field through Radix's `onOpenAutoFocus`, so the same field has focus as before.
+  - `typescript-eslint` can't read TypeScript 7 yet, so `typescript` is the 6.0 compatibility build and `tsc` is still 7. `jsx-a11y` doesn't declare ESLint 10, so `package.json` overrides that; its rules were checked to fire.
+  - Not covered: `e2e/`, `scripts/` and `playwright.config.ts` get no lint or type check.

@@ -18,10 +18,14 @@ def contact_out(row: dict[str, Any]) -> dict[str, Any]:
     return {**row, "full_name": f"{row['first_name']} {row['last_name']}"}
 
 
-def list_contacts(conn: Connection, status: str | None = None, organization_id: int | None = None) -> list[dict[str, Any]]:
+def list_contacts(
+    conn: Connection, status: str | None = None, organization_id: int | None = None
+) -> list[dict[str, Any]]:
     q = (
         select(contacts, organizations.c.name.label("organization_name"))
-        .select_from(contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id))
+        .select_from(
+            contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+        )
         .order_by(contacts.c.last_name, contacts.c.first_name, contacts.c.id)
     )
     if status is not None:
@@ -33,7 +37,9 @@ def list_contacts(conn: Connection, status: str | None = None, organization_id: 
 
 def status_counts(conn: Connection) -> dict[str, int]:
     counts = {k: 0 for k in CONTACT_STATUS_KEYS}
-    for status, n in conn.execute(select(contacts.c.status, func.count()).group_by(contacts.c.status)):
+    for status, n in conn.execute(
+        select(contacts.c.status, func.count()).group_by(contacts.c.status)
+    ):
         counts[status] = n
     return {"all": sum(counts.values()), **counts}
 
@@ -42,13 +48,19 @@ def get_item(conn: Connection, contact_id: int) -> dict[str, Any]:
     row = get_row(conn, contacts, contact_id, "Contact")
     org_name = None
     if row["organization_id"] is not None:
-        org_name = conn.execute(select(organizations.c.name).where(organizations.c.id == row["organization_id"])).scalar()
+        org_name = conn.execute(
+            select(organizations.c.name).where(organizations.c.id == row["organization_id"])
+        ).scalar()
     return {**contact_out(row), "organization_name": org_name}
 
 
 def get_detail(conn: Connection, contact_id: int) -> dict[str, Any]:
     item = get_item(conn, contact_id)
-    org = get_row(conn, organizations, item["organization_id"], "Organization") if item["organization_id"] else None
+    org = (
+        get_row(conn, organizations, item["organization_id"], "Organization")
+        if item["organization_id"]
+        else None
+    )
     their_deals = deal_service.list_deals(conn, deals.c.main_contact_id == contact_id)
     their_deals.sort(key=lambda d: (d["close_date"], d["id"]), reverse=True)
     return {**item, "organization": org, "deals": their_deals}
@@ -56,8 +68,12 @@ def get_detail(conn: Connection, contact_id: int) -> dict[str, Any]:
 
 def create_contact(conn: Connection, body: ContactIn) -> dict[str, Any]:
     values = body.model_dump()
-    require_exists(conn, organizations, values["organization_id"], "organization_id", "Organization")
-    contact_id = conn.execute(insert(contacts).values(**values)).inserted_primary_key[0]
+    require_exists(
+        conn, organizations, values["organization_id"], "organization_id", "Organization"
+    )
+    contact_id = conn.execute(
+        insert(contacts).values(**values).returning(contacts.c.id)
+    ).scalar_one()
     return get_item(conn, contact_id)
 
 
@@ -66,9 +82,15 @@ def update_contact(conn: Connection, contact_id: int, body: ContactPatch) -> dic
     data = body.model_dump(include=body.model_fields_set)
     reject_null(data, ("first_name", "last_name", "status"))
     if "organization_id" in data:
-        require_exists(conn, organizations, data["organization_id"], "organization_id", "Organization")
+        require_exists(
+            conn, organizations, data["organization_id"], "organization_id", "Organization"
+        )
     if data:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data, updated_at=clock.now_utc()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**data, updated_at=clock.now_utc())
+        )
     return get_item(conn, contact_id)
 
 

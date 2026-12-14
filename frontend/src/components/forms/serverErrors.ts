@@ -21,5 +21,5 @@ export function applyServerErrors<T extends FieldValues>(
     }
   }
   if (shown > 0) return "Not saved. Check the fields marked below.";
-  return `Not saved. ${error.message}.`.replace(/\.\.$/, ".");
+  return `Not saved. ${error.message}.`.replace(/([.?!])\.$/, "$1");
 }

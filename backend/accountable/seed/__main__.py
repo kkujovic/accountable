@@ -13,7 +13,9 @@ PROMPT = "This deletes all your data and loads the sample data. Type yes to cont
 
 
 def main(argv: list[str] | None = None, ask=input) -> int:
-    parser = argparse.ArgumentParser(prog="python -m accountable.seed", description="Reset the database to the sample data.")
+    parser = argparse.ArgumentParser(
+        prog="python -m accountable.seed", description="Reset the database to the sample data."
+    )
     parser.add_argument("--yes", action="store_true", help="skip the confirmation (for tests)")
     args = parser.parse_args(argv)
 

@@ -1,8 +1,7 @@
-from fastapi.testclient import TestClient
-
 from accountable.config import Settings
 from accountable.main import create_app
 from conftest import LOCAL, ok
+from fastapi.testclient import TestClient
 
 
 def test_changes_survive_a_restart(tmp_path):

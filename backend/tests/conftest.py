@@ -6,11 +6,10 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import clock as clock_module
 from accountable.config import Settings
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 # A Friday, as in the mockups.
 DEFAULT_NOW = datetime(2026, 12, 11, 12, 0)  # local time

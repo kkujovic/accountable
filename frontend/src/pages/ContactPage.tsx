@@ -5,7 +5,13 @@ import { keys } from "../api/keys";
 import { useMeta } from "../api/meta";
 import { ContactForm } from "../components/forms/ContactForm";
 import { RecordHeader, RecordStatus } from "../components/layout/RecordHeader";
-import { isNotFound, LinkedCard, MiniTable, parseId, RecordColumns } from "../components/layout/RecordParts";
+import {
+  isNotFound,
+  LinkedCard,
+  MiniTable,
+  parseId,
+  RecordColumns,
+} from "../components/layout/RecordParts";
 import { Timeline } from "../components/timeline/Timeline";
 import { ConfirmDeleteDialog, deleteWithToast } from "../components/ui/ConfirmDeleteDialog";
 import { Panel, PanelHeader } from "../components/ui/Panel";
@@ -44,10 +50,32 @@ function ContactView({ id }: { id: number }) {
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
         facts={[
-          { label: "Organization", value: org ? <Link to={`/organizations/${org.id}`} className="font-medium text-cerulean-ink hover:underline">{org.name}</Link> : <NoOrganization /> },
+          {
+            label: "Organization",
+            value: org ? (
+              <Link
+                to={`/organizations/${org.id}`}
+                className="font-medium text-cerulean-ink hover:underline"
+              >
+                {org.name}
+              </Link>
+            ) : (
+              <NoOrganization />
+            ),
+          },
           { label: "Job title", value: contact.job_title },
-          { label: "Email", value: contact.email && <a href={`mailto:${contact.email}`} className="text-cerulean-ink hover:underline">{contact.email}</a> },
-          { label: "Phone", value: contact.phone && <span className="font-mono text-[14px]">{contact.phone}</span> },
+          {
+            label: "Email",
+            value: contact.email && (
+              <a href={`mailto:${contact.email}`} className="text-cerulean-ink hover:underline">
+                {contact.email}
+              </a>
+            ),
+          },
+          {
+            label: "Phone",
+            value: contact.phone && <span className="font-mono text-[14px]">{contact.phone}</span>,
+          },
         ]}
       />
       <RecordColumns
@@ -61,7 +89,10 @@ function ContactView({ id }: { id: number }) {
               empty="No organization."
             />
             <Panel aria-label="Deals">
-              <PanelHeader title="Deals" aside={contact.deals.length ? "as main contact" : undefined} />
+              <PanelHeader
+                title="Deals"
+                aside={contact.deals.length ? "as main contact" : undefined}
+              />
               <MiniTable
                 rows={contact.deals}
                 rowKey={(d) => d.id}
@@ -69,8 +100,12 @@ function ContactView({ id }: { id: number }) {
                 cells={[
                   (d) => (
                     <div className="py-2">
-                      <Link to={`/deals/${d.id}`} className="font-semibold hover:underline">{d.name}</Link>
-                      <div className="mt-1"><CloseDate deal={d} /></div>
+                      <Link to={`/deals/${d.id}`} className="font-semibold hover:underline">
+                        {d.name}
+                      </Link>
+                      <div className="mt-1">
+                        <CloseDate deal={d} />
+                      </div>
                     </div>
                   ),
                   (d) => <DealStage deal={d} meta={meta} />,
@@ -80,7 +115,13 @@ function ContactView({ id }: { id: number }) {
             </Panel>
           </>
         }
-        right={<Timeline entries={timeline} target={{ contact_id: contact.id }} targetName={contact.full_name} />}
+        right={
+          <Timeline
+            entries={timeline}
+            target={{ contact_id: contact.id }}
+            targetName={contact.full_name}
+          />
+        }
       />
 
       <ContactForm open={editing} onOpenChange={setEditing} contact={contact} />

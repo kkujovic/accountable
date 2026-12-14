@@ -4,14 +4,23 @@ export interface Segment<K extends string> {
   count?: number;
 }
 
-export function SegmentedFilter<K extends string>({ segments, value, onChange, label }: {
+export function SegmentedFilter<K extends string>({
+  segments,
+  value,
+  onChange,
+  label,
+}: {
   segments: Segment<K>[];
   value: K;
   onChange: (key: K) => void;
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center gap-1 rounded-full bg-panel p-1 shadow-card">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex items-center gap-1 rounded-full bg-panel p-1 shadow-card"
+    >
       {segments.map((s) => {
         const on = s.key === value;
         return (
@@ -24,7 +33,9 @@ export function SegmentedFilter<K extends string>({ segments, value, onChange, l
             className={`flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${on ? "bg-ink text-white" : "text-ink-muted hover:bg-soft hover:text-ink"}`}
           >
             {s.label}
-            {s.count !== undefined && <span className={`num text-[12px] ${on ? "text-mist" : ""}`}>{s.count}</span>}
+            {s.count !== undefined && (
+              <span className={`num text-[12px] ${on ? "text-mist" : ""}`}>{s.count}</span>
+            )}
           </button>
         );
       })}

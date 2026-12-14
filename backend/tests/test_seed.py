@@ -1,9 +1,7 @@
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from accountable import clock as clock_module
 from accountable.config import Settings
 from accountable.db import make_engine
@@ -13,10 +11,14 @@ from accountable.seed import __main__ as seed_command
 from accountable.seed import sample_data
 from accountable.seed.loader import reset
 from conftest import LOCAL, ok
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 def seeded(tmp_path, name="seeded.db"):
-    return TestClient(create_app(Settings(db_path=tmp_path / name, seed_new_database=True)), base_url=LOCAL)
+    return TestClient(
+        create_app(Settings(db_path=tmp_path / name, seed_new_database=True)), base_url=LOCAL
+    )
 
 
 @pytest.fixture
@@ -57,14 +59,23 @@ def test_counts_and_variety(sample):
     assert 0.4 <= statuses["customer"] / statuses["all"] <= 0.6  # about half customers
     values = [d["value_cents"] for d in all_deals]
     assert min(values) >= 5_000_00 and max(values) <= 250_000_00
-    assert {d["stage"] for d in all_deals} == {"new", "qualified", "proposal", "negotiation", "won", "lost"}
+    assert {d["stage"] for d in all_deals} == {
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    }
 
 
 def test_open_deals_close_in_the_next_months_and_a_few_are_late(sample, clock):
     open_deals = [d for d in ok(sample.get("/api/deals")) if d["stage"] not in ("won", "lost")]
     late = [d for d in open_deals if d["is_late"]]
     assert 3 <= len(late) <= 4
-    soon = [d for d in open_deals if 0 <= (date.fromisoformat(d["close_date"]) - clock.today).days <= 92]
+    soon = [
+        d for d in open_deals if 0 <= (date.fromisoformat(d["close_date"]) - clock.today).days <= 92
+    ]
     assert len(soon) >= len(open_deals) // 2
 
 
@@ -74,7 +85,9 @@ def test_lost_deals_some_with_reasons(sample):
     assert len(lost) >= 3 and 0 < len(with_reason) < len(lost)
 
 
-@pytest.mark.parametrize("today", [datetime(2026, 12, 11, 12), datetime(2027, 3, 1, 8), datetime(2026, 8, 31, 18)])
+@pytest.mark.parametrize(
+    "today", [datetime(2026, 12, 11, 12), datetime(2027, 3, 1, 8), datetime(2026, 8, 31, 18)]
+)
 def test_every_one_of_the_last_six_months_has_a_won_deal(tmp_path, clock, today):
     clock.set(today)
     with seeded(tmp_path) as c:
@@ -104,13 +117,16 @@ def test_stage_histories_match_the_deals(sample):
         rows = conn.execute(select(deals.c.id, deals.c.stage, deals.c.created_at)).all()
         for deal_id, stage, created_at in rows:
             history = conn.execute(
-                select(stage_changes.c.from_stage, stage_changes.c.to_stage, stage_changes.c.changed_at)
-                .where(stage_changes.c.deal_id == deal_id).order_by(stage_changes.c.changed_at)
+                select(
+                    stage_changes.c.from_stage, stage_changes.c.to_stage, stage_changes.c.changed_at
+                )
+                .where(stage_changes.c.deal_id == deal_id)
+                .order_by(stage_changes.c.changed_at)
             ).all()
             if history:
                 assert history[-1].to_stage == stage
                 assert history[0].changed_at >= created_at
-                for before, after in zip(history, history[1:]):
+                for before, after in pairwise(history):
                     assert before.to_stage == after.from_stage
     steps = [s["value_cents"] for s in ok(sample.get("/api/dashboard"))["funnel"]]
     assert steps == sorted(steps, reverse=True) and steps[-1] > 0
@@ -122,7 +138,9 @@ def test_board_positions_are_dense(sample):
 
 
 def test_nothing_is_in_the_future(tmp_path, clock):
-    clock.set(datetime(2026, 12, 11, 7, 30))  # early morning: today's entries must still be in the past
+    clock.set(
+        datetime(2026, 12, 11, 7, 30)
+    )  # early morning: today's entries must still be in the past
     with seeded(tmp_path) as c:
         engine = c.app.state.engine
         with engine.connect() as conn:
@@ -151,7 +169,10 @@ def _snapshot(engine):
 def _shift(snapshot, days):
     def move(v):
         return v + timedelta(days=days) if isinstance(v, date) else v
-    return {t: [{k: move(v) for k, v in row.items()} for row in rows] for t, rows in snapshot.items()}
+
+    return {
+        t: [{k: move(v) for k, v in row.items()} for row in rows] for t, rows in snapshot.items()
+    }
 
 
 def test_same_day_same_records_and_a_month_later_shifts_every_date(tmp_path, clock):
@@ -177,7 +198,9 @@ def test_seed_command_refuses_anything_but_yes(tmp_path, monkeypatch, make, clie
 
     prompts = []
     assert seed_command.main([], ask=lambda p: prompts.append(p) or "yes") == 0
-    assert prompts == ["This deletes all your data and loads the sample data. Type yes to continue: "]
+    assert prompts == [
+        "This deletes all your data and loads the sample data. Type yes to continue: "
+    ]
     assert db.exists()
 
 
@@ -204,9 +227,8 @@ def test_a_new_database_whose_seed_failed_is_seeded_on_the_next_start(tmp_path, 
         raise RuntimeError("seed broke half way")
 
     monkeypatch.setattr(loader, "load", broken_load)
-    with pytest.raises(RuntimeError):
-        with seeded(tmp_path):
-            pass
+    with pytest.raises(RuntimeError), seeded(tmp_path):
+        pass
     monkeypatch.setattr(loader, "load", real_load)
     with seeded(tmp_path) as c:
         assert len(ok(c.get("/api/organizations"))) == len(sample_data.ORGANIZATIONS)

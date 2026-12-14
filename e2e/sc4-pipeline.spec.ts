@@ -17,7 +17,7 @@ const column = (page: Page, label: string) => page.getByRole("list", { name: `${
 const card = (page: Page, label: string, name: string) => column(page, label).getByRole("button", { name: new RegExp(`^${name},`) });
 
 async function names(page: Page, label: string): Promise<string[]> {
-  return column(page, label).locator("li").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")!.split(",")[0]));
+  return column(page, label).getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")!.split(",")[0]));
 }
 
 async function header(page: Page, stage: string) {
@@ -237,4 +237,23 @@ test("keyboard move: Space picks a card up, the arrows move it, Space drops it",
   }
   await reloadBoard(page);
   expect((await names(page, "Proposal"))[2]).toBe("District licence");
+});
+
+test("keyboard move into an empty column on a tall window stops there", async ({ page, request }) => {
+  const api = "http://127.0.0.1:8100/api";
+  const board = await (await request.get(`${api}/pipeline`)).json();
+  const qualified = board.columns.find((c: { stage: string }) => c.stage === "qualified");
+  for (const deal of qualified.deals)
+    await request.post(`${api}/deals/${deal.id}/move`, { data: { stage: "negotiation", index: 0 } });
+
+  await openBoard(page);
+  await expect(column(page, "Qualified").locator("li")).toHaveCount(0);
+  await card(page, "New", "District licence").focus();
+  for (const key of ["Space", "ArrowRight", "Space"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150);
+  }
+  expect(await names(page, "Qualified")).toEqual(["District licence"]);
+  await reloadBoard(page);
+  expect(await names(page, "Qualified")).toEqual(["District licence"]);
 });

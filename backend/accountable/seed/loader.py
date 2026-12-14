@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Connection, Engine, delete, insert, update
 
@@ -33,18 +34,36 @@ def load(conn: Connection) -> None:
     for o in data.ORGANIZATIONS:
         at = _local_moment(ago(o.created_days_ago), 9)
         org_ids[o.key] = conn.execute(
-            insert(organizations).values(name=o.name, website=o.website, industry=o.industry, notes=o.notes,
-                                         created_at=at, updated_at=at)
-        ).inserted_primary_key[0]
+            insert(organizations)
+            .values(
+                name=o.name,
+                website=o.website,
+                industry=o.industry,
+                notes=o.notes,
+                created_at=at,
+                updated_at=at,
+            )
+            .returning(organizations.c.id)
+        ).scalar_one()
 
     contact_ids: dict[str, int] = {}
     for p in data.CONTACTS:
         at = _local_moment(ago(p.created_days_ago), 10)
         contact_ids[p.key] = conn.execute(
-            insert(contacts).values(first_name=p.first_name, last_name=p.last_name, email=p.email, phone=p.phone,
-                                    job_title=p.job_title, organization_id=org_ids.get(p.org) if p.org else None,
-                                    status=p.status, created_at=at, updated_at=at)
-        ).inserted_primary_key[0]
+            insert(contacts)
+            .values(
+                first_name=p.first_name,
+                last_name=p.last_name,
+                email=p.email,
+                phone=p.phone,
+                job_title=p.job_title,
+                organization_id=org_ids.get(p.org) if p.org else None,
+                status=p.status,
+                created_at=at,
+                updated_at=at,
+            )
+            .returning(contacts.c.id)
+        ).scalar_one()
 
     deal_ids: dict[str, int] = {}
     positions: dict[str, int] = {}
@@ -60,36 +79,61 @@ def load(conn: Connection) -> None:
         position = positions.get(stage, 0)
         positions[stage] = position + 1
         deal_ids[d.key] = conn.execute(
-            insert(deals).values(
-                name=d.name, organization_id=org_ids[d.org],
+            insert(deals)
+            .values(
+                name=d.name,
+                organization_id=org_ids[d.org],
                 main_contact_id=contact_ids[d.contact] if d.contact else None,
-                stage=stage, value_cents=d.value * 100, probability=stages.probability_for(stage),
-                close_date=close_date, lost_reason=d.lost_reason if stage == stages.LOST else None,
-                position=position, created_at=created_at, updated_at=last_at,
+                stage=stage,
+                value_cents=d.value * 100,
+                probability=stages.probability_for(stage),
+                close_date=close_date,
+                lost_reason=d.lost_reason if stage == stages.LOST else None,
+                position=position,
+                created_at=created_at,
+                updated_at=last_at,
             )
-        ).inserted_primary_key[0]
-        for (from_stage, _), (to_stage, days) in zip(steps, steps[1:]):
+            .returning(deals.c.id)
+        ).scalar_one()
+        for (from_stage, _), (to_stage, days) in pairwise(steps):
             at = _local_moment(ago(days), 15)
-            conn.execute(insert(stage_changes).values(
-                deal_id=deal_ids[d.key], from_stage=from_stage, to_stage=to_stage,
-                changed_at=at, created_at=at, updated_at=at,
-            ))
+            conn.execute(
+                insert(stage_changes).values(
+                    deal_id=deal_ids[d.key],
+                    from_stage=from_stage,
+                    to_stage=to_stage,
+                    changed_at=at,
+                    created_at=at,
+                    updated_at=at,
+                )
+            )
         # D10: a Won deal's main contact is a customer.
         if stage == stages.WON and d.contact:
-            conn.execute(update(contacts).where(contacts.c.id == contact_ids[d.contact]).values(status="customer"))
+            conn.execute(
+                update(contacts)
+                .where(contacts.c.id == contact_ids[d.contact])
+                .values(status="customer")
+            )
 
     for i, a in enumerate(data.ACTIVITIES):
         kind, key = a.on.split(":")
         at = _local_moment(ago(a.days_ago), a.hour, (i * 7) % 60)
-        follow_up = today + timedelta(days=a.follow_up_in_days) if a.follow_up_in_days is not None else None
-        conn.execute(insert(activities).values(
-            type=a.type,
-            contact_id=contact_ids[key] if kind == "contact" else None,
-            deal_id=deal_ids[key] if kind == "deal" else None,
-            description=a.description, occurred_at=at,
-            follow_up_date=follow_up, follow_up_done=a.done and follow_up is not None,
-            created_at=at, updated_at=at,
-        ))
+        follow_up = (
+            today + timedelta(days=a.follow_up_in_days) if a.follow_up_in_days is not None else None
+        )
+        conn.execute(
+            insert(activities).values(
+                type=a.type,
+                contact_id=contact_ids[key] if kind == "contact" else None,
+                deal_id=deal_ids[key] if kind == "deal" else None,
+                description=a.description,
+                occurred_at=at,
+                follow_up_date=follow_up,
+                follow_up_done=a.done and follow_up is not None,
+                created_at=at,
+                updated_at=at,
+            )
+        )
 
 
 def clear(conn: Connection) -> None:

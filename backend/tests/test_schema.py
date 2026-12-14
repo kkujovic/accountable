@@ -1,12 +1,11 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from accountable.schema import activities, contacts, deals, metadata, organizations
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import insert, text
 from sqlalchemy.exc import IntegrityError
-
-from accountable.schema import activities, contacts, deals, metadata, organizations
 
 NOW = datetime(2026, 12, 11, tzinfo=UTC)
 
@@ -16,7 +15,13 @@ def _org(conn) -> int:
 
 
 def _deal(conn, **values) -> int:
-    row = dict(name="D", stage="new", value_cents=100, probability=10, close_date=date(2026, 12, 31))
+    row = {
+        "name": "D",
+        "stage": "new",
+        "value_cents": 100,
+        "probability": 10,
+        "close_date": date(2026, 12, 31),
+    }
     row.update(values)
     return conn.execute(insert(deals).values(**row)).inserted_primary_key[0]
 
@@ -59,28 +64,46 @@ def test_contact_status_check(engine):
 
 def test_contact_status_defaults_to_lead(engine):
     with engine.begin() as conn:
-        cid = conn.execute(insert(contacts).values(first_name="A", last_name="B")).inserted_primary_key[0]
+        cid = conn.execute(
+            insert(contacts).values(first_name="A", last_name="B")
+        ).inserted_primary_key[0]
         assert conn.execute(contacts.select().where(contacts.c.id == cid)).one().status == "lead"
 
 
 def test_activity_type_check(engine):
     with engine.begin() as conn:
-        cid = conn.execute(insert(contacts).values(first_name="A", last_name="B")).inserted_primary_key[0]
+        cid = conn.execute(
+            insert(contacts).values(first_name="A", last_name="B")
+        ).inserted_primary_key[0]
     with pytest.raises(IntegrityError), engine.begin() as conn:
-        conn.execute(insert(activities).values(type="meeting", contact_id=cid, description="x", occurred_at=NOW))
+        conn.execute(
+            insert(activities).values(
+                type="meeting", contact_id=cid, description="x", occurred_at=NOW
+            )
+        )
 
 
 def test_activity_needs_exactly_one_parent(engine):
     with engine.begin() as conn:
-        cid = conn.execute(insert(contacts).values(first_name="A", last_name="B")).inserted_primary_key[0]
+        cid = conn.execute(
+            insert(contacts).values(first_name="A", last_name="B")
+        ).inserted_primary_key[0]
         did = _deal(conn, organization_id=_org(conn))
     with pytest.raises(IntegrityError), engine.begin() as conn:
-        conn.execute(insert(activities).values(type="note", contact_id=cid, deal_id=did, description="x", occurred_at=NOW))
+        conn.execute(
+            insert(activities).values(
+                type="note", contact_id=cid, deal_id=did, description="x", occurred_at=NOW
+            )
+        )
     with pytest.raises(IntegrityError), engine.begin() as conn:
         conn.execute(insert(activities).values(type="note", description="x", occurred_at=NOW))
     with engine.begin() as conn:
-        conn.execute(insert(activities).values(type="note", contact_id=cid, description="x", occurred_at=NOW))
-        conn.execute(insert(activities).values(type="note", deal_id=did, description="x", occurred_at=NOW))
+        conn.execute(
+            insert(activities).values(type="note", contact_id=cid, description="x", occurred_at=NOW)
+        )
+        conn.execute(
+            insert(activities).values(type="note", deal_id=did, description="x", occurred_at=NOW)
+        )
 
 
 def test_times_come_back_as_utc(engine):

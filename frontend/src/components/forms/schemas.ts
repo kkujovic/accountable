@@ -30,7 +30,10 @@ const STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"] as
 
 export const dealSchema = z.object({
   name: required("Enter the deal's name"),
-  organization_id: z.number().nullable().refine((v) => v !== null, "Choose an organization"),
+  organization_id: z
+    .number()
+    .nullable()
+    .refine((v) => v !== null, "Choose an organization"),
   main_contact_id: z.number().nullable(),
   stage: z.enum(STAGES),
   value: required("Enter the deal's value").refine(
@@ -55,20 +58,18 @@ export function dollarsToCents(value: string): number {
 /** Allowed clock drift for "not in the future", matching the server. */
 export const FUTURE_GRACE_MS = 60_000;
 
-export const activitySchema = z
-  .object({
-    type: z.enum(["note", "call", "email", ""]).refine((v) => v !== "", "Choose a type"),
-    description: required("Describe what happened"),
-    occurred_at: required("Enter when it happened").refine(
-      (v) => !Number.isNaN(new Date(v).getTime()),
-      "Enter a date and time",
-    ).refine(
+export const activitySchema = z.object({
+  type: z.enum(["note", "call", "email", ""]).refine((v) => v !== "", "Choose a type"),
+  description: required("Describe what happened"),
+  occurred_at: required("Enter when it happened")
+    .refine((v) => !Number.isNaN(new Date(v).getTime()), "Enter a date and time")
+    .refine(
       (v) => new Date(v).getTime() <= Date.now() + FUTURE_GRACE_MS,
       "This can't be in the future",
     ),
-    follow_up_date: optional,
-    follow_up_done: z.boolean(),
-  });
+  follow_up_date: optional,
+  follow_up_done: z.boolean(),
+});
 export type ActivityValues = z.input<typeof activitySchema>;
 export type ActivityOutput = z.output<typeof activitySchema>;
 

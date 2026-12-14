@@ -1,8 +1,7 @@
-from fastapi.testclient import TestClient
-
 from accountable.config import Settings
 from accountable.main import create_app
 from conftest import LOCAL, ok
+from fastapi.testclient import TestClient
 
 
 def test_reset_is_absent_by_default(client):

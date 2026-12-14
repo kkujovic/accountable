@@ -25,8 +25,15 @@ def get_board(conn: Connection) -> dict[str, Any]:
     columns = []
     for stage in stages.STAGES:
         column_deals = [d for d in all_deals if d["stage"] == stage.key]
-        columns.append({"stage": stage.key, "label": stage.label, "is_open": stage.is_open,
-                        "deals": column_deals, **totals(column_deals)})
+        columns.append(
+            {
+                "stage": stage.key,
+                "label": stage.label,
+                "is_open": stage.is_open,
+                "deals": column_deals,
+                **totals(column_deals),
+            }
+        )
     open_deals = [d for d in all_deals if stages.is_open(d["stage"])]
     return {"columns": columns, "totals": totals(open_deals)}
 
@@ -51,8 +58,13 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[st
         conn.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(stage=stage, probability=values["probability"], close_date=values["close_date"],
-                    lost_reason=values["lost_reason"], updated_at=clock.now_utc())
+            .values(
+                stage=stage,
+                probability=values["probability"],
+                close_date=values["close_date"],
+                lost_reason=values["lost_reason"],
+                updated_at=clock.now_utc(),
+            )
         )
         deal_service.renumber(conn, deal_service.column_ids(conn, old_stage))
     deal_service.renumber(conn, target)
