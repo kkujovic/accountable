@@ -28,7 +28,7 @@ const COLUMNS: Column<ContactListItem>[] = [
   { id: "name", header: "Name", value: (c) => c.full_name, searchable: true, cell: (c) => <span className="font-semibold">{c.full_name}</span> },
   { id: "organization", header: "Organization", value: (c) => c.organization_name, searchable: true, maxWidth: "160px" },
   { id: "job_title", header: "Job title", value: (c) => c.job_title, searchable: true, maxWidth: "180px" },
-  { id: "email", header: "Email", value: (c) => c.email, searchable: true, cell: (c) => c.email && <span className="text-ink-muted">{c.email}</span>, maxWidth: "230px" },
+  { id: "email", header: "Email", value: (c) => c.email, searchable: true, cell: (c) => c.email && <span className="text-ink-muted">{c.email}</span>, maxWidth: "220px" },
   { id: "phone", header: "Phone", value: (c) => c.phone, searchable: true, cell: (c) => c.phone && <span className="font-mono text-[13px] text-ink-muted">{c.phone}</span> },
   { id: "status", header: "Status", value: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusPill status={c.status} />, width: "120px" },
 ];

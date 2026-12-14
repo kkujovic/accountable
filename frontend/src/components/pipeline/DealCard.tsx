@@ -18,7 +18,7 @@ function OpenCard({ deal }: { deal: Deal }) {
           {lateLabel(deal.days_late)}
         </div>
       )}
-      <div className="leading-[1.3] font-semibold">{deal.name}</div>
+      <div className="leading-[1.3] font-semibold hyphens-auto [overflow-wrap:anywhere]">{deal.name}</div>
       <div className="mt-0.5 truncate text-[12px] text-ink-muted">{deal.organization_name ?? "No organization"}</div>
       <div className="mt-3 mb-2 flex items-baseline justify-between gap-2">
         <span className="font-mono text-[19px] font-semibold tracking-[-0.03em]">{money(deal.value_cents)}</span>
@@ -50,7 +50,7 @@ function CompactCard({ deal }: { deal: Deal }) {
   return (
     <div className="rounded-[12px] bg-panel px-3 py-2.5 text-left shadow-card">
       <div className="flex justify-between gap-2">
-        <b className="text-[13px] leading-[1.3] font-semibold">{deal.name}</b>
+        <b className="min-w-0 text-[13px] leading-[1.3] font-semibold hyphens-auto [overflow-wrap:anywhere]">{deal.name}</b>
         <span className="font-mono text-[12px] font-semibold whitespace-nowrap">{moneyShort(deal.value_cents)}</span>
       </div>
       <div className="mt-0.5 flex justify-between gap-2 text-[12px] text-ink-muted">

@@ -14,6 +14,8 @@ from accountable.main import create_app
 
 # A Friday, as in the mockups.
 DEFAULT_NOW = datetime(2026, 12, 11, 12, 0)  # local time
+# The API answers only requests for localhost (DNS rebinding), so the tests use it too.
+LOCAL = "http://localhost"
 
 
 class Clock:
@@ -50,7 +52,7 @@ def settings(tmp_path) -> Settings:
 
 @pytest.fixture
 def client(settings):
-    with TestClient(create_app(settings)) as c:
+    with TestClient(create_app(settings), base_url=LOCAL) as c:
         yield c
 
 

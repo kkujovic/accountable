@@ -9,11 +9,11 @@ import { IconButton } from "../ui/Button";
 export const ACTIVITY_ICON = { note: StickyNote, call: Phone, email: Mail } as const;
 export const ACTIVITY_NOUN: Record<ActivityType, string> = { note: "Note", call: "Call", email: "Email" };
 
-export function TypeIcon({ type, size = 32 }: { type: ActivityType | "stage"; size?: number }) {
+export function TypeIcon({ type, size = 32, square = false }: { type: ActivityType | "stage"; size?: number; square?: boolean }) {
   const style = ACTIVITY_STYLE[type];
   const Icon = type === "stage" ? null : ACTIVITY_ICON[type];
   return (
-    <span className="grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: style.tint, color: style.ink }} aria-hidden="true">
+    <span className={`grid shrink-0 place-items-center ${square ? "rounded-[9px]" : "rounded-full"}`} style={{ width: size, height: size, background: style.tint, color: style.ink }} aria-hidden="true">
       {Icon && <Icon size={Math.round(size * 0.47)} />}
     </span>
   );

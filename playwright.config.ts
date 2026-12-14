@@ -26,7 +26,9 @@ export default defineConfig({
       env: { ACCOUNTABLE_DB: "data/e2e.db", ACCOUNTABLE_TEST_MODE: "1" },
     },
     {
-      command: "npm -w frontend run dev",
+      // Vite refuses a second dev server for the same project unless told; this one is the tests'
+      // own (port 5273, its own database), so npm test also works while npm run dev is running.
+      command: "npm -w frontend run dev -- --bypass-lock",
       url: `http://localhost:${FRONTEND_PORT}/`,
       reuseExistingServer: false,
       timeout: 120_000,

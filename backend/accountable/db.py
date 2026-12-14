@@ -49,7 +49,12 @@ def make_engine(settings: Settings) -> Engine:
 
 
 def get_conn(request: Request) -> Iterator[Connection]:
-    """A connection inside a transaction: committed on success, rolled back on error."""
+    """A connection inside a transaction: committed on success, rolled back on error.
+
+    Use it as `Depends(get_conn, scope="function")`. With FastAPI's default scope the
+    commit runs after the response has been sent, so a client could refetch and read the
+    old rows, or be told a save worked when the commit then failed (G2).
+    """
     engine: Engine = request.app.state.engine
     with engine.begin() as conn:
         yield conn

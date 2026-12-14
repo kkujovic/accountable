@@ -9,5 +9,5 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("", response_model=DashboardOut)
-def get_dashboard(conn: Connection = Depends(get_conn)):
+def get_dashboard(conn: Connection = Depends(get_conn, scope="function")):
     return service.get_dashboard(conn)

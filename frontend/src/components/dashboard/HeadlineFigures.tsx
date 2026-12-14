@@ -24,8 +24,8 @@ function Figure({ label, value, usd, foot, chart, testId }: { label: string; val
         {value}
         {usd && <small className="ml-1 text-[12px] tracking-normal text-ink-muted">USD</small>}
       </div>
-      <div className="flex min-h-[34px] items-end justify-between gap-3 text-[12px] text-ink-muted">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 pb-0.5">{foot}</span>
+      <div className="flex min-h-[34px] items-end justify-between gap-2 text-[12px] text-ink-muted">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 pb-0.5">{foot}</span>
         {chart}
       </div>
     </div>

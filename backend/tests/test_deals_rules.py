@@ -101,8 +101,20 @@ def test_lost_reason_kept_on_lost_and_cleared_when_leaving_lost(client, make):
     assert move(client, d, "qualified")["lost_reason"] is None
 
 
-def test_lost_reason_only_on_lost_deals(make):
-    assert make.deal(stage="proposal", lost_reason="nope")["lost_reason"] is None
+def test_lost_reason_only_on_lost_deals(client, make):
+    # Refused, not dropped: a reason saved after a move to Lost that failed must not look saved.
+    org = make.org()
+    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "proposal",
+                                        "value_cents": 1, "close_date": "2027-01-01", "lost_reason": "nope"})
+    assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "lost_reason"]
+    d = make.deal(stage="proposal")
+    r = client.patch(f"/api/deals/{d['id']}", json={"lost_reason": "nope"})
+    assert r.status_code == 422 and r.json()["detail"][0]["loc"] == ["body", "lost_reason"]
+    assert ok(client.get(f"/api/deals/{d['id']}"))["lost_reason"] is None
+    # Moving to Lost and giving the reason in the same save is fine.
+    assert patch(client, d, stage="lost", lost_reason="Budget frozen")["lost_reason"] == "Budget frozen"
+    # A null reason is fine on any stage (the form sends every field).
+    assert patch(client, d, stage="new", lost_reason=None)["lost_reason"] is None
 
 
 def test_patch_with_only_lost_reason_changes_nothing_else(client, make, engine):

@@ -2,7 +2,7 @@ import { money, moneyShort } from "../../lib/format";
 import { stageStyle } from "../../lib/stages";
 import type { StageFigure } from "../../lib/types";
 
-const SIZE = 170;
+const SIZE = 156; // the ring (radius 66 + half its 22px stroke) with 1px to spare, so the legend has the room
 const R = 66;
 const STROKE = 22;
 const GAP = 2;
@@ -28,7 +28,7 @@ export function PipelineRing({ stages }: { stages: StageFigure[] }) {
 
   return (
     <div className="@container" data-testid="pipeline-ring">
-     <div className="grid justify-items-center gap-[18px] @[300px]:grid-cols-[170px_1fr] @[300px]:items-center @[300px]:justify-items-stretch">
+     <div className="grid justify-items-center gap-4 @[300px]:grid-cols-[156px_1fr] @[300px]:items-center @[300px]:justify-items-stretch">
       <svg width={SIZE} height={SIZE} role="img" aria-label={label}>
         <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="#F4F7F8" strokeWidth={STROKE} />
         {arcs.map((a) => (
@@ -47,11 +47,11 @@ export function PipelineRing({ stages }: { stages: StageFigure[] }) {
           />
         ))}
         <text x={SIZE / 2} y={SIZE / 2 - 7} textAnchor="middle" fontSize={11} fill="#53707A" fontFamily="Instrument Sans">Expected</text>
-        <text x={SIZE / 2} y={SIZE / 2 + 12} textAnchor="middle" fontSize={16} fontWeight={600} fill="#073B4C" fontFamily="JetBrains Mono">{moneyShort(expected)}</text>
+        <text x={SIZE / 2} y={SIZE / 2 + 12} textAnchor="middle" fontSize={16} fontWeight={600} fill="#073B4C" fontFamily="JetBrains Mono">{moneyShort(expected, { oneDecimal: true })}</text>
       </svg>
       <ul className="grid w-full grid-cols-2 gap-x-5 gap-y-2.5 @[300px]:grid-cols-1" aria-label="Open pipeline by stage">
         {stages.map((s) => (
-          <li key={s.stage} className="grid grid-cols-[10px_1fr_auto] items-center gap-x-2.5">
+          <li key={s.stage} className="grid grid-cols-[10px_1fr_auto] items-center gap-x-2">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: stageStyle(s.stage).color }} aria-hidden="true" />
             <span className="truncate">{s.label}</span>
             {/* Beside the name when there's room, under it otherwise. */}

@@ -12,11 +12,11 @@ from accountable.schema import activities, contacts, deals, organizations, stage
 from accountable.seed import __main__ as seed_command
 from accountable.seed import sample_data
 from accountable.seed.loader import reset
-from conftest import ok
+from conftest import LOCAL, ok
 
 
 def seeded(tmp_path, name="seeded.db"):
-    return TestClient(create_app(Settings(db_path=tmp_path / name, seed_new_database=True)))
+    return TestClient(create_app(Settings(db_path=tmp_path / name, seed_new_database=True)), base_url=LOCAL)
 
 
 @pytest.fixture
@@ -184,11 +184,30 @@ def test_seed_command_refuses_anything_but_yes(tmp_path, monkeypatch, make, clie
 def test_seed_command_resets_changed_data(tmp_path, monkeypatch):
     db = tmp_path / "cmd.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", str(db))
-    with TestClient(create_app(Settings(db_path=db, seed_new_database=True))) as c:
+    with TestClient(create_app(Settings(db_path=db, seed_new_database=True)), base_url=LOCAL) as c:
         ok(c.post("/api/organizations", json={"name": "Temporary"}), 201)
         first_org = ok(c.get("/api/organizations"))[0]
         ok(c.delete(f"/api/organizations/{first_org['id']}"), 204)
     assert seed_command.main(["--yes"]) == 0
-    with TestClient(create_app(Settings(db_path=db, seed_new_database=True))) as c:
+    with TestClient(create_app(Settings(db_path=db, seed_new_database=True)), base_url=LOCAL) as c:
         names = {o["name"] for o in ok(c.get("/api/organizations"))}
     assert names == {o.name for o in sample_data.ORGANIZATIONS}
+
+
+def test_a_new_database_whose_seed_failed_is_seeded_on_the_next_start(tmp_path, monkeypatch):
+    from accountable.seed import loader
+
+    real_load = loader.load
+
+    def broken_load(conn):
+        real_load(conn)
+        raise RuntimeError("seed broke half way")
+
+    monkeypatch.setattr(loader, "load", broken_load)
+    with pytest.raises(RuntimeError):
+        with seeded(tmp_path):
+            pass
+    monkeypatch.setattr(loader, "load", real_load)
+    with seeded(tmp_path) as c:
+        assert len(ok(c.get("/api/organizations"))) == len(sample_data.ORGANIZATIONS)
+        assert len(ok(c.get("/api/deals"))) == len(sample_data.DEALS)

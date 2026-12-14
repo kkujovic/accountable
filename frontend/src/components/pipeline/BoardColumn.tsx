@@ -20,7 +20,7 @@ export function BoardColumn({ stage, label, isOpen, deals, index, onAdd, onOpen 
 }) {
   const { setNodeRef } = useDroppable({ id: columnId(stage), data: { stage } });
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className="flex h-[calc(100dvh-var(--board-rows-top,330px)-var(--board-below,48px))] min-h-[300px] min-w-0 flex-col">
       {isOpen && (
         <button
           type="button"
@@ -33,11 +33,14 @@ export function BoardColumn({ stage, label, isOpen, deals, index, onAdd, onOpen 
         </button>
       )}
       <SortableContext id={columnId(stage)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+        {/* No scrollbar, as in mockup C: an always-on one takes 11px from the narrow Won and Lost
+            cards. The column still scrolls by wheel, trackpad and keyboard focus, and the card cut
+            off at the bottom shows there is more. */}
         <ul
           ref={setNodeRef}
           aria-label={`${label} deals`}
           data-stage-index={index}
-          className="flex max-h-[calc(100vh-330px)] min-h-[240px] flex-col gap-2.5 overflow-y-auto rounded-[14px] pb-6 [scrollbar-width:thin]"
+          className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-[14px] pb-6 [scrollbar-width:none]"
         >
           {deals.map((deal) => <SortableCard key={deal.id} deal={deal} onOpen={onOpen} />)}
         </ul>

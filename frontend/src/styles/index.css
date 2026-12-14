@@ -64,10 +64,12 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
     -webkit-font-smoothing: antialiased;
   }
+  /* 14px body text, set on body only: html keeps the browser's 16px, so Tailwind's
+     rem sizes (w-64 = 256px, pr-9 = 36px) come out at the mockup's pixel sizes. */
   body {
+    font-size: 14px;
     min-width: 1280px;
   }
   button {

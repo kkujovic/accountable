@@ -67,7 +67,7 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
             type="button"
             onClick={() => done(f)}
             aria-label={`Mark done: ${f.description}`}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold whitespace-nowrap text-sea-ink transition-colors hover:bg-sea-tint"
+            className="-mr-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold whitespace-nowrap text-sea-ink transition-colors hover:bg-sea-tint"
           >
             <Check size={13} strokeWidth={2.5} aria-hidden="true" />
             Done

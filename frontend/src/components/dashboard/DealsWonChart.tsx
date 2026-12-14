@@ -23,7 +23,7 @@ export function DealsWonChart({ months }: { months: Month[] }) {
               aria-label={`${monthName(m.month, true)}: ${plural(m.deals_won, "deal")} won, ${moneyShort(m.revenue_won_cents)}${m.is_current ? ", month to date" : ""}`}
             >
               <span className="font-medium text-ink-muted" aria-hidden="true">{monthName(m.month)}</span>
-              <div className="flex h-6 items-center rounded-[8px] bg-soft" aria-hidden="true">
+              <div className="flex h-[26px] items-center rounded-[8px] bg-soft" aria-hidden="true">
                 {m.deals_won > 0 && (
                   <div
                     data-testid="won-bar"

@@ -81,7 +81,9 @@ test("a stage change shows in the deal's and its main contact's timelines (D12, 
   // And at the top of the dashboard's recent activity (H6).
   await openDashboard(page);
   const latest = recent(page).getByTestId("recent-entry").first();
+  // "Moved from ● New to ● Qualified" (D12, plan sc5), with the deal and its organization under it.
   await expect(latest).toContainText("Moved from New to Qualified");
+  await expect(latest).toContainText("Tidewater Ports");
   await expect(latest.getByRole("link", { name: "Fleet tracking pilot" })).toBeVisible();
 });
 

@@ -9,5 +9,5 @@ router = APIRouter(prefix="/summary", tags=["summary"])
 
 
 @router.get("", response_model=SummaryOut)
-def get_summary(conn: Connection = Depends(get_conn)):
+def get_summary(conn: Connection = Depends(get_conn, scope="function")):
     return service.get_summary(conn)

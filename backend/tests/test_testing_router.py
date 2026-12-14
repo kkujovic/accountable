@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from accountable.config import Settings
 from accountable.main import create_app
-from conftest import ok
+from conftest import LOCAL, ok
 
 
 def test_reset_is_absent_by_default(client):
@@ -11,7 +11,7 @@ def test_reset_is_absent_by_default(client):
 
 def test_reset_is_present_in_test_mode(tmp_path):
     settings = Settings(db_path=tmp_path / "t.db", test_mode=True, seed_new_database=False)
-    with TestClient(create_app(settings)) as c:
+    with TestClient(create_app(settings), base_url=LOCAL) as c:
         assert ok(c.get("/api/organizations")) == []
         ok(c.post("/api/test/reset"), 204)
         assert len(ok(c.get("/api/organizations"))) == 15

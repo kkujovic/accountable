@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { money, moneyShort, monthName } from "../../lib/format";
 import type { Month } from "../../lib/types";
 
@@ -84,7 +84,8 @@ export function RevenueChart({ months }: { months: Month[] }) {
               <stop offset="1" stopColor={SEA} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#EDF2F3" />
+          <CartesianGrid vertical={false} stroke="#EDF2F3" strokeDasharray="2 4" />
+          <ReferenceLine y={0} stroke="#EDF2F3" />
           <XAxis
             dataKey="label"
             axisLine={false}

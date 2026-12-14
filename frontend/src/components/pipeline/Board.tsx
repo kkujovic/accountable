@@ -15,7 +15,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router";
 import { useMeta } from "../../api/meta";
 import { useMoveDeal } from "../../api/pipeline";
@@ -29,7 +29,7 @@ import { DealCard } from "./DealCard";
 
 type Lists = Record<StageKey, number[]>;
 
-const GRID = "grid grid-cols-[repeat(4,minmax(0,1fr))_repeat(2,minmax(0,0.8fr))] gap-3";
+const GRID = "grid grid-cols-[repeat(4,minmax(0,1fr))_repeat(2,minmax(0,0.9fr))] gap-3";
 
 function matches(deal: Deal, needle: string): boolean {
   if (!needle) return true;
@@ -199,9 +199,11 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
     setPreview(lists);
     setDropped(true);
     const deal = dealsById.get(id)!;
-    move.mutate({ dealId: id, stage, index });
-    // P4, Concern 8: the move happens first, then the reason is asked for.
-    if (stage === "lost" && origin.stage !== "lost") setLost({ id, name: deal.name });
+    // P4, Concern 8: the move happens first, then the reason is asked for. If the move
+    // fails the deal isn't Lost, so the question goes away with the card.
+    const losing = stage === "lost" && origin.stage !== "lost";
+    move.mutate({ dealId: id, stage, index }, { onError: () => { if (losing) setLost(null); } });
+    if (losing) setLost({ id, name: deal.name });
   }
 
   const labelOf = (stage: StageKey | null) => pipeline.columns.find((c) => c.stage === stage)?.label ?? "";
@@ -214,10 +216,11 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
   };
 
   const active = activeId === null ? null : dealsById.get(activeId);
+  const { boardRef, rowRef, fit } = useFitToWindow();
 
   return (
     <>
-      <div className="overflow-x-auto pb-2" data-testid="board">
+      <div ref={boardRef} className="overflow-x-auto pb-2" data-testid="board" style={fit}>
         <div className="min-w-[1128px]">
           <div className={`${GRID} mb-3.5`}>
             {pipeline.columns.map((c, i) => <ColumnHeader key={c.stage} column={c} first={i === 0} />)}
@@ -234,7 +237,7 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
               screenReaderInstructions: { draggable: "To move a deal, press Space to pick it up, the arrow keys to move it, and Space again to drop it. Press Enter to open it." },
             }}
           >
-            <div className={`${GRID} items-start`}>
+            <div ref={rowRef} className={`${GRID} items-start`}>
               {pipeline.columns.map((c, i) => (
                 <BoardColumn
                   key={c.stage}
@@ -259,7 +262,48 @@ export function Board({ pipeline, search }: { pipeline: Pipeline; search: string
         </div>
       </div>
       <DealForm open={adding !== null} onOpenChange={(o) => !o && setAdding(null)} defaults={{ stage: adding ?? "new" }} />
-      <LostReasonDialog deal={lost} onClose={() => setLost(null)} />
+      <LostReasonDialog deal={lost} onClose={() => setLost(null)} waiting={move.isPending} />
     </>
   );
+}
+
+/**
+ * Concern 7: each column scrolls on its own, so the columns end at the bottom of the window
+ * and the page itself doesn't scroll. The height left depends on what is above the board
+ * (the header's summary, the fonts once loaded), so it is measured, not guessed.
+ * Gives --board-rows-top (where the columns start, from the top of the page) and
+ * --board-below (the main area's bottom padding, the board's own padding and its scrollbar).
+ */
+function useFitToWindow() {
+  const boardRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [space, setSpace] = useState<{ top: number; below: number }>();
+
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    const row = rowRef.current;
+    if (!board || !row) return;
+    const measure = () => {
+      const main = board.closest("main");
+      const top = Math.round(row.getBoundingClientRect().top + window.scrollY);
+      const below = Math.ceil(
+        parseFloat(getComputedStyle(board).paddingBottom) +
+          (board.offsetHeight - board.clientHeight) +
+          (main ? parseFloat(getComputedStyle(main).paddingBottom) : 0),
+      );
+      setSpace((old) => (old?.top === top && old.below === below ? old : { top, below }));
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const fit = space && ({ "--board-rows-top": `${space.top}px`, "--board-below": `${space.below}px` } as CSSProperties);
+  return { boardRef, rowRef, fit };
 }

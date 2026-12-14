@@ -9,5 +9,5 @@ router = APIRouter(prefix="/pipeline", tags=["pipeline"])
 
 
 @router.get("", response_model=PipelineOut)
-def get_pipeline(conn: Connection = Depends(get_conn)):
+def get_pipeline(conn: Connection = Depends(get_conn, scope="function")):
     return service.get_board(conn)

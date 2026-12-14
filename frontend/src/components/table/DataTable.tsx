@@ -42,7 +42,7 @@ export interface Column<T> {
   /** Included in the search box. */
   searchable?: boolean;
   width?: string;
-  /** Below 1400px, long text past this width ends in an ellipsis, with the whole text on hover. */
+  /** Long text past this width ends in an ellipsis, with the whole text on hover. */
   maxWidth?: string;
 }
 
@@ -126,7 +126,7 @@ export function DataTable<T extends RowData>({
                     key={c.id}
                     scope="col"
                     aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
-                    className={`h-12 px-2 text-[12px] min-[1400px]:px-3 font-semibold whitespace-nowrap text-ink-muted first:pl-6 ${c.numeric ? "text-right" : ""}`}
+                    className={`h-12 px-1.5 text-[12px] min-[1400px]:px-3 font-semibold whitespace-nowrap text-ink-muted first:pl-5 min-[1400px]:first:pl-6 ${c.numeric ? "text-right" : ""}`}
                     style={{ width: c.width }}
                   >
                     <button
@@ -158,9 +158,9 @@ export function DataTable<T extends RowData>({
                   className="group h-[52px] cursor-pointer outline-none hover:bg-soft focus-visible:bg-soft [&+tr]:shadow-[inset_0_1px_0_#EDF2F3]"
                 >
                   {columns.map((c) => (
-                    <td key={c.id} className={`px-2 text-[14px] whitespace-nowrap first:pl-6 min-[1400px]:px-3 ${c.numeric ? "num text-right" : ""}`}>
+                    <td key={c.id} className={`px-1.5 text-[14px] whitespace-nowrap first:pl-5 min-[1400px]:px-3 min-[1400px]:first:pl-6 ${c.numeric ? "num text-right" : ""}`}>
                       {c.maxWidth ? (
-                        <div className="max-w-(--max) truncate min-[1400px]:max-w-none" style={{ "--max": c.maxWidth } as CSSProperties} title={String(c.value(row) ?? "")}>
+                        <div className="max-w-(--max) truncate" style={{ "--max": c.maxWidth } as CSSProperties} title={String(c.value(row) ?? "")}>
                           {c.cell ? c.cell(row) : (c.value(row) ?? <span className="text-ink-muted">—</span>)}
                         </div>
                       ) : c.cell ? c.cell(row) : (c.value(row) ?? <span className="text-ink-muted">—</span>)}

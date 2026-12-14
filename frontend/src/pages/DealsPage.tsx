@@ -51,9 +51,9 @@ export function CloseDate({ deal, badge = true }: { deal: Pick<Deal, "close_date
 
 function columns(meta: Meta | undefined): Column<Deal>[] {
   return [
-    { id: "name", header: "Name", value: (d) => d.name, searchable: true, cell: (d) => <span className="font-semibold">{d.name}</span>, maxWidth: "130px" },
-    { id: "organization", header: "Organization", value: (d) => d.organization_name, searchable: true, cell: (d) => d.organization_name ?? <NoOrganization />, maxWidth: "120px" },
-    { id: "contact", header: "Main contact", value: (d) => d.main_contact_name, searchable: true, maxWidth: "100px" },
+    { id: "name", header: "Name", value: (d) => d.name, searchable: true, cell: (d) => <span className="font-semibold">{d.name}</span>, maxWidth: "120px" },
+    { id: "organization", header: "Organization", value: (d) => d.organization_name, searchable: true, cell: (d) => d.organization_name ?? <NoOrganization />, maxWidth: "110px" },
+    { id: "contact", header: "Main contact", value: (d) => d.main_contact_name, searchable: true, maxWidth: "90px" },
     { id: "stage", header: "Stage", value: (d) => findStage(meta, d.stage)?.order ?? 0, cell: (d) => <DealStage deal={d} meta={meta} />, width: "130px" },
     { id: "value", header: "Value", value: (d) => d.value_cents, numeric: true, cell: (d) => money(d.value_cents), width: "105px" },
     { id: "probability", header: "Probability", value: (d) => d.probability, numeric: true, cell: (d) => `${d.probability}%`, width: "100px" },

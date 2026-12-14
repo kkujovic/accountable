@@ -161,6 +161,13 @@ def renumber(conn: Connection, ids: list[int]) -> None:
 # ---------------------------------------------------------------- CRUD
 
 
+def _check_lost_reason(data: dict[str, Any], stage: str) -> None:
+    """D11: only a Lost deal has a lost reason. Refusing one, rather than dropping it, means a
+    reason saved after a move that failed is never reported as saved."""
+    if data.get("lost_reason") is not None and stage != stages.LOST:
+        raise field_error("lost_reason", "Only a lost deal can have a lost reason")
+
+
 def _check_links(conn: Connection, data: dict[str, Any]) -> None:
     if "organization_id" in data:
         if data["organization_id"] is None:
@@ -173,6 +180,7 @@ def _check_links(conn: Connection, data: dict[str, Any]) -> None:
 def create_deal(conn: Connection, body: DealIn) -> dict[str, Any]:
     values = body.model_dump()
     _check_links(conn, values)
+    _check_lost_reason(values, values["stage"])
     probability_sent = values["probability"] is not None
     if not probability_sent:
         values["probability"] = stages.probability_for(values["stage"])
@@ -194,6 +202,7 @@ def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> dict[str, An
     _check_links(conn, data)
 
     values = {**current, **data}
+    _check_lost_reason(data, values["stage"])
     if "probability" in data and data["probability"] is None:
         values["probability"] = current["probability"]
     probability_sent = data.get("probability") is not None
