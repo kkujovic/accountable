@@ -1,6 +1,6 @@
 # Status
 
-The MVP from `docs/plan.md` is built: all nine phases are done and `npm test` passes. What's left is the walk-through by hand (success criterion 8), below.
+The MVP from `docs/changes/mvp/plan.md` is built: all nine phases are done and `npm test` passes. What's left is the walk-through by hand (acceptance criterion 8 in `docs/spec.md`), below.
 
 ## Running it
 
@@ -19,7 +19,7 @@ Daily use:
 
 ## Still to do
 
-- The walk-through by hand (success criterion 8, in `docs/plan.md` under Proof): run `npm run dev`, and in Chrome with the console open use every section and action as a salesperson would, refresh and restart along the way, run `npm run seed` at the end, and check each screen against the brand and mockup C. Record here when it was done and what it found.
+- The walk-through by hand (acceptance criterion 8 in `docs/spec.md`): run `npm run dev`, and in Chrome with the console open use every section and action as a salesperson would, refresh and restart along the way, run `npm run seed` at the end, and check each screen against the brand and mockup C. Record here when it was done and what it found.
 
 ## Review findings
 
@@ -72,3 +72,4 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - Tables: with the larger paddings, the Contacts and Deals tables were wider than their panel at 1280px, and Deals was at 1440px too. Below 1400px, the main area's right padding and the cell padding are a little smaller, and long text now ends in an ellipsis at every width.
   - Left as they are, because the spec chose them: no "Log activity" button on the dashboard, no "Late" or "Closing this month" chips, stage bars rather than trend lines for open pipeline and expected revenue, every follow-up due listed, every Won and Lost deal on the board, and the probability shown on each card.
   - `npm test` failed while `npm run dev` was running, because Vite 8 refuses a second dev server for the same project. The tests' own server now passes `--bypass-lock`, since it runs on its own port with its own database. 123 backend, 60 Vitest and 42 Playwright tests pass.
+- Docs reorganized for future changes: the MVP's `intent.md` and `plan.md` are in `docs/changes/mvp/` (older entries here use their old paths), `docs/spec.md` now describes the whole product as built, `AGENTS.md` says to read it first and only the current change's folder, and `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
