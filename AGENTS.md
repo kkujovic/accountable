@@ -20,14 +20,14 @@ At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Testing
 
-Run `npm run check` from the repo root before you say a piece of work is done. It runs every check and exits non-zero if any fails:
+Run `npm run check` from the repo root before you say a piece of work is done. It runs every check and exits non-zero if any fails. It passed only if the output ends with `check: passed` (`check:quick: passed` for the quick run), so look for that line, above all when you pipe the output:
 
 1. Frontend: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules) and `tsc`
 2. Backend: `ruff format --check`, `ruff check` and `ty`
 3. gitleaks over the git history and the files, except the git-ignored `.env` (install it separately: `brew install gitleaks`)
 4. `npm test` (below)
 
-`npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting. A function's cyclomatic complexity is at most 15, and unit tests must cover at least 80% of the frontend and of the backend. Don't weaken or suppress a rule to get a pass; if a rule doesn't suit the project, ask first.
+`npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting. A function's cyclomatic complexity is at most 15, and unit tests must cover at least 80% of the frontend and of the backend. Don't weaken or suppress a rule to get a pass; if a rule doesn't suit the project, ask first. Likewise, don't write or change a test to accept something that `docs/spec.md` or the change's `plan.md` rules out: ask first.
 
 `npm test` runs these suites in order and stops at the first one that fails:
 

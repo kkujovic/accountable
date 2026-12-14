@@ -1,6 +1,6 @@
 # Status
 
-The MVP from `docs/changes/mvp/plan.md` is built, and so is dark mode (`docs/changes/dark-mode/plan.md`); review and `docs/IMPROVE.md` for dark mode come next, at Deploy. What's also left is the walk-through by hand (acceptance criterion 8 in `docs/spec.md`), below.
+The MVP from `docs/changes/mvp/plan.md` is built, and so is dark mode (`docs/changes/dark-mode/plan.md`); it has been reviewed and the harness improved, its review findings are still open (below), and the merge is next. What's also left is the walk-through by hand (acceptance criterion 8 in `docs/spec.md`), below.
 
 ## Running it
 
@@ -25,6 +25,18 @@ Daily use:
 - The walk-through by hand (acceptance criterion 8 in `docs/spec.md`): run `npm run dev`, and in Chrome with the console open use every section and action as a salesperson would, in both modes, refresh and restart along the way, run `npm run seed` at the end, and check each screen against the brand and mockup C. Record here when it was done and what it found.
 
 ## Review findings
+
+### Dark mode
+
+Reviewed against `main` with `docs/REVIEW.md` (style skipped). No Important findings. Five others, none fixed yet:
+
+1. **Spec and plan:** `docs/spec.md` (Colors) says text on a tint is at least 4.5:1 in both modes, but the "expected" line on the Negotiation column header is 4.27:1 in light mode. Either qualify the sentence or darken the text.
+2. **Intent:** placeholder text is 3.88:1 in dark mode. Still to decide: whether placeholders count as text for the contrast rule.
+3. **Plan:** the date picker and select popups haven't been looked at in dark mode, and there's no record of checking hot reload under `npm run dev`.
+4. **Undescribed code:** `docs/spec.md` doesn't say that the switch still works, until a reload, when local storage is blocked.
+5. **Nit:** the "no colors outside the tokens" test misses named colors, `hsl()`, `oklch()` and Tailwind's palette classes. None are in the code.
+
+### MVP
 
 The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, matches spec and plan; style skipped). Five findings, all fixed. After the fixes `npm test` passes: 133 backend, 63 Vitest and 42 Playwright tests. The new backend tests for findings 1 and 3 were checked to fail against the old code. The board closing the reason dialog when a move to Lost fails isn't covered by a unit test: jsdom's fake layout can't drive a keyboard drag to the Lost column, so `LostReasonDialog.test.tsx` covers the dialog itself.
 
@@ -94,3 +106,4 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - Light mode was compared with screenshots taken before the change, with the switch hidden: the only differences were a few anti-aliased pixels that also differ between two runs of the same code.
   - Checked by eye in dark mode at 1440px and 1280px. The browser's own date picker and select popups don't show in screenshots, so they still need a look by hand.
   - Known, from before dark mode: in light mode the "expected" line on the Negotiation column header is 4.27:1, under the spec's 4.5:1. Left as it is, because light mode was to stay the same. `styles/tokens.test.ts` lists it with the other light pairs under 4.5:1, none of which is on screen. In dark mode every pair passes.
+- Harness, after dark mode: `npm run check` and `npm run check:quick` end with `check: passed` or `check:quick: passed`, so a piped run still shows the verdict. `AGENTS.md` says to ask before a test accepts something the spec or plan rules out. `docs/IMPROVE.md` says where to find what went wrong and keeps a list of mistakes seen once.
