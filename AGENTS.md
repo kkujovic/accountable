@@ -16,6 +16,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current change's folder, not the others.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Testing
 
 Run `npm run check` from the repo root before you say a piece of work is done. It runs every check and exits non-zero if any fails:

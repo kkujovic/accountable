@@ -86,3 +86,4 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - Git pre-commit (`lefthook.yml`): formats the staged files, then runs lint, types and gitleaks over the staged changes. No tests. It refuses the commit if lefthook or gitleaks isn't installed.
   - Claude Code, end of turn (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` and sends a failure back to the agent. It blocks once, then lets the agent stop.
   - Claude Code, before a tool call (`.claude/hooks/protect-env.mjs`): refuses edits to `.env` and `.env.*`, though not `.env.example`, and any shell command that names them. It reads the command's text, so it stops mistakes rather than a determined workaround: a name built at run time, such as by a glob, gets through.
+- Harness: `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge. No code changed.
