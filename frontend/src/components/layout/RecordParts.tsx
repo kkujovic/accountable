@@ -75,7 +75,7 @@ export function MiniTable<T>({
     return <p className="py-3 font-serif text-[18px] text-ink-muted italic">{empty}</p>;
   return (
     <table className="w-full text-left text-[14px]">
-      <tbody className="[&>tr+tr]:shadow-[inset_0_1px_0_#EDF2F3]">
+      <tbody className="[&>tr+tr]:shadow-[inset_0_1px_0_var(--color-hairline)]">
         {rows.map((row) => (
           <tr key={rowKey(row)} className="h-12">
             {cells.map((cell, i) => (

@@ -1,6 +1,6 @@
 // Criterion 7: it looks like the chosen mockup. The charts are there, the brand fonts are in
 // use, nothing is fetched from beyond this machine, and full-page screenshots of every
-// section are saved to test-results/look/ for the eye check.
+// section, in both modes, are saved to test-results/look/ for the eye check.
 import { test, expect } from "./fixtures";
 
 const PAGES: [string, string][] = [
@@ -48,17 +48,28 @@ test("no request leaves this machine", async ({ page }) => {
   expect(outside).toEqual([]);
 });
 
-for (const width of [1440, 1280]) {
-  test(`full-page screenshots at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    for (const [name, path] of PAGES) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await page.waitForLoadState("networkidle");
-      await page.evaluate(() => document.fonts.ready);
-      // Nothing spills sideways out of the page at this width (G8).
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.screenshot({ path: `test-results/look/${name}-${width}.png`, fullPage: true });
-    }
-  });
+for (const mode of ["light", "dark"]) {
+  for (const width of [1440, 1280]) {
+    test(`full-page screenshots in ${mode} mode at ${width}px`, async ({ page }) => {
+      await page.addInitScript((m) => localStorage.setItem("accountable-theme", m), mode);
+      await page.setViewportSize({ width, height: 900 });
+      for (const [name, path] of PAGES) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.getByRole("switch", { name: "Dark mode" })).toBeChecked({
+          checked: mode === "dark",
+        });
+        // Nothing spills sideways out of the page at this width (G8).
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        );
+        await page.screenshot({
+          path: `test-results/look/${name}-${width}-${mode}.png`,
+          fullPage: true,
+        });
+      }
+    });
+  }
 }

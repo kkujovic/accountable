@@ -32,7 +32,7 @@ function Figure({
   testId: string;
 }) {
   return (
-    <div className="min-w-0 px-[18px] py-4 min-[1400px]:px-[22px] [&+&]:shadow-[-1px_0_0_#EDF2F3]">
+    <div className="min-w-0 px-[18px] py-4 min-[1400px]:px-[22px] [&+&]:shadow-[-1px_0_0_var(--color-hairline)]">
       <div className="text-[13px] font-medium text-ink-muted">{label}</div>
       <div
         className="mt-2 mb-1 truncate font-mono text-[28px] font-semibold tracking-[-0.03em]"
@@ -109,7 +109,7 @@ export function HeadlineFigures({ data }: { data: Dashboard }) {
         chart={
           <Sparkline
             values={data.months.map((m) => m.revenue_won_cents)}
-            color="#06D6A0"
+            color="var(--color-sea)"
             label={revenueTrend}
             width={trendWidth}
           />
@@ -151,7 +151,7 @@ export function HeadlineFigures({ data }: { data: Dashboard }) {
         chart={
           <Sparkline
             values={data.months.map((m) => m.win_rate_pct)}
-            color="#F78C6B"
+            color="var(--color-coral)"
             label={winTrend}
             width={trendWidth}
           />

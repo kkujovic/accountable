@@ -34,7 +34,7 @@ export function PipelineRing({ stages }: { stages: StageFigure[] }) {
             cy={SIZE / 2}
             r={R}
             fill="none"
-            stroke="#F4F7F8"
+            stroke="var(--color-soft)"
             strokeWidth={STROKE}
           />
           {arcs.map((a) => (
@@ -57,7 +57,7 @@ export function PipelineRing({ stages }: { stages: StageFigure[] }) {
             y={SIZE / 2 - 7}
             textAnchor="middle"
             fontSize={11}
-            fill="#53707A"
+            fill="var(--color-ink-muted)"
             fontFamily="Instrument Sans"
           >
             Expected
@@ -68,7 +68,7 @@ export function PipelineRing({ stages }: { stages: StageFigure[] }) {
             textAnchor="middle"
             fontSize={16}
             fontWeight={600}
-            fill="#073B4C"
+            fill="var(--color-ink)"
             fontFamily="JetBrains Mono"
           >
             {moneyShort(expected, { oneDecimal: true })}

@@ -3,18 +3,48 @@ import type { Meta, Stage, StageKey } from "./types";
 
 export interface StageStyle {
   color: string; // the fill
-  ink: string; // text on light backgrounds
-  tint: string; // pale background for pills and column headers
+  ink: string; // text on a page, panel or tint
+  tint: string; // soft background for pills and column headers
   text: string; // text on the fill
 }
 
 export const STAGE_STYLE: Record<StageKey, StageStyle> = {
-  new: { color: "#118AB2", ink: "#0E7596", tint: "#E3F1F6", text: "#FFFFFF" },
-  qualified: { color: "#FFC145", ink: "#8A5A00", tint: "#FFF6E3", text: "#073B4C" },
-  proposal: { color: "#F78C6B", ink: "#B4502F", tint: "#FEEFEA", text: "#073B4C" },
-  negotiation: { color: "#073B4C", ink: "#073B4C", tint: "#E1E8EA", text: "#FFFFFF" },
-  won: { color: "#06D6A0", ink: "#047A5B", tint: "#E1F9F2", text: "#073B4C" },
-  lost: { color: "#5B7A85", ink: "#53707A", tint: "#EBEFF0", text: "#FFFFFF" },
+  new: {
+    color: "var(--color-cerulean)",
+    ink: "var(--color-cerulean-ink)",
+    tint: "var(--color-cerulean-tint)",
+    text: "var(--color-on-fill)",
+  },
+  qualified: {
+    color: "var(--color-marigold)",
+    ink: "var(--color-marigold-ink)",
+    tint: "var(--color-marigold-tint)",
+    text: "var(--color-midnight)",
+  },
+  proposal: {
+    color: "var(--color-coral)",
+    ink: "var(--color-coral-ink)",
+    tint: "var(--color-coral-tint)",
+    text: "var(--color-midnight)",
+  },
+  negotiation: {
+    color: "var(--color-negotiation)",
+    ink: "var(--color-negotiation-ink)",
+    tint: "var(--color-negotiation-tint)",
+    text: "var(--color-on-negotiation)",
+  },
+  won: {
+    color: "var(--color-sea)",
+    ink: "var(--color-sea-ink)",
+    tint: "var(--color-sea-tint)",
+    text: "var(--color-midnight)",
+  },
+  lost: {
+    color: "var(--color-slate)",
+    ink: "var(--color-ink-muted)",
+    tint: "var(--color-slate-tint)",
+    text: "var(--color-on-fill)",
+  },
 };
 
 export function stageStyle(key: StageKey): StageStyle {
@@ -35,14 +65,14 @@ export function isOpenStage(meta: Meta | undefined, key: StageKey): boolean {
 }
 
 export const STATUS_STYLE = {
-  lead: { ink: "#0E7596", tint: "#E3F1F6" },
-  qualified: { ink: "#8A5A00", tint: "#FFF6E3" },
-  customer: { ink: "#047A5B", tint: "#E1F9F2" },
+  lead: { ink: "var(--color-cerulean-ink)", tint: "var(--color-cerulean-tint)" },
+  qualified: { ink: "var(--color-marigold-ink)", tint: "var(--color-marigold-tint)" },
+  customer: { ink: "var(--color-sea-ink)", tint: "var(--color-sea-tint)" },
 } as const;
 
 export const ACTIVITY_STYLE = {
-  call: { ink: "#0E7596", tint: "#E3F1F6" },
-  email: { ink: "#8A5A00", tint: "#FFF6E3" },
-  note: { ink: "#B4502F", tint: "#FEEFEA" },
-  stage: { ink: "#047A5B", tint: "#E1F9F2" },
+  call: { ink: "var(--color-cerulean-ink)", tint: "var(--color-cerulean-tint)" },
+  email: { ink: "var(--color-marigold-ink)", tint: "var(--color-marigold-tint)" },
+  note: { ink: "var(--color-coral-ink)", tint: "var(--color-coral-tint)" },
+  stage: { ink: "var(--color-sea-ink)", tint: "var(--color-sea-tint)" },
 } as const;

@@ -156,7 +156,7 @@ function FollowUpPill({
         type="checkbox"
         checked={done}
         onChange={(e) => toggle(e.target.checked)}
-        className="h-3.5 w-3.5 accent-[#047A5B]"
+        className="h-3.5 w-3.5 accent-sea-ink"
         aria-label={`Follow-up on ${plainDate(date)} done`}
       />
       <span className={done ? "line-through" : ""}>

@@ -73,6 +73,18 @@ test("the Today card counts what needs attention and links to it", async () => {
   );
 });
 
+test("the dark mode switch follows the Today card and stays on every page (G11)", async () => {
+  const { user } = openAt("/");
+  await title("Dashboard");
+  const darkMode = () => screen.getByRole("switch", { name: "Dark mode" });
+  expect(today().compareDocumentPosition(darkMode())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+  await user.click(within(sections()).getByRole("link", { name: /^Deals/ }));
+
+  expect(await title("Deals")).toBeInTheDocument();
+  expect(darkMode()).toBeInTheDocument();
+});
+
 test("counts are left blank while the summary isn't there", async () => {
   const withoutSummary: Record<string, unknown> = { ...ANSWERS };
   delete withoutSummary["/summary"];

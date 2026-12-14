@@ -98,7 +98,7 @@ function SortableCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) => vo
         onKeyDown={onKeyDown}
         onClick={() => onOpen(deal)}
         aria-label={`${deal.name}, ${deal.organization_name ?? "no organization"}, ${money(deal.value_cents)}${deal.is_late ? ", late" : ""}`}
-        className="cursor-grab touch-none rounded-[14px] outline-none focus-visible:shadow-[0_0_0_2px_#118AB2] active:cursor-grabbing"
+        className="cursor-grab touch-none rounded-[14px] outline-none focus-visible:shadow-[0_0_0_2px_var(--color-cerulean)] active:cursor-grabbing"
       >
         {/* While dragged, the card leaves a Cerulean outlined gap where it will land. */}
         <div className={isDragging ? "invisible" : undefined}>
@@ -106,7 +106,7 @@ function SortableCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) => vo
         </div>
         {isDragging && (
           <div
-            className="absolute inset-0 rounded-[14px] bg-cerulean/[0.06] shadow-[inset_0_0_0_2px_#118AB2]"
+            className="absolute inset-0 rounded-[14px] bg-cerulean/[0.06] shadow-[inset_0_0_0_2px_var(--color-cerulean)]"
             aria-hidden="true"
           />
         )}

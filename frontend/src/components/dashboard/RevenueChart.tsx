@@ -12,8 +12,8 @@ import {
 import { money, moneyShort, monthName } from "../../lib/format";
 import type { Month } from "../../lib/types";
 
-const SEA = "#06D6A0";
-const MUTED = "#53707A";
+const SEA = "var(--color-sea)";
+const MUTED = "var(--color-ink-muted)";
 const HEIGHT = 300;
 
 interface Point {
@@ -54,7 +54,7 @@ function HoverBand(props: {
       width={band - 8}
       height={(props.height ?? 0) + 10}
       rx={10}
-      fill="#073B4C"
+      fill="var(--color-ink)"
       fillOpacity={0.045}
     />
   );
@@ -85,10 +85,16 @@ export function RevenueChart({ months }: { months: Month[] }) {
     const left = Math.min(Math.max(cx - boxWidth / 2, 4), chartWidth - boxWidth - 4);
     return (
       <g>
-        <circle cx={cx} cy={cy} r={7} fill={SEA} stroke="#fff" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={7} fill={SEA} stroke="var(--color-panel)" strokeWidth={2} />
         <g transform={`translate(${left},${cy - 70})`} data-testid="revenue-tooltip">
-          <rect width={boxWidth} height={54} rx={10} fill="#073B4C" />
-          <text x={14} y={22} fontSize={11} fill="#CDD8DB" fontFamily="Instrument Sans">
+          <rect width={boxWidth} height={54} rx={10} fill="var(--color-inverse)" />
+          <text
+            x={14}
+            y={22}
+            fontSize={11}
+            fill="var(--color-on-inverse-muted)"
+            fontFamily="Instrument Sans"
+          >
             {payload.long}
           </text>
           <text
@@ -96,7 +102,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
             y={42}
             fontSize={15}
             fontWeight={600}
-            fill="#fff"
+            fill="var(--color-on-inverse)"
             fontFamily="JetBrains Mono"
           >
             {text}
@@ -125,8 +131,8 @@ export function RevenueChart({ months }: { months: Month[] }) {
               <stop offset="1" stopColor={SEA} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#EDF2F3" strokeDasharray="2 4" />
-          <ReferenceLine y={0} stroke="#EDF2F3" />
+          <CartesianGrid vertical={false} stroke="var(--color-hairline)" strokeDasharray="2 4" />
+          <ReferenceLine y={0} stroke="var(--color-hairline)" />
           <XAxis
             dataKey="label"
             axisLine={false}
@@ -140,7 +146,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                 textAnchor="middle"
                 fontSize={12}
                 fontFamily="Instrument Sans"
-                fill={index === active ? "#073B4C" : MUTED}
+                fill={index === active ? "var(--color-ink)" : MUTED}
                 fontWeight={index === active ? 600 : 400}
               >
                 {payload.value}
@@ -168,7 +174,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
             stroke={SEA}
             strokeWidth={3}
             fill="url(#revenue-fill)"
-            dot={{ r: 4.5, fill: "#fff", stroke: SEA, strokeWidth: 3 }}
+            dot={{ r: 4.5, fill: "var(--color-panel)", stroke: SEA, strokeWidth: 3 }}
             activeDot={(p: object) => <ActiveDot {...p} />}
             isAnimationActive={false}
           />

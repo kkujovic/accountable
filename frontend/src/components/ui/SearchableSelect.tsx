@@ -67,7 +67,7 @@ export function SearchableSelect({
           id={popupId}
           align="start"
           sideOffset={6}
-          className="z-[60] w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-[14px] bg-panel shadow-pop"
+          className="z-[60] w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-[14px] bg-menu shadow-pop"
         >
           <Command loop>
             <Command.Input
@@ -123,4 +123,4 @@ export function SearchableSelect({
 }
 
 const itemClass =
-  "flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[14px] data-[selected=true]:bg-soft";
+  "flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[14px] data-[selected=true]:bg-menu-hover";

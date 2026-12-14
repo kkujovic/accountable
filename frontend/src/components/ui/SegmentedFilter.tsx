@@ -30,11 +30,13 @@ export function SegmentedFilter<K extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(s.key)}
-            className={`flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${on ? "bg-ink text-white" : "text-ink-muted hover:bg-soft hover:text-ink"}`}
+            className={`flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors ${on ? "bg-inverse text-on-inverse" : "text-ink-muted hover:bg-soft hover:text-ink"}`}
           >
             {s.label}
             {s.count !== undefined && (
-              <span className={`num text-[12px] ${on ? "text-mist" : ""}`}>{s.count}</span>
+              <span className={`num text-[12px] ${on ? "text-on-inverse-muted" : ""}`}>
+                {s.count}
+              </span>
             )}
           </button>
         );

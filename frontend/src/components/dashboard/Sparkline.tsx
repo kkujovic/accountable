@@ -45,7 +45,14 @@ export function Sparkline({
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <circle cx={x(lastI)} cy={y(lastV)} r={4} fill={color} stroke="#fff" strokeWidth={2} />
+      <circle
+        cx={x(lastI)}
+        cy={y(lastV)}
+        r={4}
+        fill={color}
+        stroke="var(--color-panel)"
+        strokeWidth={2}
+      />
     </svg>
   );
 }

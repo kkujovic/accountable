@@ -34,7 +34,7 @@ export function Dialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-[rgba(7,59,76,0.32)] data-[state=open]:animate-[fade_120ms_ease-out]" />
+        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-backdrop data-[state=open]:animate-[fade_120ms_ease-out]" />
         <RadixDialog.Content
           {...(description ? {} : { "aria-describedby": undefined })}
           onOpenAutoFocus={focusMarkedField}

@@ -11,47 +11,62 @@
 @import "@fontsource/jetbrains-mono/latin-500.css";
 @import "@fontsource/jetbrains-mono/latin-600.css";
 
-/* Brand tokens (spec, Colors). Each color has an -ink shade for text and a -tint for pills. */
-@theme {
+/* Brand tokens (spec, Colors). Each color has an -ink shade for text and a -tint for pills.
+   A token that changes with the mode holds both values, light-dark(light, dark). `static` so
+   that tokens only TypeScript refers to are emitted too. */
+@theme static {
   --font-sans: "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --color-page: #f0f4f5;
-  --color-panel: #ffffff;
-  --color-soft: #f4f7f8;
-  --color-hairline: #edf2f3;
-  --color-ink: #073b4c;
-  --color-ink-muted: #53707a;
+  --color-page: light-dark(#f0f4f5, #04232e);
+  --color-panel: light-dark(#ffffff, #000000);
+  --color-soft: light-dark(#f4f7f8, #10252e);
+  --color-hairline: light-dark(#edf2f3, #1c2e36);
+  --color-ink: light-dark(#073b4c, #cdd8db);
+  --color-ink-muted: light-dark(#53707a, #93a9b1);
   --color-mist: #cdd8db;
 
   --color-sea: #06d6a0;
-  --color-sea-ink: #047a5b;
-  --color-sea-tint: #e1f9f2;
+  --color-sea-ink: light-dark(#047a5b, #5ce6c0);
+  --color-sea-tint: light-dark(#e1f9f2, #0b3d32);
   --color-sea-hover: #05c493;
 
   --color-marigold: #ffc145;
-  --color-marigold-ink: #8a5a00;
-  --color-marigold-tint: #fff6e3;
+  --color-marigold-ink: light-dark(#8a5a00, #ffd27a);
+  --color-marigold-tint: light-dark(#fff6e3, #40300a);
   --color-marigold-pale: #ffe0a3;
 
   --color-coral: #f78c6b;
-  --color-coral-ink: #b4502f;
-  --color-coral-tint: #feefea;
+  --color-coral-ink: light-dark(#b4502f, #ffac93);
+  --color-coral-tint: light-dark(#feefea, #46241a);
 
   --color-cerulean: #118ab2;
-  --color-cerulean-ink: #0e7596;
-  --color-cerulean-tint: #e3f1f6;
+  --color-cerulean-ink: light-dark(#0e7596, #6cc5e3);
+  --color-cerulean-tint: light-dark(#e3f1f6, #0b3a4c);
 
   --color-raspberry: #ef476f;
-  --color-raspberry-ink: #c9284f;
-  --color-raspberry-tint: #fde7ec;
+  --color-raspberry-ink: light-dark(#c9284f, #ff8aa5);
+  --color-raspberry-tint: light-dark(#fde7ec, #471828);
 
   --color-midnight: #073b4c;
-  --color-midnight-tint: #e1e8ea;
+
+  --color-negotiation: light-dark(#073b4c, #cdd8db);
+  --color-on-negotiation: light-dark(#ffffff, #073b4c);
+  --color-negotiation-ink: light-dark(#073b4c, #cdd8db);
+  --color-negotiation-tint: light-dark(#e1e8ea, #2b3d44);
 
   --color-slate: #5b7a85;
-  --color-slate-tint: #ebeff0;
+  --color-slate-tint: light-dark(#ebeff0, #1c2e36);
+
+  --color-danger: #c9284f;
+  --color-on-fill: #ffffff;
+  --color-inverse: light-dark(#073b4c, #cdd8db);
+  --color-on-inverse: light-dark(#ffffff, #073b4c);
+  --color-on-inverse-muted: light-dark(#cdd8db, #073b4c);
+  --color-backdrop: light-dark(rgba(7, 59, 76, 0.32), rgba(0, 0, 0, 0.6));
+  --color-menu: light-dark(#ffffff, #10252e);
+  --color-menu-hover: light-dark(#f4f7f8, #1c2e36);
 
   --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.05);
   --shadow-lift: 0 22px 46px rgba(7, 59, 76, 0.25);
@@ -59,6 +74,14 @@
 }
 
 @layer base {
+  /* The mode (Concern 16): light unless the page says dark. It picks each token's value and
+     the colors of the browser's own controls. */
+  :root {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
   html,
   body {
     background: var(--color-page);

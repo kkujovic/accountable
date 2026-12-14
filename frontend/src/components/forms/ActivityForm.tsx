@@ -149,7 +149,7 @@ function ActivityFormBody({
                     }}
                     className={`flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${
                       on ? "" : "bg-soft text-ink-muted hover:text-ink"
-                    } ${errors.type ? "shadow-[inset_0_0_0_2px_#C9284F]" : ""}`}
+                    } ${errors.type ? "shadow-[inset_0_0_0_2px_var(--color-raspberry-ink)]" : ""}`}
                     style={
                       on
                         ? {
@@ -216,7 +216,7 @@ function ActivityFormBody({
         <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[14px]">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-[#047A5B]"
+            className="h-4 w-4 accent-sea-ink"
             {...register("follow_up_done")}
           />
           Follow-up done

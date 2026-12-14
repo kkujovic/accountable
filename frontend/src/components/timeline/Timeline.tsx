@@ -70,7 +70,7 @@ export function Timeline({
       ) : entries.length === 0 ? (
         <EmptyState message="Nothing logged yet." />
       ) : (
-        <ol className="[&>li+li]:shadow-[inset_0_1px_0_#EDF2F3]">
+        <ol className="[&>li+li]:shadow-[inset_0_1px_0_var(--color-hairline)]">
           {entries.map((entry) =>
             entry.kind === "stage_change" ? (
               <StageChangeEntry

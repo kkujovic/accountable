@@ -1,6 +1,6 @@
 # Status
 
-The MVP from `docs/changes/mvp/plan.md` is built: all nine phases are done and `npm test` passes. What's left is the walk-through by hand (acceptance criterion 8 in `docs/spec.md`), below.
+The MVP from `docs/changes/mvp/plan.md` is built, and so is dark mode (`docs/changes/dark-mode/plan.md`); review and `docs/IMPROVE.md` for dark mode come next, at Deploy. What's also left is the walk-through by hand (acceptance criterion 8 in `docs/spec.md`), below.
 
 ## Running it
 
@@ -18,11 +18,11 @@ Daily use:
 - `npm run dev` starts the API on port 8000 and the app on port 5173, then opens the dashboard in Chrome. The first start creates `data/accountable.db` with the sample business. Stop it with Ctrl+C.
 - `npm run seed` deletes everything and loads the sample data again. It asks you to type `yes` first.
 - `npm run check` runs every check and test; `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting.
-- `npm test` runs the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright in your installed Chrome). The end-to-end tests use their own database, `data/e2e.db`, on ports 8100 and 5273, so they never touch your data. Screenshots of every section at 1440px and 1280px land in `test-results/look/`.
+- `npm test` runs the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright in your installed Chrome). The end-to-end tests use their own database, `data/e2e.db`, on ports 8100 and 5273, so they never touch your data. Screenshots of every section at 1440px and 1280px, in light and dark mode, land in `test-results/look/`. `SAVE_SCREENSHOTS=1 npx playwright test sc9` saves the four in `docs/changes/dark-mode/` again.
 
 ## Still to do
 
-- The walk-through by hand (acceptance criterion 8 in `docs/spec.md`): run `npm run dev`, and in Chrome with the console open use every section and action as a salesperson would, refresh and restart along the way, run `npm run seed` at the end, and check each screen against the brand and mockup C. Record here when it was done and what it found.
+- The walk-through by hand (acceptance criterion 8 in `docs/spec.md`): run `npm run dev`, and in Chrome with the console open use every section and action as a salesperson would, in both modes, refresh and restart along the way, run `npm run seed` at the end, and check each screen against the brand and mockup C. Record here when it was done and what it found.
 
 ## Review findings
 
@@ -88,3 +88,9 @@ The branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, ma
   - Claude Code, before a tool call (`.claude/hooks/protect-env.mjs`): refuses edits to `.env` and `.env.*`, though not `.env.example`, and any shell command that names them. It reads the command's text, so it stops mistakes rather than a determined workaround: a name built at run time, such as by a glob, gets through.
 - Harness: `docs/IMPROVE.md` says how to improve the harness after each change, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge. No code changed.
 - Dark mode, spec: `docs/spec.md` now describes the product with dark mode (Concern 16, G8, G11, G12, the dark colors and acceptance criterion 9), ahead of the build. No code changed yet.
+- Dark mode, build: the "Dark mode" switch at the bottom of the sidebar, all of `docs/changes/dark-mode/plan.md`.
+  - Every color is a token in `frontend/src/styles/index.css`, holding both values with `light-dark()`. No component writes a color, and a test keeps it that way. The mode is set by a script in `index.html` before the first paint and kept in local storage.
+  - The production build rewrites `light-dark()` as CSS variables. They follow the mode, checked in the built app, so the plan's fallback wasn't needed.
+  - Light mode was compared with screenshots taken before the change, with the switch hidden: the only differences were a few anti-aliased pixels that also differ between two runs of the same code.
+  - Checked by eye in dark mode at 1440px and 1280px. The browser's own date picker and select popups don't show in screenshots, so they still need a look by hand.
+  - Known, from before dark mode: in light mode the "expected" line on the Negotiation column header is 4.27:1, under the spec's 4.5:1. Left as it is, because light mode was to stay the same. `styles/tokens.test.ts` lists it with the other light pairs under 4.5:1, none of which is on screen. In dark mode every pair passes.

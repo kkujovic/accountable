@@ -37,10 +37,10 @@ export function DealStage({ deal, meta }: { deal: Deal; meta: Meta | undefined }
       <Tooltip.Portal>
         <Tooltip.Content
           sideOffset={6}
-          className="z-50 max-w-[280px] rounded-[12px] bg-midnight px-3.5 py-2.5 font-serif text-[16px] leading-snug text-white italic shadow-pop"
+          className="z-50 max-w-[280px] rounded-[12px] bg-inverse px-3.5 py-2.5 font-serif text-[16px] leading-snug text-on-inverse italic shadow-pop"
         >
           {deal.lost_reason}
-          <Tooltip.Arrow className="fill-midnight" />
+          <Tooltip.Arrow className="fill-inverse" />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>

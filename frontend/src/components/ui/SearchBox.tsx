@@ -13,7 +13,7 @@ export function SearchBox({
 }) {
   return (
     <label
-      className="flex h-10 items-center gap-2 rounded-full bg-panel px-4 text-ink-muted shadow-card focus-within:shadow-[inset_0_0_0_2px_#118AB2]"
+      className="flex h-10 items-center gap-2 rounded-full bg-panel px-4 text-ink-muted shadow-card focus-within:shadow-[inset_0_0_0_2px_var(--color-cerulean)]"
       style={{ width }}
     >
       <Search size={16} aria-hidden="true" />

@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 import { AppShell } from "./components/layout/AppShell";
 import { ApiError } from "./lib/api";
+import { useTheme } from "./lib/theme";
 import { ContactPage } from "./pages/ContactPage";
 import { ContactsPage } from "./pages/ContactsPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -45,6 +46,20 @@ export function AppRoutes() {
   );
 }
 
+// Its own component, so that a change of mode redraws the toaster and not the whole app.
+function ThemedToaster() {
+  return (
+    <Toaster
+      theme={useTheme()}
+      position="bottom-right"
+      toastOptions={{
+        className:
+          "!font-sans !text-[14px] !bg-panel !text-ink !rounded-[14px] !shadow-pop !border-0",
+      }}
+    />
+  );
+}
+
 export function App({ client = makeQueryClient() }: { client?: QueryClient }) {
   return (
     <QueryClientProvider client={client}>
@@ -53,12 +68,7 @@ export function App({ client = makeQueryClient() }: { client?: QueryClient }) {
           <AppRoutes />
         </BrowserRouter>
       </Tooltip.Provider>
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          className: "!font-sans !text-[14px] !text-ink !rounded-[14px] !shadow-pop !border-0",
-        }}
-      />
+      <ThemedToaster />
     </QueryClientProvider>
   );
 }

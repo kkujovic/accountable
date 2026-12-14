@@ -183,7 +183,7 @@ export function DataTable<T extends RowData>({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && e.target === e.currentTarget) onOpen(row);
                   }}
-                  className="group h-[52px] cursor-pointer outline-none hover:bg-soft focus-visible:bg-soft [&+tr]:shadow-[inset_0_1px_0_#EDF2F3]"
+                  className="group h-[52px] cursor-pointer outline-none hover:bg-soft focus-visible:bg-soft [&+tr]:shadow-[inset_0_1px_0_var(--color-hairline)]"
                 >
                   {columns.map((c) => (
                     <td

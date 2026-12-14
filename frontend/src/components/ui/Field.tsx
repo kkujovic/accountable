@@ -8,7 +8,7 @@ import {
 } from "react";
 
 export const inputClass =
-  "w-full h-[42px] rounded-[12px] bg-soft px-3.5 text-[14px] text-ink placeholder:text-ink-muted/70 outline-none transition-shadow focus:bg-panel focus:shadow-[inset_0_0_0_2px_#118AB2] aria-[invalid=true]:shadow-[inset_0_0_0_2px_#C9284F] disabled:opacity-60 [&[readonly]]:text-ink-muted";
+  "w-full h-[42px] rounded-[12px] bg-soft px-3.5 text-[14px] text-ink placeholder:text-ink-muted/70 outline-none transition-shadow focus:bg-panel focus:shadow-[inset_0_0_0_2px_var(--color-cerulean)] aria-[invalid=true]:shadow-[inset_0_0_0_2px_var(--color-raspberry-ink)] disabled:opacity-60 [&[readonly]]:text-ink-muted";
 
 export function Field({
   label,

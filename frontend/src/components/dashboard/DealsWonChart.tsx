@@ -29,7 +29,7 @@ export function DealsWonChart({ months }: { months: Month[] }) {
                 {m.deals_won > 0 && (
                   <div
                     data-testid="won-bar"
-                    className={`flex h-full min-w-8 items-center justify-end rounded-[8px] pr-2.5 font-mono text-[14px] font-semibold ${m.is_current ? "bg-marigold-pale" : "bg-marigold"}`}
+                    className={`flex h-full min-w-8 items-center justify-end rounded-[8px] pr-2.5 font-mono text-[14px] font-semibold text-midnight ${m.is_current ? "bg-marigold-pale" : "bg-marigold"}`}
                     style={{ width: `${width}%` }}
                   >
                     {m.deals_won}
