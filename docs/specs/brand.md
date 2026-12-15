@@ -12,7 +12,9 @@ Concern 3. **Fonts.** The three brand fonts are bundled with the app through the
 
 ## Mockup
 
-The design follows mockup C, Ledger (`docs/mockups/mockup-c.html` and `mockup-c.png`), with a smooth curve for the revenue chart. It shows light mode only; dark mode has the same layout in the dark colors under [Colors](#colors). The other mockups in that folder are rejected alternatives. Where the mockup and this spec differ, the spec wins. In particular the app has no "Late" or "Closing this month" chips above the board, no "Log activity" button on the dashboard, and stage bars in place of trend lines for open pipeline and expected revenue (the data model keeps no history of the pipeline).
+The design follows mockup C, Ledger (`docs/mockups/mockup-c.html` and `mockup-c.png`), with a smooth curve for the revenue chart. It shows light mode only; dark mode has the same layout in the dark colors under [Colors](#colors). The other mockups in that folder are rejected alternatives. Where the mockup and this spec differ, the spec wins. In particular the app has no "Late" or "Closing this month" chips above the board, no "Log activity" button on the dashboard, and stage bars in place of trend lines for open pipeline and expected revenue (the data model keeps no history of the pipeline). The mockup has no top bar, sign-in screen or user menu: those follow [general](general.md), [accounts](accounts.md) and [search](search.md), in the mockup's style.
+
+Initials badges for people on the team (the signed-in person, and who added or changed a record) are filled like tooltips: Midnight with white initials in light mode, Sea Mist with Midnight initials in dark mode. That keeps them apart from a contact's initials on a pipeline card, which sit on `soft`, and from the stage colors. Everyone on the team gets the same color.
 
 ## Brand
 

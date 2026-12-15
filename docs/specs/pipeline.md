@@ -10,7 +10,7 @@ Concern 7. **Board size.** All six columns are shown and each scrolls on its own
 
 - **P1** A board with six columns in stage order: New, Qualified, Proposal, Negotiation, Won, Lost.
 - **P2** An open deal's card shows the deal name, organization, value, probability, close date, main contact, and the Late banner if late. A Won or Lost card is compact: name, value, organization and close date, and for Lost its reason if it has one. Clicking a card, or pressing Enter on it, opens the deal page.
-- **P3** Drag a card to another column to change its stage. Drag it within a column to change its place. A card can be dropped anywhere in a column and stays exactly where it was dropped, after a refresh and a restart.
+- **P3** Drag a card to another column to change its stage. Drag it within a column to change its place. A card can be dropped anywhere in a column and stays exactly where it was dropped, after a refresh and a restart. Everyone sees the same order. The board shows other people's moves when it next refetches; it doesn't update live.
 - **P4** Moving to Won or Lost on the board applies D9–D11. "Save reason" waits until the move is saved, and the reason dialog closes if the move fails.
 - **P5** The board's header shows the number, total value and expected revenue of the open deals (New to Negotiation). Each column's header shows its deal count and total value, and for open stages its expected revenue. Won and Lost are marked "all time".
 - **P6** Every figure on the board updates the moment a card is dropped, before the server replies. If the save fails, the card goes back and an error toast says so.

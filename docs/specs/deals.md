@@ -20,7 +20,7 @@ Concern 14. **Creating a deal at Won or Lost.** The deal form allows any stage, 
 - **D2** The table shows name, organization, main contact, stage, value, probability, expected revenue and close date, soonest close date first. Search covers name, organization name and contact name.
 - **D3** A deal with no organization (after its organization was deleted) shows "No organization" in the table and on its page. It must be given one the next time it's edited.
 - **D4** A deal is **late** when it's open (not Won or Lost) and its close date is before today. A late deal shows a Raspberry "Late" badge with the number of days wherever it's listed, on its page and on its pipeline card, and its close date is in Raspberry.
-- **D5** The deal page shows its value, probability, expected revenue, close date, organization and main contact, the lost reason if it's Lost, and its timeline (its activities and stage changes, newest first).
+- **D5** The deal page shows its value, probability, expected revenue, close date, organization and main contact, the lost reason if it's Lost, who added it and who last changed it (U8), and its timeline (its activities and stage changes, newest first).
 - **D6** Deleting a deal deletes the activities and stage changes on it.
 - **D7** Stage probabilities: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - **D8** When a deal's stage changes, its probability becomes the new stage's. A probability set by hand on an open deal is kept until the stage changes. Won is always 100% and Lost always 0%.
@@ -45,6 +45,7 @@ Concern 14. **Creating a deal at Won or Lost.** The deal form allows any stage, 
 | close_date | date | expected close for open deals, actual for closed |
 | lost_reason | text | nullable, up to 200 characters |
 | position | integer | order within its stage column, 0 at the top, with no gaps |
+| created_by, updated_by | text → users | see [accounts](accounts.md). A move on the board sets `updated_by` on the moved deal only (U7) |
 
 **stage_changes**
 
@@ -62,7 +63,7 @@ The stage list and its probabilities live in one backend module and are served t
 | Method and path | Purpose |
 | --- | --- |
 | `GET /deals` | All, with organization and contact names, expected revenue and `is_late` |
-| `POST /deals`, `GET/PATCH/DELETE /deals/{id}` | CRUD. Applies D8–D12. `GET` includes organization and main contact |
+| `POST /deals`, `GET/PATCH/DELETE /deals/{id}` | CRUD. Applies D8–D12. `GET` includes organization and main contact, and who added and last changed it |
 | `GET /deals/{id}/timeline` | Its activities and stage changes, newest first |
 | `GET /deals/{id}/delete-impact` | Counts of activities and stage changes deleted |
 

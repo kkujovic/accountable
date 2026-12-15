@@ -15,9 +15,9 @@ The header shows today's date, a summary of what has been won this month, and an
 - **H3** A bar chart of the number of deals won per month over the same 6 months, with each month's revenue.
 - **H4** A ring chart of open value by stage, with expected revenue in the middle and a legend giving each stage's value and expected revenue.
 - **H5** A sales funnel: value reaching each stage from New to Won (Concern 5), with the share kept from one stage to the next and the share of it all that was won.
-- **H6** Recent activity: the 10 latest activities and stage changes, each with its type, a short description, the contact or deal (linked) and how long ago. A stage change reads "Moved from X to Y".
+- **H6** Recent activity: the 10 latest activities and stage changes, each with its type, a short description, the contact or deal (linked) and how long ago, and for an activity the initials of who logged it (U8). A stage change reads "Moved from X to Y".
 - **H7** Follow-ups: every activity with a follow-up date that is not done and is overdue or due within the next 7 days (today included), soonest first, overdue ones marked in Raspberry. Each has a "Done" button, which removes it from the list at once and puts it back if the save fails.
-- **H8** Every figure matches the data and reflects changes as soon as the user returns to the dashboard, including a deal marked Won and a new follow-up.
+- **H8** "Today" and "this month" are the viewer's (Concern 15). Every figure matches the data and reflects changes as soon as the user returns to the dashboard, including a deal marked Won and a new follow-up.
 
 ## API
 
