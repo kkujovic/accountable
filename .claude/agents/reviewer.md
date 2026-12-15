@@ -17,7 +17,7 @@ You review the changes on a branch. You report findings and you never change any
 
 1. Read `docs/REVIEW.md`. It is the review policy: follow its passes and its definitions of Important and nit.
 2. Find the branch's changes with `git log main..HEAD` and `git diff main...HEAD`. If the user names a different base or a commit range, use that. Include uncommitted work with `git status` and `git diff` if there is any.
-3. Read `docs/spec.md`, `docs/STANDARDS.md` and `AGENTS.md`, and the current change's `docs/changes/<branch name>/intent.md` and `plan.md`. Read only that change's folder, not the others.
+3. Read `docs/spec.md` and the area files in `docs/specs/` that the change touches (its index says which file holds what), `docs/STANDARDS.md` and `AGENTS.md`, and the current change's `docs/changes/<branch name>/intent.md` and `plan.md`. Read only that change's folder, not the others.
 4. Read the changed files in full, not just the diff lines, and use grep to see how changed code is used elsewhere.
 5. Make a separate pass for each item in `docs/REVIEW.md`.
 

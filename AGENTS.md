@@ -4,7 +4,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first: it describes the whole product as it stands today.
+Read `docs/spec.md` first: it summarizes the whole product as it stands today and indexes the area files in `docs/specs/`, one per product area (such as `docs/specs/deals.md`), which hold the detail. Then read only the area files the current change touches.
+
+A change that alters what the product does updates `docs/spec.md` and every area file it affects, in the same change.
 
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: coding guidelines; follow them when writing, editing or reviewing code
@@ -27,7 +29,7 @@ Run `npm run check` from the repo root before you say a piece of work is done. I
 3. gitleaks over the git history and the files, except the git-ignored `.env` (install it separately: `brew install gitleaks`)
 4. `npm test` (below)
 
-`npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting. A function's cyclomatic complexity is at most 15, and unit tests must cover at least 80% of the frontend and of the backend. Don't weaken or suppress a rule to get a pass; if a rule doesn't suit the project, ask first. Likewise, don't write or change a test to accept something that `docs/spec.md` or the change's `plan.md` rules out: ask first.
+`npm run check:quick` runs the same checks without the end-to-end tests, for while you work. `npm run format` fixes the formatting. A function's cyclomatic complexity is at most 15, and unit tests must cover at least 80% of the frontend and of the backend. Don't weaken or suppress a rule to get a pass; if a rule doesn't suit the project, ask first. Likewise, don't write or change a test to accept something that `docs/spec.md`, an area file in `docs/specs/` or the change's `plan.md` rules out: ask first.
 
 `npm test` runs these suites in order and stops at the first one that fails:
 
