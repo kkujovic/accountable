@@ -273,16 +273,21 @@ def test_a_reset_keeps_people_outside_the_sample_team(tmp_path):
     assert ids == TEAM_IDS | {ANA.id}
 
 
-def test_the_supabase_prompt_when_the_database_is_postgres(tmp_path):
-    settings = Settings(
+def test_the_seed_command_never_touches_supabase(tmp_path, capsys):
+    """Refused before it asks, so it never connects (Concern 21)."""
+    db = tmp_path / "local.db"
+    postgres = Settings(
         db_path=tmp_path / "unused.db", postgres_url="postgresql+psycopg://owner@db.test/postgres"
     )
     prompts = []
-    # Refused, so it never connects.
-    assert seed_command.main([], ask=lambda p: prompts.append(p) or "no", settings=settings) == 1
-    assert prompts == [
-        (
-            "This deletes all the data in Supabase, for everyone on your team, and loads the "
-            "sample data. Type yes to continue: "
-        )
-    ]
+
+    def ask(prompt: str) -> str:
+        prompts.append(prompt)
+        return "yes"
+
+    assert seed_command.main(["--yes"], ask=ask, settings=postgres) == 1
+    shared = {"ACCOUNTABLE_DB": str(db), "DATABASE_URL": "postgresql://owner@db.test/postgres"}
+    assert seed_command.main([], ask=ask, environ=shared) == 1
+    assert prompts == []
+    assert not db.exists()
+    assert capsys.readouterr().out.count("DATABASE_URL is set") == 2

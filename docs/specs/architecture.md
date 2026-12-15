@@ -4,27 +4,25 @@ How the app is built: its parts, libraries, database and API conventions. Each a
 
 ## Architecture
 
-In development (`npm run dev`; `npm run dev:sqlite` uses the SQLite file whatever `.env` says):
+The local copy, in development (`npm run dev` and `npm run dev:test`), always in test mode (R2):
 
 ```
 Chrome ──► Vite dev server (React, :5173) ──/api proxy──► FastAPI (:8000) ──► SQLite (data/accountable.db)
-   │                                                          │              or Postgres on Supabase (DATABASE_URL)
-   └──────────── sign-in ──► Supabase Auth ◄── its public keys ┘
+   │                                                          │
+   └──── sign-in ──► the backend's stand-in for Supabase Auth (U12), under /api/test/auth
 ```
 
-Built (`npm start`) and on Render:
+The shared app, built (`npm start`) and on Render, never in test mode:
 
 ```
-Chrome ──► FastAPI (:8000, or the onrender.com address) ──► Postgres on Supabase
+Chrome ──► FastAPI (:8000, or the onrender.com address) ──► Postgres on Supabase (DATABASE_URL)
    │          serves the built frontend and /api
-   └──── sign-in ──► Supabase Auth
+   └──── sign-in ──► Supabase Auth ◄── its public keys ── FastAPI
 ```
-
-In test mode the backend stands in for Supabase Auth (U12) and the database is always a SQLite file.
 
 - **Frontend** (`frontend/`): React, TypeScript, Vite. Talks to the JSON API under `/api`, sending the access token with every request, and to Supabase Auth to sign in, renew the token and sign out. It gets the Supabase URL and publishable key from `GET /api/config`, so one build works anywhere. `build` and `typecheck` scripts are in `frontend/package.json`.
 - **Backend** (`backend/`): FastAPI, SQLAlchemy Core, Alembic migrations (run at startup), Pydantic models for requests and responses. One dependency checks the token on every route (U5) and gives the person to the service layer, which records them on the rows it writes (U7). Built for production, it also serves the frontend (R4).
-- **Database**: Postgres on Supabase when `DATABASE_URL` is set, otherwise one SQLite file, `data/accountable.db` (git-ignored), whose path the `ACCOUNTABLE_DB` setting changes. Tests always use their own SQLite files (R9). See [Running and deploying](deployment.md).
+- **Database**: in the shared app, Postgres on Supabase at `DATABASE_URL`. In the local copy, one SQLite file, `data/accountable.db` (git-ignored), whose path the `ACCOUNTABLE_DB` setting changes. Tests always use their own SQLite files (R9). See [Running and deploying](deployment.md).
 - The business rules (D8–D12, the delete rules, late, follow-ups due, dashboard figures) live in the backend's service layer, never in route handlers or the frontend. The frontend mirrors D8 and D9 on screen for feedback (D13) and for optimistic updates on the board (P6), but the server decides.
 - After any change, the frontend refetches everything the change could affect.
 - The theme is the frontend's alone: no API or database change. Every color is a token, defined in one place with a light and a dark value, and components don't set colors of their own.
@@ -50,7 +48,6 @@ In test mode the backend stands in for Supabase Auth (U12) and the database is a
 | Signing in with Supabase Auth (browser) | `@supabase/supabase-js`, its `auth` only |
 | The Postgres driver | psycopg 3 (`psycopg[binary]`) |
 | Checking tokens (backend) | PyJWT with its `crypto` extra, which fetches and caches Supabase's published keys |
-| Reading the settings file (backend) | python-dotenv |
 | User menu | Radix UI Dropdown Menu |
 | Search box in the top bar | cmdk, as for the searchable selects |
 | Tests | Vitest and Testing Library; pytest; Playwright Test with `channel: "chrome"` |

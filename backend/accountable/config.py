@@ -1,4 +1,11 @@
-"""Settings read from the environment and from `.env` at the repo root (R1, R2, R9)."""
+"""Settings, read from the backend's own environment and never from `.env` (R1, R2, R9).
+
+Two copies of the app, decided by the environment alone (R2):
+- the local copy, in test mode (`ACCOUNTABLE_TEST_MODE=1`): the SQLite file and the backend's own
+  stand-in for Supabase Auth. It ignores the three shared settings, so it can't reach Supabase.
+- the shared app, otherwise: Postgres and Supabase Auth, which needs all three shared settings.
+  `npm start` reads them from `.env` and hands them over; Render sets them itself.
+"""
 
 from __future__ import annotations
 
@@ -7,11 +14,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from dotenv import dotenv_values
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO_ROOT / "data" / "accountable.db"
-DOTENV_PATH = REPO_ROOT / ".env"
+
+# The shared app's settings. Outside test mode the backend won't start without all three (R3).
+SHARED_SETTINGS = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
 
 # What the browser is told in test mode: the backend's own stand-in for Supabase Auth (U12).
 # A path, which the browser makes absolute, so it works on any port.
@@ -31,16 +38,23 @@ def _sqlalchemy_url(raw: str) -> str:
     return raw
 
 
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: Path
     test_mode: bool = False
     # Fill a new database with the sample data (S1). Backend unit tests turn this off.
     seed_new_database: bool = True
-    # Postgres on Supabase, when DATABASE_URL is set (R2). Otherwise the SQLite file.
+    # Postgres on Supabase in the shared app (R2). Otherwise the SQLite file.
     postgres_url: str | None = None
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
+    # Set by from_env outside test mode, where the database must be Postgres too (R3). Unit tests
+    # build Settings directly, on SQLite with made-up Supabase settings, and leave it off.
+    needs_postgres: bool = False
 
     @property
     def is_postgres(self) -> bool:
@@ -53,43 +67,43 @@ class Settings:
         return f"sqlite:///{self.db_path.as_posix()}"
 
     def require_supabase(self) -> None:
-        """Outside test mode, refuse to start without the Supabase settings (R3)."""
+        """Outside test mode, refuse to start without the shared app's settings (R3)."""
         if self.test_mode:
             return
         values = {
+            "DATABASE_URL": self.postgres_url if self.needs_postgres else "not needed",
             "SUPABASE_URL": self.supabase_url,
             "SUPABASE_PUBLISHABLE_KEY": self.supabase_publishable_key,
         }
         missing = [name for name, value in values.items() if not value]
         if missing:
             raise MissingSettingError(
-                f"Accountable can't start: set {' and '.join(missing)} in .env "
-                "(see .env.example and docs/STATUS.md)."
+                f"Accountable can't start: set {_and(missing)}. The shared app needs all of "
+                f"{_and(list(SHARED_SETTINGS))} (npm start reads them from .env). "
+                "For the local copy on SQLite, run npm run dev."
             )
 
     @classmethod
-    def from_env(
-        cls, environ: Mapping[str, str] | None = None, dotenv_path: Path | None = None
-    ) -> Settings:
-        """Read the settings. In test mode `.env`, DATABASE_URL and Supabase are ignored (R9)."""
+    def local(cls, environ: Mapping[str, str] | None = None) -> Settings:
+        """The local copy: the SQLite file at ACCOUNTABLE_DB, in test mode (R2, U12)."""
         environ = os.environ if environ is None else environ
-        test_mode = environ.get("ACCOUNTABLE_TEST_MODE") == "1"
-        values: dict[str, str | None] = {}
-        if not test_mode:
-            values.update(dotenv_values(dotenv_path or DOTENV_PATH))
-        values.update(environ)
-
-        raw_db = values.get("ACCOUNTABLE_DB")
+        raw_db = environ.get("ACCOUNTABLE_DB")
         path = Path(raw_db) if raw_db else DEFAULT_DB
         if not path.is_absolute():
             path = REPO_ROOT / path
-        if test_mode:
-            return cls(db_path=path, test_mode=True)
+        return cls(db_path=path, test_mode=True)
 
-        database_url = values.get("DATABASE_URL")
+    @classmethod
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> Settings:
+        """The local copy in test mode, otherwise the shared app (R2)."""
+        environ = os.environ if environ is None else environ
+        if environ.get("ACCOUNTABLE_TEST_MODE") == "1":
+            return cls.local(environ)
+        values = {name: (environ.get(name) or "").strip() for name in SHARED_SETTINGS}
         return cls(
-            db_path=path,
-            postgres_url=_sqlalchemy_url(database_url) if database_url else None,
-            supabase_url=(values.get("SUPABASE_URL") or "").rstrip("/") or None,
-            supabase_publishable_key=values.get("SUPABASE_PUBLISHABLE_KEY") or None,
+            db_path=DEFAULT_DB,
+            postgres_url=_sqlalchemy_url(values["DATABASE_URL"]) or None,
+            supabase_url=values["SUPABASE_URL"].rstrip("/") or None,
+            supabase_publishable_key=values["SUPABASE_PUBLISHABLE_KEY"] or None,
+            needs_postgres=True,
         )

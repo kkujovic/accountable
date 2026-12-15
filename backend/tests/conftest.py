@@ -12,11 +12,9 @@ from typing import Any
 
 import jwt
 import pytest
-from accountable import config as config_module
 from cryptography.hazmat.primitives.asymmetric import ec
 
-# The tests never read the repo's settings file or reach Supabase, whatever it holds (R9).
-config_module.DOTENV_PATH = Path(__file__).parent / "no-such-settings-file"
+# The tests never reach Supabase, whatever the shell holds (R9). The backend never reads .env.
 for _name in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "ACCOUNTABLE_TEST_MODE"):
     os.environ.pop(_name, None)
 

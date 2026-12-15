@@ -39,10 +39,10 @@ The sales team of a B2B software company, a handful of people, every day, each i
 ### Constraints
 
 - The technology in `docs/TECH_STACK.md`.
-- It runs locally with one documented command that works on Mac, Linux and Windows, using a local SQLite file or, when `DATABASE_URL` is set, Postgres on Supabase. Signing in needs an internet connection; the tests don't.
+- It runs locally with one documented command that works on Mac, Linux and Windows, on a local SQLite file with a stand-in for sign-in, and never reaches Supabase. Only the shared app (`npm start` and Render) uses Postgres on Supabase and Supabase sign-in, and it needs all three of its settings. Neither the local copy nor the tests need the internet.
 - The team uses it on Render's free plan as one web service, with the data in Postgres on Supabase and sign-in through Supabase Auth.
 - Every change is kept: it's still there after a browser refresh and after a restart.
-- One documented command resets the data in use to the sample data.
+- One documented command resets the local copy's data to the sample data. No command resets the shared data in Supabase.
 - It's built and checked for Google Chrome on a desktop or laptop.
 
 ## Index
@@ -60,8 +60,8 @@ The detail lives in one file per area in `docs/specs/`. Read this file first, th
 | Pipeline | [pipeline.md](specs/pipeline.md) | P1–P10, Concern 7, the move and pipeline routes and the board screen |
 | Activities | [activities.md](specs/activities.md) | A1–A4, the `activities` table and its routes |
 | Dashboard | [dashboard.md](specs/dashboard.md) | H1–H8, Concern 5, `GET /dashboard` and the dashboard screen |
-| Sample data and commands | [sample-data.md](specs/sample-data.md) | S1–S9, Concern 4, `POST /test/reset` and the sign-in stand-in's routes |
-| Running and deploying | [deployment.md](specs/deployment.md) | R1–R9, Concerns 20 and 21, the settings, SQLite or Supabase, the built app and Render |
+| Sample data and commands | [sample-data.md](specs/sample-data.md) | S1–S8, Concern 4, `POST /test/reset` and the sign-in stand-in's routes |
+| Running and deploying | [deployment.md](specs/deployment.md) | R1–R9, Concerns 20 and 21, the settings, the local copy on SQLite and the shared app on Supabase, the built app and Render |
 | Architecture | [architecture.md](specs/architecture.md) | The parts of the app, libraries, data model and API conventions, `GET /health` and `GET /meta` |
 | Brand | [brand.md](specs/brand.md) | Concerns 1–3, the mockup, fonts, colors and visual rules |
 | Testing | [testing.md](specs/testing.md) | The test suites and acceptance criteria 1–12 |
@@ -81,7 +81,7 @@ Choices that shape the requirements. The code refers to them by number ("Concern
 | 12 The tables' search and sort happen in the browser, 13 Currency, 15 Today, 16 The theme | [general.md](specs/general.md) |
 | 17 Sign-in belongs to Supabase Auth, 18 People come from the token | [accounts.md](specs/accounts.md) |
 | 19 The top bar's search runs on the server | [search.md](specs/search.md) |
-| 20 Supabase's Data API can't reach the tables, 21 One shared database, one reset | [deployment.md](specs/deployment.md) |
+| 20 Supabase's Data API can't reach the tables, 21 The team's data is never touched by a local command | [deployment.md](specs/deployment.md) |
 
 ### Requirements
 

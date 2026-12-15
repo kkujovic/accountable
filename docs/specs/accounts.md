@@ -21,7 +21,7 @@ Concern 18. **People come from the token.** The backend has no key that can read
 - **U9** A round badge with the signed-in person's initials sits at the right of the top bar on every page. It opens the user menu, which shows their name and email, then a "Theme" group of three choices, Light, Dark and System (G11), the current one marked, then "Sign out". The menu works with the keyboard and screen readers hear the choices and which is selected.
 - **U10** Everyone signed in works on the same organizations, contacts, deals and activities, and can add, change and delete any of them.
 - **U11** The `users` table is kept from the token on each request (Concern 18). Nothing in the app adds, changes or deletes a person in Supabase.
-- **U12** In test mode (`ACCOUNTABLE_TEST_MODE=1`) the backend stands in for Supabase Auth: it signs in a fixed set of test people with a test password and signs their tokens with a key of its own, and `GET /config` points the browser at it. The end-to-end tests and ui-check sign in this way, so they need no real password and never reach Supabase.
+- **U12** In test mode (`ACCOUNTABLE_TEST_MODE=1`) the backend stands in for Supabase Auth: it signs in a fixed set of test people with a test password and signs their tokens with a key of its own, and `GET /config` points the browser at it. The local copy (`npm run dev`, R2), the end-to-end tests and ui-check sign in this way, so they need no real password and never reach Supabase.
 
 ## Data model
 
