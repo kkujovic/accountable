@@ -60,7 +60,7 @@ The detail lives in one file per area in `docs/specs/`. Read this file first, th
 | Pipeline | [pipeline.md](specs/pipeline.md) | P1–P10, Concern 7, the move and pipeline routes and the board screen |
 | Activities | [activities.md](specs/activities.md) | A1–A4, the `activities` table and its routes |
 | Dashboard | [dashboard.md](specs/dashboard.md) | H1–H8, Concern 5, `GET /dashboard` and the dashboard screen |
-| Sample data and commands | [sample-data.md](specs/sample-data.md) | S1–S8, Concern 4, `POST /test/reset` and the sign-in stand-in's routes |
+| Sample data and commands | [sample-data.md](specs/sample-data.md) | S1–S9, Concern 4, `POST /test/reset` and the sign-in stand-in's routes |
 | Running and deploying | [deployment.md](specs/deployment.md) | R1–R9, Concerns 20 and 21, the settings, SQLite or Supabase, the built app and Render |
 | Architecture | [architecture.md](specs/architecture.md) | The parts of the app, libraries, data model and API conventions, `GET /health` and `GET /meta` |
 | Brand | [brand.md](specs/brand.md) | Concerns 1–3, the mockup, fonts, colors and visual rules |

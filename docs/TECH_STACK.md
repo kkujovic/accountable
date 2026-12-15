@@ -11,7 +11,7 @@ For now it runs locally. Later, Supabase will provide sign-in and the database, 
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
-- `npm run dev` starts the backend and the frontend together
+- `npm run dev` starts the backend and the frontend together; `npm run dev:sqlite` does the same on the local SQLite file even when `.env` sets `DATABASE_URL`
 - `npm test` runs all the tests and fails if any test fails
 - `npm run check` runs every check, including the tests, and fails if any fails; `npm run check:quick` leaves out the end-to-end tests
 - `npm run format` fixes the formatting

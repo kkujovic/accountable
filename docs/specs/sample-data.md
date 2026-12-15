@@ -16,6 +16,7 @@ Concern 4. **One command.** Node.js and uv are installed once, and the first `np
 - **S6** The sample data includes a sample team of three people, who exist only in the `users` table and can't sign in, with made-up names and `example.com` emails. Every sample record and activity was added by one of them, spread across all three, and about a third were last changed by a different one, so a demo shows a team at work.
 - **S7** `npm run dev:test` starts the app in test mode (U12) with its own database, `data/ui.db`, refilled with the sample data at each start. It needs no `.env` and never reaches Supabase. ui-check uses it, signed in as a test person.
 - **S8** `npm start` builds and runs the app as Render does (R5).
+- **S9** `npm run dev:sqlite` is `npm run dev` on the local file, `data/accountable.db`, even when `.env` sets `DATABASE_URL`. Sign-in still goes through Supabase Auth, so it needs the two Supabase settings (R3). The file keeps its data between runs. It uses the same ports as `npm run dev`, so the two can't run at once.
 
 ## API
 

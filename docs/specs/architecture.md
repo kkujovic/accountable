@@ -4,7 +4,7 @@ How the app is built: its parts, libraries, database and API conventions. Each a
 
 ## Architecture
 
-In development (`npm run dev`):
+In development (`npm run dev`; `npm run dev:sqlite` uses the SQLite file whatever `.env` says):
 
 ```
 Chrome ──► Vite dev server (React, :5173) ──/api proxy──► FastAPI (:8000) ──► SQLite (data/accountable.db)
