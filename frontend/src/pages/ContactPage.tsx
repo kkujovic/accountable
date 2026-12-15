@@ -46,6 +46,7 @@ function ContactView({ id }: { id: number }) {
         back={{ to: "/contacts", label: "Contacts" }}
         eyebrow="Contact"
         title={contact.full_name}
+        history={contact}
         badges={<StatusPill status={contact.status} />}
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}

@@ -6,6 +6,8 @@
   ],
   "scripts": {
     "dev": "concurrently --kill-others-on-fail -n api,web,open -c cyan,green,gray \"uv run uvicorn accountable.main:app --port 8000\" \"npm -w frontend run dev\" \"node scripts/open-chrome.mjs\"",
+    "dev:test": "node scripts/dev-test.mjs",
+    "start": "node scripts/start.mjs",
     "seed": "uv run python -m accountable.seed",
     "format": "npm -w frontend run format && uv run ruff format backend",
     "check": "npm run check:static && npm test && echo check: passed",

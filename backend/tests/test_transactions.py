@@ -3,12 +3,12 @@
 import sqlite3
 
 from accountable.main import create_app
-from conftest import LOCAL
+from conftest import LOCAL, auth_header, verifier_trusting_test_key
 from fastapi.testclient import TestClient
 
 
 def test_a_save_is_in_the_database_when_its_response_starts(settings):
-    app = create_app(settings)
+    app = create_app(settings, token_verifier=verifier_trusting_test_key())
     seen: list[int] = []
 
     async def watching(scope, receive, send):
@@ -21,7 +21,7 @@ def test_a_save_is_in_the_database_when_its_response_starts(settings):
 
         await app(scope, receive, send_and_look)
 
-    with TestClient(watching, base_url=LOCAL) as client:
+    with TestClient(watching, base_url=LOCAL, headers=auth_header()) as client:
         assert client.post("/api/organizations", json={"name": "Committed Ltd"}).status_code == 201
     assert seen == [1]
 

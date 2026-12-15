@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import Connection, select
 
 from ..schema import activities, contacts, deals, organizations, stage_changes
+from . import people
 from .common import full_name, get_row
 
 
@@ -49,9 +50,11 @@ def _activity_rows(conn: Connection, *where, limit: int | None = None) -> list[d
                 "deal_id": r["deal_id"],
                 "deal_name": r["deal_name"],
                 "organization_name": r["deal_org_name"] or r["contact_org_name"],
+                "created_by": r["created_by"],
+                "updated_by": r["updated_by"],
             }
         )
-    return out
+    return people.attach(conn, out)
 
 
 def _stage_change_rows(conn: Connection, *where, limit: int | None = None) -> list[dict[str, Any]]:

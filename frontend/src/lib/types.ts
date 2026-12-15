@@ -23,10 +23,27 @@ export interface Meta {
   activity_types: Choice<ActivityType>[];
 }
 
-interface Stamped {
+/** Someone on the team, as records show them (U6). */
+export interface Person {
+  id: string;
+  name: string;
+  initials: string;
+}
+
+/** Who added a record and who last changed it; null on records from before sign-in (U7). */
+export interface People {
+  created_by: Person | null;
+  updated_by: Person | null;
+}
+
+interface Stamped extends People {
   id: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface Me extends Person {
+  email: string;
 }
 
 export interface Organization extends Stamped {
@@ -106,7 +123,7 @@ export interface Activity extends Stamped {
   follow_up_done: boolean;
 }
 
-export interface TimelineEntry {
+export interface TimelineEntry extends People {
   kind: "activity" | "stage_change";
   id: number;
   at: string;
@@ -178,7 +195,7 @@ export interface FunnelStep {
   kept_pct: number | null;
 }
 
-export interface FollowUp {
+export interface FollowUp extends People {
   activity_id: number;
   type: ActivityType;
   description: string;
@@ -224,4 +241,11 @@ export interface ContactImpact {
 export interface DealImpact {
   activities: number;
   stage_changes: number;
+}
+
+/** The top bar's search results, up to 5 in each group (F3, F4). */
+export interface SearchResults {
+  organizations: { id: number; name: string; industry: string | null }[];
+  contacts: { id: number; name: string; organization_name: string | null }[];
+  deals: { id: number; name: string; organization_name: string | null; stage: StageKey }[];
 }

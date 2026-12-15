@@ -1,7 +1,52 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../lib/api";
+import { plainDate, toPlainDate } from "../../lib/format";
+import type { People, Person } from "../../lib/types";
 import { Panel, PanelHeader } from "../ui/Panel";
+import { PersonBadge } from "../ui/PersonBadge";
+
+/** A record's people and times: what "Added by" and "Last changed by" show (U8). */
+export type RecordHistory = People & { created_at: string; updated_at: string };
+
+/** A label and value in a record page's header card. */
+export interface Fact {
+  label: string;
+  value: ReactNode;
+}
+
+function PersonAndDate({ person, at }: { person: Person; at: string }) {
+  return (
+    <span className="inline-flex max-w-full items-center gap-2">
+      <PersonBadge person={person} />
+      <span className="truncate">{person.name}</span>
+      <time dateTime={at} className="num shrink-0 text-[13px] text-ink-muted">
+        {plainDate(toPlainDate(new Date(at)))}
+      </time>
+    </span>
+  );
+}
+
+/** "Added by", and "Last changed by" once the record has changed since (U8). */
+export function historyFacts(record: RecordHistory): Fact[] {
+  const added: Fact = {
+    label: "Added by",
+    value: record.created_by ? (
+      <PersonAndDate person={record.created_by} at={record.created_at} />
+    ) : (
+      <span className="text-ink-muted">Added before sign-in</span>
+    ),
+  };
+  const isChanged = new Date(record.updated_at) > new Date(record.created_at);
+  if (!isChanged || !record.updated_by) return [added];
+  return [
+    added,
+    {
+      label: "Last changed by",
+      value: <PersonAndDate person={record.updated_by} at={record.updated_at} />,
+    },
+  ];
+}
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;

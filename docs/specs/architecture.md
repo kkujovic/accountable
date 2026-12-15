@@ -47,7 +47,10 @@ In test mode the backend stands in for Supabase Auth (U12) and the database is a
 | Fonts | Fontsource: Instrument Sans, Instrument Serif, JetBrains Mono |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Alembic, Pydantic |
 | Running the app | concurrently, wait-on, open |
-| Signing in with Supabase Auth (browser), the Postgres driver, checking tokens (backend) | Chosen in the multi-user plan, which makes the case for each new dependency |
+| Signing in with Supabase Auth (browser) | `@supabase/supabase-js`, its `auth` only |
+| The Postgres driver | psycopg 3 (`psycopg[binary]`) |
+| Checking tokens (backend) | PyJWT with its `crypto` extra, which fetches and caches Supabase's published keys |
+| Reading the settings file (backend) | python-dotenv |
 | User menu | Radix UI Dropdown Menu |
 | Search box in the top bar | cmdk, as for the searchable selects |
 | Tests | Vitest and Testing Library; pytest; Playwright Test with `channel: "chrome"` |
@@ -62,7 +65,7 @@ Indexes on every foreign key (`created_by` and `updated_by` included), on `deals
 
 ## API
 
-All under `/api`, JSON in and out. Every route needs a valid token (U5) except `GET /health` and `GET /config`; without one the answer is 401. Each request carries the browser's local date for "today" (Concern 15). Money is integer cents, dates are `YYYY-MM-DD`, times are ISO 8601 in UTC. Errors use FastAPI's standard shape with a 4xx status. Unknown fields in a request are refused.
+All under `/api`, JSON in and out. Every route needs a valid token (U5) except `GET /health`, `GET /config` and the test-only routes under `/test`, which exist only in test mode; without one the answer is 401. Each request carries the browser's local date for "today" (Concern 15). Money is integer cents, dates are `YYYY-MM-DD`, times are ISO 8601 in UTC. Errors use FastAPI's standard shape with a 4xx status. Unknown fields in a request are refused.
 
 | Method and path | Purpose |
 | --- | --- |

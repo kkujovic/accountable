@@ -6,9 +6,11 @@ from typing import Any
 
 from sqlalchemy import Connection, update
 
-from .. import clock, stages
+from .. import stages
+from ..auth import Person
 from ..schema import deals
 from . import deals as deal_service
+from . import people
 from .common import get_row
 
 
@@ -38,12 +40,15 @@ def get_board(conn: Connection) -> dict[str, Any]:
     return {"columns": columns, "totals": totals(open_deals)}
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[str, Any]:
+def move_deal(
+    conn: Connection, deal_id: int, stage: str, index: int, actor: Person
+) -> dict[str, Any]:
     """Put the deal at place `index` of `stage`'s column.
 
     `index` counts the target column after the deal has been taken out of its old place,
     and is clamped to the column's length. Both columns are renumbered 0..n-1 here, inside
-    the request's one transaction.
+    the request's one transaction. The moved deal is changed by `actor`; the cards renumbered
+    around it are not (U7, P3).
     """
     current = get_row(conn, deals, deal_id, "Deal")
     old_stage = current["stage"]
@@ -63,10 +68,12 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int) -> dict[st
                 probability=values["probability"],
                 close_date=values["close_date"],
                 lost_reason=values["lost_reason"],
-                updated_at=clock.now_utc(),
+                **people.changed_by(actor),
             )
         )
         deal_service.renumber(conn, deal_service.column_ids(conn, old_stage))
+    elif index != current["position"]:
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**people.changed_by(actor)))
     deal_service.renumber(conn, target)
-    deal_service.after_stage_set(conn, deal_id, old_stage, stage, current["main_contact_id"])
+    deal_service.after_stage_set(conn, deal_id, old_stage, stage, current["main_contact_id"], actor)
     return deal_service.get_item(conn, deal_id)

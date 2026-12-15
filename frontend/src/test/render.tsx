@@ -5,6 +5,7 @@ import { render } from "@testing-library/react";
 import { useEffect, type ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import { Toaster } from "sonner";
+import { TEST_CONFIG } from "./fakeAuth";
 
 export interface Call {
   method: string;
@@ -31,10 +32,11 @@ export function fakeApi(
     const call = { method, path, body };
     calls.push(call);
     let reply: Reply;
+    const answers: Record<string, unknown> = { "/config": TEST_CONFIG, ...gets };
     if (method === "GET")
       reply =
-        path in gets
-          ? { status: 200, body: gets[path] }
+        path in answers
+          ? { status: 200, body: answers[path] }
           : { status: 404, body: { detail: "Not found" } };
     else reply = (await handle(call)) ?? { status: 200, body: { id: 999, ...(body as object) } };
     return new Response(reply.status === 204 ? null : JSON.stringify(reply.body ?? {}), {

@@ -1113,3 +1113,34 @@ ACTIVITIES: list[Activity] = [
     Activity(_c("jamal"), "call", 60, 15, "Jamal sees value but has no budget this year."),
     Activity(_c("zara"), "note", 19, 12, "Zara advises two logistics firms. Could refer us."),
 ]
+
+
+@dataclass(frozen=True)
+class TeamMember:
+    """A person in the sample team (S6). They exist only in the users table and can't sign in."""
+
+    id: str
+    email: str
+    display_name: str
+
+
+# Fixed ids, so a reset gives the same people and leaves everyone else in `users` alone (S1).
+SAMPLE_TEAM: list[TeamMember] = [
+    TeamMember("5a3f0c1e-0000-4000-8000-000000000001", "rowan.achebe@example.com", "Rowan Achebe"),
+    TeamMember(
+        "5a3f0c1e-0000-4000-8000-000000000002", "freya.lindgren@example.com", "Freya Lindgren"
+    ),
+    TeamMember("5a3f0c1e-0000-4000-8000-000000000003", "kai.moreno@example.com", "Kai Moreno"),
+]
+
+
+def added_by(index: int) -> TeamMember:
+    """Who added the index-th record of a kind: the team takes turns."""
+    return SAMPLE_TEAM[index % len(SAMPLE_TEAM)]
+
+
+def last_changed_by(index: int) -> TeamMember:
+    """Every third record was last changed by someone other than who added it (S6)."""
+    if index % 3 == 1:
+        return SAMPLE_TEAM[(index + 1) % len(SAMPLE_TEAM)]
+    return added_by(index)

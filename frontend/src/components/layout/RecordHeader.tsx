@@ -2,11 +2,7 @@ import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Button } from "../ui/Button";
-
-export interface Fact {
-  label: string;
-  value: ReactNode;
-}
+import { historyFacts, type Fact, type RecordHistory } from "./RecordParts";
 
 /** A record page's header card: name, pills, key facts, Edit and Delete. */
 export function RecordHeader({
@@ -15,6 +11,7 @@ export function RecordHeader({
   title,
   badges,
   facts,
+  history,
   onEdit,
   onDelete,
   children,
@@ -24,6 +21,8 @@ export function RecordHeader({
   title: string;
   badges?: ReactNode;
   facts: Fact[];
+  /** Who added the record and who last changed it, shown after the facts (U8). */
+  history: RecordHistory;
   onEdit: () => void;
   onDelete: () => void;
   children?: ReactNode;
@@ -63,7 +62,7 @@ export function RecordHeader({
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-8 gap-y-4">
-          {facts.map((f) => (
+          {[...facts, ...historyFacts(history)].map((f) => (
             <div key={f.label} className="min-w-0">
               <dt className="text-[12px] font-medium text-ink-muted">{f.label}</dt>
               <dd className="mt-1 truncate text-[15px]">

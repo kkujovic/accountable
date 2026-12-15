@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from ..auth import CurrentPerson
 from ..db import DbConnection
 from ..models.deals import DealDeleteImpact, DealDetail, DealIn, DealListItem, DealMove, DealPatch
 from ..models.timeline import TimelineEntry
@@ -16,8 +17,8 @@ def list_deals(conn: DbConnection):
 
 
 @router.post("", response_model=DealListItem, status_code=201)
-def create_deal(body: DealIn, conn: DbConnection):
-    return service.create_deal(conn, body)
+def create_deal(body: DealIn, conn: DbConnection, actor: CurrentPerson):
+    return service.create_deal(conn, body, actor)
 
 
 @router.get("/{deal_id}", response_model=DealDetail)
@@ -26,13 +27,13 @@ def get_deal(deal_id: int, conn: DbConnection):
 
 
 @router.patch("/{deal_id}", response_model=DealListItem)
-def update_deal(deal_id: int, body: DealPatch, conn: DbConnection):
-    return service.update_deal(conn, deal_id, body)
+def update_deal(deal_id: int, body: DealPatch, conn: DbConnection, actor: CurrentPerson):
+    return service.update_deal(conn, deal_id, body, actor)
 
 
 @router.post("/{deal_id}/move", response_model=DealListItem)
-def move_deal(deal_id: int, body: DealMove, conn: DbConnection):
-    return pipeline_service.move_deal(conn, deal_id, body.stage, body.index)
+def move_deal(deal_id: int, body: DealMove, conn: DbConnection, actor: CurrentPerson):
+    return pipeline_service.move_deal(conn, deal_id, body.stage, body.index, actor)
 
 
 @router.get("/{deal_id}/timeline", response_model=list[TimelineEntry])

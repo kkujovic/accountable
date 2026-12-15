@@ -1,8 +1,22 @@
-// Criterion 1: start the app and see the business at a glance. The dashboard shows its
-// figures, charts, follow-ups and recent activity; every other section shows sample records;
-// the sidebar counts are filled in.
-import { test, expect } from "./fixtures";
-import { bodyRows, money } from "./helpers";
+// Criterion 1: start the app, sign in and see the business at a glance. The dashboard shows
+// its figures, charts, follow-ups and recent activity; every other section shows sample
+// records; the sidebar counts are filled in.
+import { RILEY, test, expect } from "./fixtures";
+import { bodyRows, money, signInAs } from "./helpers";
+
+test.describe("starting signed out", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the sign-in screen comes first, and signing in lands on the dashboard", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+
+    await signInAs(page, RILEY);
+
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+    expect(money(await page.getByTestId("figure-revenue").innerText())).toBeGreaterThan(0);
+  });
+});
 
 test("the dashboard opens with figures, charts, follow-ups and recent activity", async ({ page }) => {
   await page.goto("/");

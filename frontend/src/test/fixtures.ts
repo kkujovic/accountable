@@ -1,5 +1,17 @@
 // Small, fixed records for component tests, shaped like the API's answers.
-import type { ContactListItem, Deal, Meta, OrganizationListItem, StatusCounts } from "../lib/types";
+import type {
+  ContactListItem,
+  Deal,
+  Me,
+  Meta,
+  OrganizationListItem,
+  Person,
+  StatusCounts,
+} from "../lib/types";
+
+/** Two people on the team, as the API shows who added and changed records (U6). */
+export const ROWAN: Person = { id: "team-rowan", name: "Rowan Achebe", initials: "RA" };
+export const KAI: Person = { id: "team-kai", name: "Kai Moreno", initials: "KM" };
 
 export const META: Meta = {
   stages: [
@@ -22,7 +34,12 @@ export const META: Meta = {
   ],
 };
 
-const stamp = { created_at: "2026-11-01T10:00:00Z", updated_at: "2026-11-01T10:00:00Z" };
+const stamp = {
+  created_at: "2026-11-01T10:00:00Z",
+  updated_at: "2026-11-01T10:00:00Z",
+  created_by: ROWAN,
+  updated_by: ROWAN,
+};
 
 const org = (id: number, name: string, industry: string): OrganizationListItem => ({
   id,
@@ -88,8 +105,17 @@ export const DEAL: Deal = {
 };
 
 /** GET answers for the fake API. */
+/** Riley Tester, signed in. */
+export const ME: Me = {
+  id: "7e57e000-0000-4000-8000-000000000001",
+  name: "Riley Tester",
+  initials: "RT",
+  email: "riley@test.local",
+};
+
 export const GETS = {
   "/meta": META,
+  "/me": ME,
   "/organizations": ORGANIZATIONS,
   "/contacts": CONTACTS,
   "/contacts/status-counts": COUNTS,

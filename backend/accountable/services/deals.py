@@ -12,9 +12,11 @@ from typing import Any
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from .. import clock, stages
+from ..auth import Person
 from ..models.common import field_error
 from ..models.deals import DealIn, DealPatch
 from ..schema import activities, contacts, deals, organizations, stage_changes
+from . import people
 from .common import count, get_row, reject_null, require_exists
 
 # ---------------------------------------------------------------- figures (one function each)
@@ -64,7 +66,7 @@ def _item(row: Any, today: date) -> dict[str, Any]:
 def list_deals(conn: Connection, *where) -> list[dict[str, Any]]:
     today = clock.today()
     rows = conn.execute(_select().where(*where)).mappings()
-    return [_item(r, today) for r in rows]
+    return people.attach(conn, [_item(r, today) for r in rows])
 
 
 def get_item(conn: Connection, deal_id: int) -> dict[str, Any]:
@@ -84,6 +86,7 @@ def get_detail(conn: Connection, deal_id: int) -> dict[str, Any]:
     contact = None
     if item["main_contact_id"] is not None:
         contact = contact_out(get_row(conn, contacts, item["main_contact_id"], "Contact"))
+    people.attach(conn, [r for r in (org, contact) if r is not None])
     return {**item, "organization": org, "main_contact": contact}
 
 
@@ -134,8 +137,10 @@ def after_stage_set(
     old_stage: str | None,
     new_stage: str,
     main_contact_id: int | None,
+    actor: Person,
 ) -> None:
-    """Side effects of a stage change: the stage change row (D12) and the customer rule (D10)."""
+    """Side effects of a stage change: the stage change row (D12) and the customer rule (D10).
+    The contact made a customer is changed by whoever won the deal (U7)."""
     if old_stage is not None and old_stage != new_stage:
         conn.execute(
             insert(stage_changes).values(
@@ -149,7 +154,7 @@ def after_stage_set(
         conn.execute(
             update(contacts)
             .where(contacts.c.id == main_contact_id)
-            .values(status="customer", updated_at=clock.now_utc())
+            .values(status="customer", **people.changed_by(actor))
         )
 
 
@@ -172,7 +177,12 @@ def renumber(conn: Connection, ids: list[int]) -> None:
     )
     for position, deal_id in enumerate(ids):
         if current.get(deal_id) != position:
-            conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
+            # Renumbering isn't a change to the deal (U7), so it keeps its updated_at.
+            conn.execute(
+                update(deals)
+                .where(deals.c.id == deal_id)
+                .values(position=position, updated_at=deals.c.updated_at)
+            )
 
 
 # ---------------------------------------------------------------- CRUD
@@ -196,7 +206,7 @@ def _check_links(conn: Connection, data: dict[str, Any]) -> None:
         require_exists(conn, contacts, data["main_contact_id"], "main_contact_id", "Contact")
 
 
-def create_deal(conn: Connection, body: DealIn) -> dict[str, Any]:
+def create_deal(conn: Connection, body: DealIn, actor: Person) -> dict[str, Any]:
     values = body.model_dump()
     _check_links(conn, values)
     _check_lost_reason(values, values["stage"])
@@ -208,13 +218,15 @@ def create_deal(conn: Connection, body: DealIn) -> dict[str, Any]:
     # P7: new deals go to the top of their column.
     others = column_ids(conn, values["stage"])
     values["position"] = 0
-    deal_id = conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
+    deal_id = conn.execute(
+        insert(deals).values(**values, **people.added_by(actor)).returning(deals.c.id)
+    ).scalar_one()
     renumber(conn, [deal_id, *others])
-    after_stage_set(conn, deal_id, None, values["stage"], values["main_contact_id"])
+    after_stage_set(conn, deal_id, None, values["stage"], values["main_contact_id"], actor)
     return get_item(conn, deal_id)
 
 
-def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> dict[str, Any]:
+def update_deal(conn: Connection, deal_id: int, body: DealPatch, actor: Person) -> dict[str, Any]:
     current = get_row(conn, deals, deal_id, "Deal")
     data = body.model_dump(include=body.model_fields_set)
     reject_null(data, ("name", "stage", "value_cents", "close_date"))
@@ -245,12 +257,15 @@ def update_deal(conn: Connection, deal_id: int, body: DealPatch) -> dict[str, An
         )
     }
     if any(columns[k] != current[k] for k in columns):
-        columns["updated_at"] = clock.now_utc()
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**columns))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**columns, **people.changed_by(actor))
+        )
     if changed:
         renumber(conn, column_ids(conn, current["stage"]))
         renumber(conn, [deal_id, *column_ids(conn, values["stage"], exclude=deal_id)])
-    after_stage_set(conn, deal_id, current["stage"], values["stage"], values["main_contact_id"])
+    after_stage_set(
+        conn, deal_id, current["stage"], values["stage"], values["main_contact_id"], actor
+    )
     return get_item(conn, deal_id)
 
 

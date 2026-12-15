@@ -26,6 +26,8 @@ function deal(id: number, name: string, stage: StageKey, dollars: number): Deal 
     days_late: 0,
     created_at: "2026-11-01T10:00:00Z",
     updated_at: "2026-11-01T10:00:00Z",
+    created_by: null,
+    updated_by: null,
   };
 }
 

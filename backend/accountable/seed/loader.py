@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
+from typing import Any
 
 from sqlalchemy import Connection, Engine, delete, insert, update
 
 from .. import clock, stages
 from ..migrate import upgrade_to_head
-from ..schema import activities, contacts, deals, organizations, stage_changes
+from ..schema import activities, contacts, deals, organizations, stage_changes, users
 from . import sample_data as data
 
 
@@ -24,15 +25,38 @@ def _local_moment(day: date, hour: int, minute: int = 0) -> datetime:
     return moment
 
 
+def _people(index: int, created_at: datetime, changed_at: datetime) -> dict[str, Any]:
+    """Who added the record and who last changed it (S6). A record changed by someone else
+    was changed at `changed_at`, so it shows "Last changed by"."""
+    adder = data.added_by(index)
+    changer = data.last_changed_by(index)
+    return {
+        "created_by": adder.id,
+        "updated_by": changer.id,
+        "created_at": created_at,
+        "updated_at": max(created_at, changed_at) if changer != adder else created_at,
+    }
+
+
+def _load_team(conn: Connection) -> None:
+    for member in data.SAMPLE_TEAM:
+        conn.execute(
+            insert(users).values(id=member.id, email=member.email, display_name=member.display_name)
+        )
+
+
 def load(conn: Connection) -> None:
     today = clock.today()
 
     def ago(days: int) -> date:
         return today - timedelta(days=days)
 
+    _load_team(conn)
+
     org_ids: dict[str, int] = {}
-    for o in data.ORGANIZATIONS:
+    for i, o in enumerate(data.ORGANIZATIONS):
         at = _local_moment(ago(o.created_days_ago), 9)
+        changed_at = _local_moment(ago(o.created_days_ago // 2), 11)
         org_ids[o.key] = conn.execute(
             insert(organizations)
             .values(
@@ -40,15 +64,15 @@ def load(conn: Connection) -> None:
                 website=o.website,
                 industry=o.industry,
                 notes=o.notes,
-                created_at=at,
-                updated_at=at,
+                **_people(i, at, changed_at),
             )
             .returning(organizations.c.id)
         ).scalar_one()
 
     contact_ids: dict[str, int] = {}
-    for p in data.CONTACTS:
+    for i, p in enumerate(data.CONTACTS):
         at = _local_moment(ago(p.created_days_ago), 10)
+        changed_at = _local_moment(ago(p.created_days_ago // 2), 14)
         contact_ids[p.key] = conn.execute(
             insert(contacts)
             .values(
@@ -59,19 +83,20 @@ def load(conn: Connection) -> None:
                 job_title=p.job_title,
                 organization_id=org_ids.get(p.org) if p.org else None,
                 status=p.status,
-                created_at=at,
-                updated_at=at,
+                **_people(i, at, changed_at),
             )
             .returning(contacts.c.id)
         ).scalar_one()
 
     deal_ids: dict[str, int] = {}
     positions: dict[str, int] = {}
-    for d in data.DEALS:
+    for i, d in enumerate(data.DEALS):
         steps = d.steps
         stage = d.stage
         created_at = _local_moment(ago(steps[0][1]), 9)
         last_at = _local_moment(ago(steps[-1][1]), 15) if len(steps) > 1 else created_at
+        people = _people(i, created_at, _local_moment(ago(steps[-1][1] // 2), 15))
+        people["updated_at"] = max(people["updated_at"], last_at)
         if stages.is_open(stage):
             close_date = today + timedelta(days=d.close_in_days or 30)
         else:
@@ -90,8 +115,7 @@ def load(conn: Connection) -> None:
                 close_date=close_date,
                 lost_reason=d.lost_reason if stage == stages.LOST else None,
                 position=position,
-                created_at=created_at,
-                updated_at=last_at,
+                **people,
             )
             .returning(deals.c.id)
         ).scalar_one()
@@ -130,16 +154,16 @@ def load(conn: Connection) -> None:
                 occurred_at=at,
                 follow_up_date=follow_up,
                 follow_up_done=a.done and follow_up is not None,
-                created_at=at,
-                updated_at=at,
+                **_people(i, at, _local_moment(ago(max(a.days_ago - 1, 0)), a.hour)),
             )
         )
 
 
 def clear(conn: Connection) -> None:
-    """Drop every row, children first."""
+    """Drop every record, children first. Of the people, only the sample team goes (S1)."""
     for table in (activities, stage_changes, deals, contacts, organizations):
         conn.execute(delete(table))
+    conn.execute(delete(users).where(users.c.id.in_([m.id for m in data.SAMPLE_TEAM])))
 
 
 def seed_if_available(engine: Engine) -> None:

@@ -9,7 +9,6 @@ import {
 import { NavLink } from "react-router";
 import { useSummary } from "../../api/summary";
 import type { Summary } from "../../lib/types";
-import { ThemeSwitch } from "./ThemeSwitch";
 import { TodayCard } from "./TodayCard";
 
 interface Section {
@@ -84,7 +83,6 @@ export function Sidebar() {
         ))}
       </nav>
       <TodayCard summary={summary} />
-      <ThemeSwitch />
     </aside>
   );
 }

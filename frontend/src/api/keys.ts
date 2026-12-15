@@ -3,6 +3,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 
 export const keys = {
   meta: ["meta"] as const,
+  me: ["me"] as const,
   summary: ["summary"] as const,
   dashboard: ["dashboard"] as const,
   pipeline: ["pipeline"] as const,
@@ -16,6 +17,7 @@ export const keys = {
   deal: (id: number) => ["deals", "detail", id] as const,
   dealTimeline: (id: number) => ["deals", "detail", id, "timeline"] as const,
   impact: (kind: string, id: number) => ["impact", kind, id] as const,
+  search: (q: string) => ["search", q] as const,
 };
 
 function startsWith(key: QueryKey, prefix: QueryKey): boolean {
@@ -43,6 +45,7 @@ export async function refreshAfterChange(
   await client.invalidateQueries({
     predicate: (q) =>
       q.queryKey[0] !== "meta" &&
+      q.queryKey[0] !== "me" &&
       q.queryKey[0] !== "impact" &&
       !gone.some((p) => startsWith(q.queryKey, p)),
   });

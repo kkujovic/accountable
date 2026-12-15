@@ -34,6 +34,8 @@ function deal(name: string, stage: StageKey, value = 1000_00, extra: Partial<Dea
     days_late: 0,
     created_at: "",
     updated_at: "",
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }

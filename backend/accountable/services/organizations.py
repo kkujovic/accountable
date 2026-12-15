@@ -6,10 +6,11 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, insert, select, update
 
-from .. import clock
+from ..auth import Person
 from ..models.organizations import OrganizationIn, OrganizationPatch
 from ..schema import contacts, deals, organizations
 from . import deals as deal_service
+from . import people
 from .common import count, get_row, reject_null
 
 
@@ -26,10 +27,13 @@ def _with_figures(
 
 
 def list_organizations(conn: Connection) -> list[dict[str, Any]]:
-    orgs = [
-        dict(r)
-        for r in conn.execute(select(organizations).order_by(organizations.c.name)).mappings()
-    ]
+    orgs = people.attach(
+        conn,
+        [
+            dict(r)
+            for r in conn.execute(select(organizations).order_by(organizations.c.name)).mappings()
+        ],
+    )
     contact_counts: dict[int, int] = {}
     for (org_id,) in conn.execute(
         select(contacts.c.organization_id).where(contacts.c.organization_id.is_not(None))
@@ -45,7 +49,7 @@ def list_organizations(conn: Connection) -> list[dict[str, Any]]:
 def get_detail(conn: Connection, org_id: int) -> dict[str, Any]:
     from .contacts import list_contacts
 
-    org = get_row(conn, organizations, org_id, "Organization")
+    org = get_one(conn, org_id)
     org_contacts = list_contacts(conn, organization_id=org_id)
     org_deals = deal_service.list_deals(conn, deals.c.organization_id == org_id)
     org_deals.sort(key=lambda d: (d["close_date"], d["id"]), reverse=True)
@@ -56,14 +60,22 @@ def get_detail(conn: Connection, org_id: int) -> dict[str, Any]:
     }
 
 
-def create_organization(conn: Connection, body: OrganizationIn) -> dict[str, Any]:
+def get_one(conn: Connection, org_id: int) -> dict[str, Any]:
+    return people.attach_one(conn, get_row(conn, organizations, org_id, "Organization"))
+
+
+def create_organization(conn: Connection, body: OrganizationIn, actor: Person) -> dict[str, Any]:
     org_id = conn.execute(
-        insert(organizations).values(**body.model_dump()).returning(organizations.c.id)
+        insert(organizations)
+        .values(**body.model_dump(), **people.added_by(actor))
+        .returning(organizations.c.id)
     ).scalar_one()
-    return get_row(conn, organizations, org_id, "Organization")
+    return get_one(conn, org_id)
 
 
-def update_organization(conn: Connection, org_id: int, body: OrganizationPatch) -> dict[str, Any]:
+def update_organization(
+    conn: Connection, org_id: int, body: OrganizationPatch, actor: Person
+) -> dict[str, Any]:
     get_row(conn, organizations, org_id, "Organization")
     data = body.model_dump(include=body.model_fields_set)
     reject_null(data, ("name",))
@@ -71,9 +83,9 @@ def update_organization(conn: Connection, org_id: int, body: OrganizationPatch) 
         conn.execute(
             update(organizations)
             .where(organizations.c.id == org_id)
-            .values(**data, updated_at=clock.now_utc())
+            .values(**data, **people.changed_by(actor))
         )
-    return get_row(conn, organizations, org_id, "Organization")
+    return get_one(conn, org_id)
 
 
 def delete_impact(conn: Connection, org_id: int) -> dict[str, int]:

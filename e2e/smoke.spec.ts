@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 
-// Phase 4 checkpoint: every route renders inside the shell with no console errors.
+// Every route renders inside the shell, signed in, with no console errors; signed out, the
+// sign-in screen.
 const ROUTES: [string, string][] = [
   ["/", "Dashboard"],
   ["/organizations", "Organizations"],
@@ -35,4 +36,17 @@ test("the sidebar shows the counts and marks the active section", async ({ page 
   await nav.getByRole("link", { name: /Pipeline/ }).click();
   await expect(page).toHaveURL(/\/pipeline$/);
   await expect(page.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
+});
+
+test.describe("signed out", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the sign-in screen renders on its own, with no sidebar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByText("To get an account, ask whoever runs Accountable for your team.")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
+  });
 });

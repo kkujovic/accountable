@@ -5,20 +5,16 @@ import pytest
 from accountable import clock as clock_module
 from accountable.config import Settings
 from accountable.db import make_engine
-from accountable.main import create_app
-from accountable.schema import activities, contacts, deals, organizations, stage_changes
+from accountable.schema import activities, contacts, deals, organizations, stage_changes, users
 from accountable.seed import __main__ as seed_command
 from accountable.seed import sample_data
 from accountable.seed.loader import reset
-from conftest import LOCAL, ok
-from fastapi.testclient import TestClient
+from conftest import ANA, make_settings, ok, signed_in_client
 from sqlalchemy import select
 
 
 def seeded(tmp_path, name="seeded.db"):
-    return TestClient(
-        create_app(Settings(db_path=tmp_path / name, seed_new_database=True)), base_url=LOCAL
-    )
+    return signed_in_client(make_settings(tmp_path / name, seed_new_database=True))
 
 
 @pytest.fixture
@@ -207,12 +203,12 @@ def test_seed_command_refuses_anything_but_yes(tmp_path, monkeypatch, make, clie
 def test_seed_command_resets_changed_data(tmp_path, monkeypatch):
     db = tmp_path / "cmd.db"
     monkeypatch.setenv("ACCOUNTABLE_DB", str(db))
-    with TestClient(create_app(Settings(db_path=db, seed_new_database=True)), base_url=LOCAL) as c:
+    with signed_in_client(make_settings(db, seed_new_database=True)) as c:
         ok(c.post("/api/organizations", json={"name": "Temporary"}), 201)
         first_org = ok(c.get("/api/organizations"))[0]
         ok(c.delete(f"/api/organizations/{first_org['id']}"), 204)
     assert seed_command.main(["--yes"]) == 0
-    with TestClient(create_app(Settings(db_path=db, seed_new_database=True)), base_url=LOCAL) as c:
+    with signed_in_client(make_settings(db, seed_new_database=True)) as c:
         names = {o["name"] for o in ok(c.get("/api/organizations"))}
     assert names == {o.name for o in sample_data.ORGANIZATIONS}
 
@@ -233,3 +229,60 @@ def test_a_new_database_whose_seed_failed_is_seeded_on_the_next_start(tmp_path, 
     with seeded(tmp_path) as c:
         assert len(ok(c.get("/api/organizations"))) == len(sample_data.ORGANIZATIONS)
         assert len(ok(c.get("/api/deals"))) == len(sample_data.DEALS)
+
+
+# ---------------------------------------------------------------- the sample team (S6)
+
+TEAM_IDS = {m.id for m in sample_data.SAMPLE_TEAM}
+RECORD_TABLES = (organizations, contacts, deals, activities)
+
+
+def test_the_sample_team_is_three_people_with_example_emails(sample):
+    with sample.app.state.engine.connect() as conn:
+        team = conn.execute(select(users).where(users.c.id.in_(TEAM_IDS))).mappings().all()
+    assert len(team) == 3
+    assert all(p["email"].endswith("@example.com") and p["display_name"] for p in team)
+
+
+def test_every_sample_record_was_added_by_the_team_and_a_third_changed_by_another(sample):
+    with sample.app.state.engine.connect() as conn:
+        for table in RECORD_TABLES:
+            rows = conn.execute(select(table.c.created_by, table.c.updated_by)).all()
+            assert {added for added, _ in rows} == TEAM_IDS, table.name
+            assert {changed for _, changed in rows} <= TEAM_IDS, table.name
+            changed_by_another = sum(1 for added, changed in rows if added != changed)
+            assert 0.25 <= changed_by_another / len(rows) <= 0.4, table.name
+
+
+def test_sample_records_show_the_team_in_the_api(sample):
+    org = ok(sample.get("/api/organizations"))[0]
+    names = {m.display_name for m in sample_data.SAMPLE_TEAM}
+    assert org["created_by"]["name"] in names
+    assert org["updated_by"]["name"] in names
+
+
+def test_a_reset_keeps_people_outside_the_sample_team(tmp_path):
+    db = tmp_path / "keep-people.db"
+    with signed_in_client(make_settings(db, seed_new_database=True)) as c:
+        ok(c.get("/api/me"))  # Ana is now in users
+    engine = make_engine(Settings(db_path=db))
+    reset(engine)
+    with engine.connect() as conn:
+        ids = set(conn.execute(select(users.c.id)).scalars())
+    engine.dispose()
+    assert ids == TEAM_IDS | {ANA.id}
+
+
+def test_the_supabase_prompt_when_the_database_is_postgres(tmp_path):
+    settings = Settings(
+        db_path=tmp_path / "unused.db", postgres_url="postgresql+psycopg://owner@db.test/postgres"
+    )
+    prompts = []
+    # Refused, so it never connects.
+    assert seed_command.main([], ask=lambda p: prompts.append(p) or "no", settings=settings) == 1
+    assert prompts == [
+        (
+            "This deletes all the data in Supabase, for everyone on your team, and loads the "
+            "sample data. Type yes to continue: "
+        )
+    ]

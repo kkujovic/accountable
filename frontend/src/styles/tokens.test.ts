@@ -61,6 +61,7 @@ const TEXT_PAIRS: [string, string][] = [
   ["on-inverse-muted", "inverse"],
   ["on-fill", "danger"],
   ["on-negotiation", "negotiation"],
+  ["on-team", "team"],
 ];
 
 // Light mode's colors are older than this test and stay as they were. These pairs are under

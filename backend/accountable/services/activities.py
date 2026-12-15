@@ -8,9 +8,11 @@ from typing import Any
 from sqlalchemy import Connection, delete, insert, update
 
 from .. import clock
+from ..auth import Person
 from ..models.activities import ActivityIn, ActivityPatch
 from ..models.common import field_error
 from ..schema import activities, contacts, deals
+from . import people
 from .common import get_row, reject_null, require_exists
 
 # An activity may be stamped up to a minute ahead of the server clock, for clock drift.
@@ -29,10 +31,10 @@ def _check(values: dict[str, Any]) -> None:
 
 
 def get_activity(conn: Connection, activity_id: int) -> dict[str, Any]:
-    return get_row(conn, activities, activity_id, "Activity")
+    return people.attach_one(conn, get_row(conn, activities, activity_id, "Activity"))
 
 
-def create_activity(conn: Connection, body: ActivityIn) -> dict[str, Any]:
+def create_activity(conn: Connection, body: ActivityIn, actor: Person) -> dict[str, Any]:
     values = body.model_dump()
     if (values["contact_id"] is None) == (values["deal_id"] is None):
         raise field_error("contact_id", "An activity belongs to exactly one contact or deal")
@@ -43,12 +45,14 @@ def create_activity(conn: Connection, body: ActivityIn) -> dict[str, Any]:
         raise field_error("follow_up_done", "Only a follow-up can be marked done")
     _check(values)
     activity_id = conn.execute(
-        insert(activities).values(**values).returning(activities.c.id)
+        insert(activities).values(**values, **people.added_by(actor)).returning(activities.c.id)
     ).scalar_one()
     return get_activity(conn, activity_id)
 
 
-def update_activity(conn: Connection, activity_id: int, body: ActivityPatch) -> dict[str, Any]:
+def update_activity(
+    conn: Connection, activity_id: int, body: ActivityPatch, actor: Person
+) -> dict[str, Any]:
     current = get_activity(conn, activity_id)
     data = body.model_dump(include=body.model_fields_set)
     reject_null(data, ("type", "description", "occurred_at", "follow_up_done"))
@@ -65,7 +69,7 @@ def update_activity(conn: Connection, activity_id: int, body: ActivityPatch) -> 
     conn.execute(
         update(activities)
         .where(activities.c.id == activity_id)
-        .values(**changes, updated_at=clock.now_utc())
+        .values(**changes, **people.changed_by(actor))
     )
     return get_activity(conn, activity_id)
 

@@ -5,6 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from .common import ApiModel, OptionalText, RequiredText
+from .people import PersonOut
 
 
 class OrganizationIn(ApiModel):
@@ -29,6 +30,8 @@ class OrganizationOut(BaseModel):
     notes: str | None
     created_at: datetime
     updated_at: datetime
+    created_by: PersonOut | None
+    updated_by: PersonOut | None
 
 
 class OrganizationListItem(OrganizationOut):

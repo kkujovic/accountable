@@ -46,6 +46,7 @@ function OrganizationView({ id }: { id: number }) {
         back={{ to: "/organizations", label: "Organizations" }}
         eyebrow="Organization"
         title={org.name}
+        history={org}
         onEdit={() => setEditing(true)}
         onDelete={() => setDeleting(true)}
         facts={[

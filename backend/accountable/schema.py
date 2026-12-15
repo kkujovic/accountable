@@ -1,4 +1,4 @@
-"""The five tables (spec, Data model). Migrations in backend/migrations must match."""
+"""The tables (spec, Data model). Migrations in backend/migrations must match."""
 
 from __future__ import annotations
 
@@ -35,6 +35,14 @@ def _in(column: str, values: tuple[str, ...]) -> str:
     return f"{column} IN ({quoted})"
 
 
+def _people() -> list[Column]:
+    """Who added the record and who last changed it (U7). Null on rows older than sign-in."""
+    return [
+        Column(name, Text, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+        for name in ("created_by", "updated_by")
+    ]
+
+
 def _timestamps() -> list[Column]:
     return [
         Column("created_at", UTCDateTime(), nullable=False, default=clock.now_utc),
@@ -48,6 +56,15 @@ def _timestamps() -> list[Column]:
     ]
 
 
+users = Table(
+    "users",
+    metadata,
+    # The person's Supabase user id (a UUID). Rows are kept from the token (U11, Concern 18).
+    Column("id", Text, primary_key=True),
+    Column("email", Text, nullable=False),
+    Column("display_name", Text),
+)
+
 organizations = Table(
     "organizations",
     metadata,
@@ -56,6 +73,7 @@ organizations = Table(
     Column("website", Text),
     Column("industry", Text),
     Column("notes", Text),
+    *_people(),
     *_timestamps(),
 )
 
@@ -72,6 +90,7 @@ contacts = Table(
         "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
     ),
     Column("status", Text, nullable=False, server_default="lead"),
+    *_people(),
     *_timestamps(),
     CheckConstraint(_in("status", CONTACT_STATUS_KEYS), name="status"),
 )
@@ -91,6 +110,7 @@ deals = Table(
     Column("close_date", Date, nullable=False),
     Column("lost_reason", Text),
     Column("position", Integer, nullable=False, server_default="0"),
+    *_people(),
     *_timestamps(),
     CheckConstraint(_in("stage", STAGE_KEYS), name="stage"),
     CheckConstraint("value_cents >= 0", name="value_cents"),
@@ -112,6 +132,7 @@ activities = Table(
     Column("occurred_at", UTCDateTime(), nullable=False, index=True),
     Column("follow_up_date", Date, index=True),
     Column("follow_up_done", Boolean, nullable=False, server_default=false()),
+    *_people(),
     *_timestamps(),
     CheckConstraint(_in("type", ACTIVITY_TYPE_KEYS), name="type"),
     CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="one_parent"),

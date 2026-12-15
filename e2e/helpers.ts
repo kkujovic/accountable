@@ -46,3 +46,11 @@ export function money(text: string): number {
 export async function settle(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
 }
+
+/** Signs in through the sign-in screen, which must be showing (U2). */
+export async function signInAs(page: Page, person: { email: string }, password = "test-password"): Promise<void> {
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}

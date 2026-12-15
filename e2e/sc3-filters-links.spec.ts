@@ -14,7 +14,10 @@ test("the contacts status filter shows only that status, with matching counts, k
   const group = page.getByRole("radiogroup", { name: "Status" });
   const counts: Record<string, number> = {};
   for (const [label] of CHOICES) {
-    const text = await group.getByRole("radio", { name: new RegExp(`^${label}`) }).innerText();
+    const radio = group.getByRole("radio", { name: new RegExp(`^${label}`) });
+    // The counts arrive after the list; read each once it's there.
+    await expect(radio).toContainText(/\d/);
+    const text = await radio.innerText();
     counts[label] = Number(text.replace(/\D/g, ""));
   }
   expect(counts.Leads + counts.Qualified + counts.Customers).toBe(counts.All);

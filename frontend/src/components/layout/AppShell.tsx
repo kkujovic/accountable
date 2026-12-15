@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { Sidebar } from "./Sidebar";
+import { TopBar } from "./TopBar";
+import { UserMenu } from "./UserMenu";
 
 export function AppShell() {
   const { pathname, hash } = useLocation();
@@ -13,7 +15,8 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="min-w-0 flex-1 pt-[30px] pr-6 pb-10 pl-5 min-[1400px]:pr-9">
+      <main className="min-w-0 flex-1 pt-[22px] pr-6 pb-10 pl-5 min-[1400px]:pr-9">
+        <TopBar menu={<UserMenu />} />
         <Outlet />
       </main>
     </div>

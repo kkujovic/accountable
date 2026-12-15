@@ -1,21 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { timeAgo } from "../../lib/format";
-import { ACTIVITY_STYLE, stageStyle } from "../../lib/stages";
-import type { StageKey, TimelineEntry } from "../../lib/types";
+import { ACTIVITY_STYLE } from "../../lib/stages";
+import type { TimelineEntry } from "../../lib/types";
 import { useMeta } from "../../api/meta";
 import { stageLabel } from "../../lib/stages";
 import { TypeIcon } from "../timeline/ActivityEntry";
-
-function StageDot({ stage }: { stage: StageKey }) {
-  return (
-    <span
-      className="mx-1 inline-block h-2 w-2 rounded-full align-middle"
-      style={{ background: stageStyle(stage).color }}
-      aria-hidden="true"
-    />
-  );
-}
+import { PersonBadge } from "../ui/PersonBadge";
+import { StageDot } from "../ui/StageDot";
 
 function RecordLink({ entry }: { entry: TimelineEntry }) {
   if (entry.deal_id)
@@ -84,8 +76,11 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
             ) : (
               <>
                 <p className="line-clamp-2 leading-[1.35]">{e.description}</p>
-                <p className="mt-0.5 truncate text-[12px] text-ink-muted">
-                  <RecordLink entry={e} /> · <time dateTime={e.at}>{timeAgo(e.at)}</time>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-muted">
+                  <span className="min-w-0 truncate">
+                    <RecordLink entry={e} /> · <time dateTime={e.at}>{timeAgo(e.at)}</time>
+                  </span>
+                  {e.created_by && <PersonBadge person={e.created_by} />}
                 </p>
               </>
             )}

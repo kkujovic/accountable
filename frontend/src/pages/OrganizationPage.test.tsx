@@ -169,3 +169,10 @@ test("a failure other than not-found shows the message", async () => {
   renderPage("/organizations/:id", "/organizations/1", <OrganizationPage />);
   expect(await screen.findByText(/Can't reach Accountable's server/)).toBeInTheDocument();
 });
+
+test("the header says who added the organization (U8)", async () => {
+  setup();
+  await loaded();
+  expect(fact("Added by")).toHaveTextContent("Rowan Achebe1 Nov 2026");
+  expect(screen.queryByText("Last changed by")).not.toBeInTheDocument();
+});

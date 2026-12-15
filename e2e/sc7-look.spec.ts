@@ -58,9 +58,7 @@ for (const mode of ["light", "dark"]) {
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await page.waitForLoadState("networkidle");
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.getByRole("switch", { name: "Dark mode" })).toBeChecked({
-          checked: mode === "dark",
-        });
+        await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
         // Nothing spills sideways out of the page at this width (G8).
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
           width,
@@ -72,4 +70,48 @@ for (const mode of ["light", "dark"]) {
       }
     });
   }
+}
+
+for (const mode of ["light", "dark"]) {
+  test(`screenshots of the sign-in screen, the search list and the user menu in ${mode} mode`, async ({
+    page,
+    browser,
+  }) => {
+    const width = 1280;
+    const noSpill = async (p: typeof page) =>
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const shoot = (p: typeof page, name: string) =>
+      p.screenshot({ path: `test-results/look/${name}-${mode}.png`, fullPage: true });
+
+    const signedOut = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+      viewport: { width, height: 900 },
+    });
+    const signIn = await signedOut.newPage();
+    await signIn.addInitScript((m) => localStorage.setItem("accountable-theme", m), mode);
+    await signIn.goto("/");
+    await expect(signIn.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+    await expect(signIn.locator("html")).toHaveAttribute("data-theme", mode);
+    await signIn.evaluate(() => document.fonts.ready);
+    await noSpill(signIn);
+    await shoot(signIn, "sign-in");
+    await signedOut.close();
+
+    await page.addInitScript((m) => localStorage.setItem("accountable-theme", m), mode);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/deals");
+    await expect(page.getByRole("heading", { level: 1, name: "Deals" })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.getByRole("combobox", { name: "Search organizations, contacts and deals" }).fill("ti");
+    await expect(page.getByRole("listbox", { name: "Search results" }).getByRole("option").first()).toBeVisible();
+    await noSpill(page);
+    await shoot(page, "search-open");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: /^Account and settings for / }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await noSpill(page);
+    await shoot(page, "menu-open");
+  });
 }

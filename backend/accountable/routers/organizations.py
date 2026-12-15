@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from ..auth import CurrentPerson
 from ..db import DbConnection
 from ..models.organizations import (
     OrganizationDeleteImpact,
@@ -20,8 +21,8 @@ def list_organizations(conn: DbConnection):
 
 
 @router.post("", response_model=OrganizationOut, status_code=201)
-def create_organization(body: OrganizationIn, conn: DbConnection):
-    return service.create_organization(conn, body)
+def create_organization(body: OrganizationIn, conn: DbConnection, actor: CurrentPerson):
+    return service.create_organization(conn, body, actor)
 
 
 @router.get("/{org_id}", response_model=OrganizationDetail)
@@ -30,8 +31,10 @@ def get_organization(org_id: int, conn: DbConnection):
 
 
 @router.patch("/{org_id}", response_model=OrganizationOut)
-def update_organization(org_id: int, body: OrganizationPatch, conn: DbConnection):
-    return service.update_organization(conn, org_id, body)
+def update_organization(
+    org_id: int, body: OrganizationPatch, conn: DbConnection, actor: CurrentPerson
+):
+    return service.update_organization(conn, org_id, body, actor)
 
 
 @router.get("/{org_id}/delete-impact", response_model=OrganizationDeleteImpact)

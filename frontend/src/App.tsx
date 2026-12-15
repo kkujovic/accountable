@@ -2,8 +2,10 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
+import { AuthGate } from "./components/auth/AuthGate";
 import { AppShell } from "./components/layout/AppShell";
 import { ApiError } from "./lib/api";
+import { AuthProvider } from "./lib/AuthProvider";
 import { useTheme } from "./lib/theme";
 import { ContactPage } from "./pages/ContactPage";
 import { ContactsPage } from "./pages/ContactsPage";
@@ -63,11 +65,15 @@ function ThemedToaster() {
 export function App({ client = makeQueryClient() }: { client?: QueryClient }) {
   return (
     <QueryClientProvider client={client}>
-      <Tooltip.Provider delayDuration={200}>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </Tooltip.Provider>
+      <AuthProvider>
+        <Tooltip.Provider delayDuration={200}>
+          <BrowserRouter>
+            <AuthGate>
+              <AppRoutes />
+            </AuthGate>
+          </BrowserRouter>
+        </Tooltip.Provider>
+      </AuthProvider>
       <ThemedToaster />
     </QueryClientProvider>
   );

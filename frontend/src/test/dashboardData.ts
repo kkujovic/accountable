@@ -8,7 +8,7 @@ import type {
   Summary,
   TimelineEntry,
 } from "../lib/types";
-import { DEAL, META } from "./fixtures";
+import { DEAL, META, ROWAN } from "./fixtures";
 
 /** A time in December 2026 by the computer's own clock, as the API would send it. */
 const localTime = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
@@ -106,6 +106,8 @@ export function makeEntry(overrides: Partial<TimelineEntry> = {}): TimelineEntry
     deal_name: null,
     organization_name: null,
     from_other_record: false,
+    created_by: overrides.kind === "stage_change" ? null : ROWAN,
+    updated_by: overrides.kind === "stage_change" ? null : ROWAN,
     ...overrides,
   };
 }
@@ -191,6 +193,8 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     follow_ups: [
       {
         activity_id: 11,
+        created_by: ROWAN,
+        updated_by: ROWAN,
         type: "call",
         description: "Chase the signature",
         follow_up_date: "2026-12-09",
@@ -204,6 +208,8 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
       },
       {
         activity_id: 12,
+        created_by: ROWAN,
+        updated_by: ROWAN,
         type: "email",
         description: "Send the quote",
         follow_up_date: "2026-12-14",
@@ -217,6 +223,8 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
       },
       {
         activity_id: 13,
+        created_by: ROWAN,
+        updated_by: ROWAN,
         type: "note",
         description: "Book a demo",
         follow_up_date: "2026-12-18",

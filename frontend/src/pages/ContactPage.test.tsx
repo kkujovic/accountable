@@ -151,3 +151,9 @@ test.each(["/contacts/999", "/contacts/abc"])("%s shows Not found (G1)", async (
   setup({ route });
   expect(await screen.findByRole("heading", { name: /not found/i })).toBeInTheDocument();
 });
+
+test("a contact from before sign-in says so (U8)", async () => {
+  setup({ contact: { ...BEN, created_by: null, updated_by: null } });
+  await loaded();
+  expect(fact("Added by")).toHaveTextContent("Added before sign-in");
+});

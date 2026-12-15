@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from .common import ApiModel, RequiredText
+from .people import PersonOut
 
 ActivityType = Literal["note", "call", "email"]
 
@@ -39,3 +40,5 @@ class ActivityOut(BaseModel):
     follow_up_done: bool
     created_at: datetime
     updated_at: datetime
+    created_by: PersonOut | None
+    updated_by: PersonOut | None

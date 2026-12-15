@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel
 
 from .common import ApiModel, OptionalText, RequiredText
+from .people import PersonOut
 
 Status = Literal["lead", "qualified", "customer"]
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -53,6 +54,8 @@ class ContactOut(BaseModel):
     status: Status
     created_at: datetime
     updated_at: datetime
+    created_by: PersonOut | None
+    updated_by: PersonOut | None
 
 
 class ContactListItem(ContactOut):

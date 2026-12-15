@@ -1,4 +1,6 @@
-// A small fetch wrapper for the JSON API under /api.
+// A small fetch wrapper for the JSON API under /api. Every request carries the access token
+// (U5) and the browser's local date, which is "today" on the server (Concern 15).
+import { currentAccessToken, reportRefused } from "./auth";
 
 export class ApiError extends Error {
   status: number;
@@ -47,12 +49,26 @@ export function parseError(status: number, body: unknown): ApiError {
   );
 }
 
+/** Today in the browser's time zone, as YYYY-MM-DD. */
+export function localDate(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+async function requestHeaders(hasBody: boolean): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { "X-Local-Date": localDate() };
+  const token = await currentAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (hasBody) headers["Content-Type"] = "application/json";
+  return headers;
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: await requestHeaders(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -60,6 +76,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
+  if (response.status === 401) reportRefused();
   if (!response.ok) throw parseError(response.status, data);
   return data as T;
 }

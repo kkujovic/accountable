@@ -1,4 +1,8 @@
-"""Alembic environment. Uses the connection handed over by accountable.migrate when there is one."""
+"""Alembic environment. Uses the connection handed over by accountable.migrate when there is one.
+
+Offline mode (`alembic upgrade head --sql`) renders the migrations as SQL for the database in
+`sqlalchemy.url`, without connecting. A test uses it to check the Postgres SQL (Concern 20).
+"""
 
 from accountable.config import Settings
 from accountable.schema import metadata
@@ -28,6 +32,17 @@ def run_migrations_online() -> None:
         _run(conn)
 
 
+def run_migrations_offline() -> None:
+    context.configure(
+        url=config.get_main_option("sqlalchemy.url") or Settings.from_env().database_url,
+        target_metadata=metadata,
+        literal_binds=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
 if context.is_offline_mode():
-    raise SystemExit("Accountable runs migrations online only.")
-run_migrations_online()
+    run_migrations_offline()
+else:
+    run_migrations_online()

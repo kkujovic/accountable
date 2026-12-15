@@ -5,6 +5,7 @@ import { daysBetween, localTime, plainDate, shortDate, todayPlain } from "../../
 import { ACTIVITY_STYLE } from "../../lib/stages";
 import type { ActivityType, TimelineEntry } from "../../lib/types";
 import { IconButton } from "../ui/Button";
+import { PersonBadge } from "../ui/PersonBadge";
 
 export const ACTIVITY_ICON = { note: StickyNote, call: Phone, email: Mail } as const;
 export const ACTIVITY_NOUN: Record<ActivityType, string> = {
@@ -80,13 +81,20 @@ export function ActivityEntry({
       <TypeIcon type={type} />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] leading-relaxed whitespace-pre-line">{entry.description}</p>
-        <p className="mt-1 text-[12px] text-ink-muted">
-          {noun} · <time dateTime={entry.at}>{localTime(entry.at)}</time>
-          {entry.from_other_record && (
-            <>
-              {" "}
-              · <FromOtherRecord entry={entry} />
-            </>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1 text-[12px] text-ink-muted">
+          <span>
+            {noun} · <time dateTime={entry.at}>{localTime(entry.at)}</time>
+            {entry.from_other_record && (
+              <>
+                {" "}
+                · <FromOtherRecord entry={entry} />
+              </>
+            )}
+          </span>
+          {entry.created_by && (
+            <span className="ml-1">
+              <PersonBadge person={entry.created_by} />
+            </span>
           )}
         </p>
         {entry.follow_up_date && (

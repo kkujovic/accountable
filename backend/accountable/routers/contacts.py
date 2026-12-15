@@ -2,6 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Response
 
+from ..auth import CurrentPerson
 from ..db import DbConnection
 from ..models.contacts import (
     ContactDeleteImpact,
@@ -32,8 +33,8 @@ def status_counts(conn: DbConnection):
 
 
 @router.post("", response_model=ContactListItem, status_code=201)
-def create_contact(body: ContactIn, conn: DbConnection):
-    return service.create_contact(conn, body)
+def create_contact(body: ContactIn, conn: DbConnection, actor: CurrentPerson):
+    return service.create_contact(conn, body, actor)
 
 
 @router.get("/{contact_id}", response_model=ContactDetail)
@@ -42,8 +43,8 @@ def get_contact(contact_id: int, conn: DbConnection):
 
 
 @router.patch("/{contact_id}", response_model=ContactListItem)
-def update_contact(contact_id: int, body: ContactPatch, conn: DbConnection):
-    return service.update_contact(conn, contact_id, body)
+def update_contact(contact_id: int, body: ContactPatch, conn: DbConnection, actor: CurrentPerson):
+    return service.update_contact(conn, contact_id, body, actor)
 
 
 @router.get("/{contact_id}/timeline", response_model=list[TimelineEntry])

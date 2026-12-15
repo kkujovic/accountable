@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from .people import PersonOut
+
 
 class TimelineEntry(BaseModel):
     """One line of a timeline or of the dashboard's recent activity (A4, H6)."""
@@ -17,6 +19,9 @@ class TimelineEntry(BaseModel):
     description: str | None = None
     follow_up_date: date | None = None
     follow_up_done: bool = False
+    # Who logged the activity and who last changed it (U8). None for stage changes.
+    created_by: PersonOut | None = None
+    updated_by: PersonOut | None = None
     # Stage changes
     from_stage: str | None = None
     to_stage: str | None = None

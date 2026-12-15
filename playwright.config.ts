@@ -1,7 +1,12 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 const BACKEND_PORT = 8100;
 const FRONTEND_PORT = 5273;
+// Riley Tester's session, saved once by auth.setup.ts and reused by the signed-in tests (U12).
+// Outside the repo, so the secret scan never finds the stand-in's tokens.
+export const SIGNED_IN_STATE = join(tmpdir(), "accountable-e2e", "riley.json");
 
 export default defineConfig({
   testDir: "e2e",
@@ -17,6 +22,16 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     trace: "retain-on-failure",
   },
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "signed-in",
+      dependencies: ["setup"],
+      testIgnore: /sc10-sign-in\.spec\.ts/,
+      use: { storageState: SIGNED_IN_STATE },
+    },
+    { name: "signed-out", testMatch: /sc10-sign-in\.spec\.ts/ },
+  ],
   webServer: [
     {
       command: `uv run uvicorn accountable.main:app --port ${BACKEND_PORT}`,

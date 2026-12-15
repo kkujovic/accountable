@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import { CONTACTS, GETS } from "../test/fixtures";
+import { KAI, CONTACTS, GETS } from "../test/fixtures";
 import { buildDealDetail, buildStageChangeEntry } from "../test/recordFixtures";
 import { fact, renderPage } from "../test/recordPage";
 import { currentLocation, fakeApi, type Call } from "../test/render";
@@ -165,4 +165,11 @@ test("saving a deal as Lost closes the form and asks why, with the reason focuse
     path: "/deals/7",
     body: { lost_reason: "Budget was cut" },
   });
+});
+
+test("a deal changed by someone else shows who added it and who last changed it (U8)", async () => {
+  setup({ deal: buildDealDetail({ updated_by: KAI, updated_at: "2026-11-20T10:00:00Z" }) });
+  await loaded();
+  expect(fact("Added by")).toHaveTextContent("Rowan Achebe1 Nov 2026");
+  expect(fact("Last changed by")).toHaveTextContent("Kai Moreno20 Nov 2026");
 });

@@ -325,3 +325,12 @@ test("a failed load shows the error", async () => {
 
   expect(await screen.findByText("Not found")).toBeInTheDocument();
 });
+
+test("each activity in recent activity shows who logged it (U8)", async () => {
+  await openDashboard();
+  const [call, email, move] = within(panel("Recent activity")).getAllByRole("listitem");
+
+  expect(within(call!).getByRole("img", { name: "Rowan Achebe" })).toHaveTextContent("RA");
+  expect(within(email!).getByRole("img", { name: "Rowan Achebe" })).toBeInTheDocument();
+  expect(within(move!).queryByRole("img")).not.toBeInTheDocument();
+});

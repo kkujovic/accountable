@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { localTime } from "../../lib/format";
 import type { TimelineEntry } from "../../lib/types";
-import { GETS } from "../../test/fixtures";
+import { GETS, KAI } from "../../test/fixtures";
 import { buildActivityEntry, buildStageChangeEntry } from "../../test/recordFixtures";
 import { fakeApi, renderWithApp, type Call } from "../../test/render";
 import { Timeline } from "./Timeline";
@@ -181,4 +181,17 @@ test("a failed delete says so and keeps the confirmation open", async () => {
   await user.click(within(dialog).getByRole("button", { name: "Delete" }));
   expect(await screen.findByText("Something went wrong on the server")).toBeInTheDocument();
   expect(dialog).toBeInTheDocument();
+});
+
+test("each activity shows who logged it, and stage changes show no one (U8)", () => {
+  setup([
+    buildActivityEntry({ id: 1, created_by: KAI }),
+    buildStageChangeEntry(),
+    buildActivityEntry({ id: 2, created_by: null, description: "From before sign-in" }),
+  ]);
+
+  const [logged, change, older] = items();
+  expect(within(logged!).getByRole("img", { name: "Kai Moreno" })).toHaveTextContent("KM");
+  expect(within(change!).queryByRole("img")).not.toBeInTheDocument();
+  expect(within(older!).queryByRole("img")).not.toBeInTheDocument();
 });

@@ -6,7 +6,7 @@ import type {
   OrganizationDetail,
   TimelineEntry,
 } from "../lib/types";
-import { CONTACTS, DEAL, ORGANIZATIONS } from "./fixtures";
+import { CONTACTS, DEAL, ORGANIZATIONS, ROWAN } from "./fixtures";
 
 export function buildDeal(overrides: Partial<Deal> = {}): Deal {
   return { ...DEAL, ...overrides };
@@ -40,6 +40,8 @@ const NO_ENTRY_FIELDS = {
   deal_name: null,
   organization_name: null,
   from_other_record: false,
+  created_by: null,
+  updated_by: null,
 };
 
 export function buildActivityEntry(overrides: Partial<TimelineEntry> = {}): TimelineEntry {
@@ -50,6 +52,8 @@ export function buildActivityEntry(overrides: Partial<TimelineEntry> = {}): Time
     at: "2026-11-02T09:30:00Z",
     type: "call",
     description: "Talked through pricing",
+    created_by: ROWAN,
+    updated_by: ROWAN,
     ...overrides,
   };
 }

@@ -41,6 +41,7 @@ function DealView({ id }: { id: number }) {
         back={{ to: "/deals", label: "Deals" }}
         eyebrow="Deal"
         title={deal.name}
+        history={deal}
         badges={
           <>
             <StagePill stage={deal.stage} label={stageLabel(meta, deal.stage)} />

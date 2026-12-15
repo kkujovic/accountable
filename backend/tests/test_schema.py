@@ -31,10 +31,43 @@ def test_foreign_keys_are_on(engine):
         assert conn.execute(text("PRAGMA foreign_keys")).scalar() == 1
 
 
+RECORD_TABLES = ("organizations", "contacts", "deals", "activities")
+PEOPLE_COLUMNS = ("created_by", "updated_by")
+
+
+def _is_person_reference(operation) -> bool:
+    """0002 adds these references in the column definitions, as SQLite allows without a
+    rebuild. SQLAlchemy can't read a column-level reference's name or ON DELETE back from
+    SQLite, so compare_metadata always reports them; the next test checks them instead."""
+    kind, constraint = operation[0], operation[1]
+    columns = [c.name for c in constraint.columns]
+    return (
+        kind in ("add_fk", "remove_fk")
+        and constraint.table.name in RECORD_TABLES
+        and len(columns) == 1
+        and columns[0] in PEOPLE_COLUMNS
+    )
+
+
 def test_migration_matches_schema(engine):
     with engine.connect() as conn:
         diff = compare_metadata(MigrationContext.configure(conn), metadata)
-    assert diff == []
+    assert [op for op in diff if not _is_person_reference(op)] == []
+
+
+@pytest.mark.parametrize("table", RECORD_TABLES)
+def test_people_columns_reference_users_and_clear_when_a_person_goes(engine, table):
+    with engine.connect() as conn:
+        references = conn.execute(text(f"PRAGMA foreign_key_list({table})")).mappings().all()
+        indexed = {
+            row["name"] for row in conn.execute(text(f"PRAGMA index_list({table})")).mappings()
+        }
+    people_refs = {r["from"]: r for r in references if r["table"] == "users"}
+    assert set(people_refs) == set(PEOPLE_COLUMNS)
+    for column, reference in people_refs.items():
+        assert reference["to"] == "id"
+        assert reference["on_delete"] == "SET NULL"
+        assert f"ix_{table}_{column}" in indexed
 
 
 def test_unknown_foreign_key_is_rejected(engine):

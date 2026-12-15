@@ -10,6 +10,7 @@ from sqlalchemy import Connection, select
 from .. import clock, stages
 from ..schema import activities, contacts, deals, stage_changes
 from . import deals as deal_service
+from . import people
 from . import pipeline as pipeline_service
 from . import timeline as timeline_service
 from .common import full_name
@@ -228,9 +229,11 @@ def follow_ups(conn: Connection, today: date) -> list[dict[str, Any]]:
                 "contact_name": full_name(r["first_name"], r["last_name"]),
                 "deal_id": r["deal_id"],
                 "deal_name": r["deal_name"],
+                "created_by": r["created_by"],
+                "updated_by": r["updated_by"],
             }
         )
-    return out
+    return people.attach(conn, out)
 
 
 # ---------------------------------------------------------------- all of it

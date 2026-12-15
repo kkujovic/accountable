@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from .people import PersonOut
 from .timeline import TimelineEntry
 
 
@@ -59,6 +60,8 @@ class FollowUp(BaseModel):
     contact_name: str | None
     deal_id: int | None
     deal_name: str | None
+    created_by: PersonOut | None
+    updated_by: PersonOut | None
 
 
 class DashboardOut(BaseModel):

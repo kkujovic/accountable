@@ -32,7 +32,27 @@ class UTCDateTime(TypeDecorator):
         return value.replace(tzinfo=UTC)
 
 
+# Supabase's session pooler gives each project a small number of connections.
+POSTGRES_POOL_SIZE = 5
+POSTGRES_MAX_OVERFLOW = 2
+
+
+def _python_lower(value: str | None) -> str | None:
+    return None if value is None else value.lower()
+
+
 def make_engine(settings: Settings) -> Engine:
+    if settings.is_postgres:
+        return create_engine(
+            settings.database_url,
+            pool_pre_ping=True,
+            pool_size=POSTGRES_POOL_SIZE,
+            max_overflow=POSTGRES_MAX_OVERFLOW,
+        )
+    return _make_sqlite_engine(settings)
+
+
+def _make_sqlite_engine(settings: Settings) -> Engine:
     settings.db_path.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(
         settings.database_url,
@@ -40,11 +60,14 @@ def make_engine(settings: Settings) -> Engine:
     )
 
     @event.listens_for(engine, "connect")
-    def _sqlite_pragmas(dbapi_connection, _record):
+    def _sqlite_setup(dbapi_connection, _record):
         # SQLite ignores foreign keys unless asked, on every connection (Risk 7).
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+        # SQLite's own lower() folds only A to Z. Python's folds every letter as Postgres
+        # does, so search ignores case the same way on both (Concern 19).
+        dbapi_connection.create_function("lower", 1, _python_lower, deterministic=True)
 
     return engine
 

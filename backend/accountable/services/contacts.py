@@ -6,11 +6,12 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from .. import clock
+from ..auth import Person
 from ..models.contacts import ContactIn, ContactPatch
 from ..schema import activities, contacts, deals, organizations
 from ..stages import CONTACT_STATUS_KEYS
 from . import deals as deal_service
+from . import people
 from .common import count, get_row, reject_null, require_exists
 
 
@@ -32,7 +33,7 @@ def list_contacts(
         q = q.where(contacts.c.status == status)
     if organization_id is not None:
         q = q.where(contacts.c.organization_id == organization_id)
-    return [contact_out(dict(r)) for r in conn.execute(q).mappings()]
+    return people.attach(conn, [contact_out(dict(r)) for r in conn.execute(q).mappings()])
 
 
 def status_counts(conn: Connection) -> dict[str, int]:
@@ -51,13 +52,15 @@ def get_item(conn: Connection, contact_id: int) -> dict[str, Any]:
         org_name = conn.execute(
             select(organizations.c.name).where(organizations.c.id == row["organization_id"])
         ).scalar()
-    return {**contact_out(row), "organization_name": org_name}
+    return people.attach_one(conn, {**contact_out(row), "organization_name": org_name})
 
 
 def get_detail(conn: Connection, contact_id: int) -> dict[str, Any]:
     item = get_item(conn, contact_id)
     org = (
-        get_row(conn, organizations, item["organization_id"], "Organization")
+        people.attach_one(
+            conn, get_row(conn, organizations, item["organization_id"], "Organization")
+        )
         if item["organization_id"]
         else None
     )
@@ -66,18 +69,20 @@ def get_detail(conn: Connection, contact_id: int) -> dict[str, Any]:
     return {**item, "organization": org, "deals": their_deals}
 
 
-def create_contact(conn: Connection, body: ContactIn) -> dict[str, Any]:
+def create_contact(conn: Connection, body: ContactIn, actor: Person) -> dict[str, Any]:
     values = body.model_dump()
     require_exists(
         conn, organizations, values["organization_id"], "organization_id", "Organization"
     )
     contact_id = conn.execute(
-        insert(contacts).values(**values).returning(contacts.c.id)
+        insert(contacts).values(**values, **people.added_by(actor)).returning(contacts.c.id)
     ).scalar_one()
     return get_item(conn, contact_id)
 
 
-def update_contact(conn: Connection, contact_id: int, body: ContactPatch) -> dict[str, Any]:
+def update_contact(
+    conn: Connection, contact_id: int, body: ContactPatch, actor: Person
+) -> dict[str, Any]:
     get_row(conn, contacts, contact_id, "Contact")
     data = body.model_dump(include=body.model_fields_set)
     reject_null(data, ("first_name", "last_name", "status"))
@@ -89,7 +94,7 @@ def update_contact(conn: Connection, contact_id: int, body: ContactPatch) -> dic
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**data, updated_at=clock.now_utc())
+            .values(**data, **people.changed_by(actor))
         )
     return get_item(conn, contact_id)
 

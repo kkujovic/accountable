@@ -51,6 +51,7 @@ test("the app opens on the dashboard with the five sections in the sidebar (G1)"
 
 test("the sidebar counts records, and open deals for the pipeline", async () => {
   openAt("/");
+  await title("Dashboard");
 
   expect(await within(sections()).findByLabelText("15 organizations")).toHaveTextContent("15");
   expect(within(sections()).getByLabelText("48 contacts")).toBeInTheDocument();
@@ -60,6 +61,7 @@ test("the sidebar counts records, and open deals for the pipeline", async () => 
 
 test("the Today card counts what needs attention and links to it", async () => {
   openAt("/");
+  await title("Dashboard");
 
   const overdue = await within(today()).findByRole("link", { name: /^Follow-ups overdue\s*5$/ });
   expect(overdue).toHaveAttribute("href", "/#follow-ups");
@@ -73,16 +75,23 @@ test("the Today card counts what needs attention and links to it", async () => {
   );
 });
 
-test("the dark mode switch follows the Today card and stays on every page (G11)", async () => {
+test("every page has the top bar with the search and the user menu (G1, F1, U9)", async () => {
   const { user } = openAt("/");
   await title("Dashboard");
-  const darkMode = () => screen.getByRole("switch", { name: "Dark mode" });
-  expect(today().compareDocumentPosition(darkMode())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
-  await user.click(within(sections()).getByRole("link", { name: /^Deals/ }));
-
-  expect(await title("Deals")).toBeInTheDocument();
-  expect(darkMode()).toBeInTheDocument();
+  for (const name of ["Deals", "Pipeline"]) {
+    await user.click(within(sections()).getByRole("link", { name: new RegExp(`^${name}`) }));
+    expect(await title(name)).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Search organizations, contacts and deals" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Account and settings for Riley Tester",
+      }),
+    ).toHaveTextContent("RT");
+  }
+  expect(screen.queryByRole("switch", { name: "Dark mode" })).not.toBeInTheDocument();
 });
 
 test("counts are left blank while the summary isn't there", async () => {

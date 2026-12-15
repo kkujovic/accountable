@@ -7,6 +7,7 @@ from pydantic import BaseModel, BeforeValidator, Field
 
 from ..stages import LOST_REASON_MAX
 from .common import ApiModel, Cents, Probability, RequiredText, _blank_to_none
+from .people import PersonOut
 
 StageKey = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 # The length limit sits on the text alone: applied to the whole `str | None`, it fails on null.
@@ -60,6 +61,8 @@ class DealListItem(BaseModel):
     days_late: int
     created_at: datetime
     updated_at: datetime
+    created_by: PersonOut | None
+    updated_by: PersonOut | None
 
 
 class DealDetail(DealListItem):
