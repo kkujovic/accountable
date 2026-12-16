@@ -62,12 +62,21 @@ export function RecordHeader({
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-8 gap-y-4">
-          {[...facts, ...historyFacts(history)].map((f) => (
+          {facts.map((f) => (
             <div key={f.label} className="min-w-0">
               <dt className="text-[12px] font-medium text-ink-muted">{f.label}</dt>
               <dd className="mt-1 truncate text-[15px]">
                 {f.value ?? <span className="text-ink-muted">—</span>}
               </dd>
+            </div>
+          ))}
+        </dl>
+        {/* On a row of its own, so a person's name shows in full and the facts keep their room. */}
+        <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
+          {historyFacts(history).map((f) => (
+            <div key={f.label} className="min-w-0">
+              <dt className="text-[12px] font-medium text-ink-muted">{f.label}</dt>
+              <dd className="mt-1 text-[15px]">{f.value}</dd>
             </div>
           ))}
         </dl>
