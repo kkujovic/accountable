@@ -18,6 +18,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current change's folder, not the others.
 
+When a decision changes partway through a change, whether the person asks for it or the build needs it, update everything that states it in the same piece of work: `intent.md` (say what changed and why), `plan.md`, `docs/spec.md`, the affected area files and `docs/STATUS.md`. Before you finish, search them for the old wording, such as a removed file, script, setting or dependency.
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Testing
