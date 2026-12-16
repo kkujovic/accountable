@@ -29,7 +29,7 @@ And four kinds of record:
 
 ### Who uses it
 
-The sales team of a B2B software company, a handful of people, every day, each in Chrome on their own computer. Everyone can do everything: there are no roles. People are added to the team in Supabase's dashboard. No other systems are involved.
+The sales team of a B2B software company, a handful of people, every day, each in Chrome on their own computer. Everyone can do everything: there are no roles. People are added to the team in Supabase's dashboard, with Supabase's own sign-up switched off. No other systems are involved.
 
 ### What matters most
 
@@ -61,7 +61,7 @@ The detail lives in one file per area in `docs/specs/`. Read this file first, th
 | Activities | [activities.md](specs/activities.md) | A1–A4, the `activities` table and its routes |
 | Dashboard | [dashboard.md](specs/dashboard.md) | H1–H8, Concern 5, `GET /dashboard` and the dashboard screen |
 | Sample data and commands | [sample-data.md](specs/sample-data.md) | S1–S8, Concern 4, `POST /test/reset` and the sign-in stand-in's routes |
-| Running and deploying | [deployment.md](specs/deployment.md) | R1–R9, Concerns 20 and 21, the settings, the local copy on SQLite and the shared app on Supabase, the built app and Render |
+| Running and deploying | [deployment.md](specs/deployment.md) | R1–R10, Concerns 20 and 21, the settings, Supabase's sign-up switched off, the local copy on SQLite and the shared app on Supabase, the built app and Render |
 | Architecture | [architecture.md](specs/architecture.md) | The parts of the app, libraries, data model and API conventions, `GET /health` and `GET /meta` |
 | Brand | [brand.md](specs/brand.md) | Concerns 1–3, the mockup, fonts, colors and visual rules |
 | Testing | [testing.md](specs/testing.md) | The test suites and acceptance criteria 1–12 |

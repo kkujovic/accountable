@@ -13,8 +13,9 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 - The data lives in Postgres on Supabase, still through SQLAlchemy Core. The tests keep their own SQLite databases.
 - Sign-in uses Supabase Auth with an email and password. The browser holds only the publishable key. The backend checks the token on every request and takes the user from it, never from the request.
 - There's no sign-up page. People are added in Supabase's dashboard.
-- The settings live in .env as DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
-- `npm run dev` uses the local SQLite file when DATABASE_URL isn't set, and Supabase when it is. `npm run seed` resets whichever database is in use.
+- The settings live in .env as DATABASE_URL, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Only `npm start` reads them; the backend never reads .env itself.
+- `npm run dev`, `npm run dev:test`, `npm run seed` and the tests always use a local SQLite file and never reach Supabase, whatever .env holds. `npm start` and Render always use Supabase and refuse to start without all three settings. (Changed during the build: at first `npm run dev` and `npm run seed` were to follow DATABASE_URL. They were split so that no local command can reset or change the team's data by accident; see Concern 21.)
+- Supabase's own sign-up is switched off in the project, so only people added in the dashboard can sign in.
 - Each organization, contact, deal and activity records who added it and who last changed it.
 - A person is shown by the display name set for them in Supabase's dashboard (user metadata), or by their email when they have none. Their initials come from the same.
 - The end-to-end tests and ui-check sign in without anyone's real password and never touch Supabase. CI needs no secrets.

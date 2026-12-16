@@ -34,7 +34,6 @@ The intent allows none unless the plan makes the case. Each of these replaces a 
 | --- | --- | --- |
 | `psycopg[binary]` (backend) | Backend data | SQLAlchemy needs a driver to reach Postgres. psycopg 3 is the one SQLAlchemy recommends, and the binary build needs no compiler on Render. |
 | `PyJWT[crypto]` (backend) | Backend data (added to `pyproject.toml` for Backend sign-in) | Checks the token's signature, expiry, audience and issuer, and its `PyJWKClient` fetches and caches Supabase's published keys. `crypto` brings `cryptography` for ES256. It also signs the test stand-in's tokens. Writing JWT checks by hand is how security bugs happen. |
-| `python-dotenv` (backend) | Backend data | Reads `.env` for the server and `npm run seed`. It's already installed with `uvicorn[standard]`; we import it, so it's declared. |
 | `@supabase/supabase-js` (frontend) | Frontend sign-in | Supabase's own client: sign-in, keeping the session across reloads, renewing the token before it runs out (U3) and signing out. We use only its `auth`. |
 
 ### Part 1: Backend data
@@ -43,8 +42,8 @@ The database, the settings and "today". Phase 1.
 
 | File | Change |
 | --- | --- |
-| `pyproject.toml`, `uv.lock` | The three backend dependencies above |
-| `accountable/config.py` | `Settings` gains `database_url` (from `DATABASE_URL`, `postgresql://` rewritten to `postgresql+psycopg://`; the SQLite file when unset), `supabase_url`, `supabase_publishable_key` and `is_postgres`. `from_env()` reads `.env` at the repo root first, except in test mode, where `.env`, `DATABASE_URL` and the Supabase settings are all ignored (R9). Outside test mode, a missing Supabase setting stops the start with a message naming it (R3). It takes the environment and the `.env` path as arguments, so tests never touch the real ones |
+| `pyproject.toml`, `uv.lock` | The two backend dependencies above |
+| `accountable/config.py` | `Settings` gains `database_url` (from `DATABASE_URL`, `postgresql://` rewritten to `postgresql+psycopg://`), `supabase_url`, `supabase_publishable_key` and `is_postgres`. It never reads `.env` (R1). `from_env()` decides the copy from the environment alone (R2): in test mode, `Settings.local()`, the SQLite file at `ACCOUNTABLE_DB` with the three shared settings ignored (R9); otherwise the shared app, which needs all three and never falls back to SQLite, stopping the start with a message naming the missing ones (R3). It takes the environment as an argument, so tests never touch the real one |
 | `accountable/db.py` | `make_engine` for both databases: SQLite keeps its pragmas and also registers Python's `str.lower` as its `lower()` function on every connection (search, Concern 19); Postgres gets `pool_pre_ping` and a small pool for Supabase's session pooler |
 | `accountable/schema.py` | The `users` table; `created_by` and `updated_by` on `organizations`, `contacts`, `deals` and `activities`, with their indexes |
 | `migrations/versions/0002_accounts.py` | New. Creates `users`, adds the eight columns and indexes without rebuilding any table, and on Postgres switches on row level security for every table, the ones from `0001` and `alembic_version` included (Concern 20) |
@@ -54,7 +53,7 @@ The database, the settings and "today". Phase 1.
 | `accountable/local_date.py` | New. A small ASGI middleware that reads `X-Local-Date` and sets it for the request |
 | `accountable/seed/sample_data.py` | The sample team (S6): three people with fixed UUIDs, made-up names and `example.com` emails, and who added and last changed each record |
 | `accountable/seed/loader.py` | Writes the sample team and `created_by` / `updated_by`. `clear()` leaves `users` alone apart from the sample team (S1) |
-| `accountable/seed/__main__.py` | Uses whichever database is in use (R2) and asks the Supabase prompt when it's Postgres (S1, Concern 21) |
+| `accountable/seed/__main__.py` | Resets the local copy's SQLite file only (`Settings.local()`), after the local prompt, and refuses when `DATABASE_URL` is set (S1, Concern 21) |
 | `tests/test_settings.py` | New |
 | `tests/test_migrations.py` | New |
 | `tests/test_today.py` | New |
@@ -102,13 +101,13 @@ The commands, the built app and Render. `dev:test` in Phase 1, the rest in Phase
 
 | File | Change |
 | --- | --- |
-| `package.json` | `start` (build the frontend, then one server on port 8000, R5) and `dev:test` (S7). `dev` and `seed` stay as they are: the backend reads `.env` itself |
-| `scripts/dev-test.mjs` | New. Deletes `data/ui.db`, then starts the API in test mode with that database and the app, on ports 8000 and 5173, without opening Chrome. Sets the variables in Node, so it works on Windows |
-| `scripts/start.mjs` | New. Builds the frontend, then runs uvicorn on port 8000 |
+| `package.json` | `dev` and `dev:test` run `scripts/dev.mjs` (S5, S7); `start` runs `scripts/start.mjs` (R5). `seed` stays as it is |
+| `scripts/dev.mjs` | Replaces the old dev script. The local copy: the API in test mode on `data/accountable.db` (or, with `--test`, a fresh `data/ui.db` and no Chrome), with the three shared settings taken out of its environment, and the app, on ports 8000 and 5173. Sets the variables in Node, so it works on Windows |
+| `scripts/start.mjs` | New. Reads the three settings from the shell or `.env` (R1), refuses without all three, builds the frontend, then runs uvicorn on port 8000 |
 | `accountable/frontend_files.py` | New. `mount_frontend(app, dist_dir)`: serves `frontend/dist` when it exists; any path outside `/api` that isn't a file gets `index.html`; an unknown `/api` path stays a JSON 404 (R4) |
 | `tests/test_frontend_files.py` | New, against a small `dist` made in `tmp_path` |
 | `render.yaml` | New. One web service, free plan, Python runtime: build `pip install uv && uv sync --frozen && npm ci && npm -w frontend run build`; start `uv run uvicorn accountable.main:app --host 0.0.0.0 --port $PORT`; health check `/api/health`; `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` with `sync: false`; `NODE_VERSION` and `PYTHON_VERSION` pinned (R6) |
-| `.env.example` | New. The three settings with no values, and a comment that `DATABASE_URL` is Supabase's session pooler address |
+| `.env.example` | New. The three settings with no values, and comments that `DATABASE_URL` is Supabase's session pooler address and that Supabase's sign-up must be switched off (R10) |
 | `.claude/agents/ui-check.md` | Starts from `npm run dev:test` and signs in as Riley Tester (S7, U12) |
 
 For the lead, in `main.py` (Phase 4): call `mount_frontend` after the API routes.
@@ -207,7 +206,7 @@ Each phase ends with the lead's wiring, `npm run check:quick` passing and a line
 2. Parts 2 and 5 in parallel, against the contracts. Part 2: token checks, the stand-in, `/config`, `/me`, `actor` through every write, and `conftest.py`. Part 5: auth, the API client, the gate and the sign-in screen, unit tests with the fake. Part 4 writes `dev:test`.
 3. The lead wires `main.py` and `App.tsx`. Part 5 adds the Playwright setup, sc1, sc10 (without the sign-out steps) and smoke. Every existing end-to-end test must pass signed in, unchanged.
 4. Part 6: who added it on screen and sc11.
-5. By hand: point `.env` at Supabase, run `npm run dev` and sign in with a real account. Check that `0002` ran, a new record shows the real person, and a request to Supabase's Data API with the publishable key reads nothing from any table (Concern 20). Run `npm run seed` and read the Supabase prompt.
+5. By hand: point `.env` at Supabase, switch off Supabase's sign-up (R10), run `npm start` and sign in with a real account. Check that `0002` ran, a new record shows the real person, a request to Supabase's Data API with the publishable key reads nothing from any table (Concern 20), and a sign-up through Supabase's API is refused. Check that `npm run seed` refuses while `DATABASE_URL` is set.
 
 **Phase 2: search.**
 1. Parts 3 and 7 in parallel, against the contract.
@@ -238,7 +237,8 @@ Review and `docs/IMPROVE.md` follow at Deploy. Acceptance criterion 8, the walk-
 | Fetching Supabase's keys on every request would be slow and need the internet in tests. | `PyJWKClient` caches the keys and refetches only for a key id it hasn't seen. Unit tests give the verifier a key made in the test, so nothing is fetched. |
 | Supabase's direct database address is IPv6 only, and Render's free plan can't reach it; its transaction pooler breaks psycopg's prepared statements. | `DATABASE_URL` is the session pooler address, which `.env.example` and `docs/STATUS.md` say. |
 | The stand-in drifts from what supabase-js sends and expects, so the end-to-end tests pass while real sign-in breaks. | The stand-in implements only the routes supabase-js calls, shaped from its source at the version installed. Phase 1 step 5 signs in against the real Supabase. |
-| Test mode reads `.env` and the end-to-end tests write to the team's database. | In test mode `Settings.from_env()` never reads `.env` and ignores `DATABASE_URL`. `test_settings.py` checks this with a `.env` that names a Postgres address. |
+| A local command or the end-to-end tests write to the team's database. | The backend never reads `.env`; test mode ignores the three shared settings, `scripts/dev.mjs` takes them out of the API's environment, and `npm run seed` refuses while `DATABASE_URL` is set. `test_settings.py` and `test_seed.py` check this. |
+| Supabase's sign-up is on by default, and the browser holds the publishable key (from `/config`), so anyone could make an account and sign in. | Switching it off is a step in setting up the project (R10), in `.env.example` and `docs/STATUS.md`, and checked by hand in Phase 1, step 5. |
 | Python's `lower()` and Postgres's differ on a few letters, so search results differ. | Python's on SQLite agrees with Postgres's on a UTF-8 database for every letter in Latin, Greek and Cyrillic. The one known difference (Turkish dotted İ) is accepted. Checked by hand in Phase 2. |
 | Postgres orders names by its locale, ignoring spaces and punctuation, so the order differs from SQLite's. | Order by `COLLATE "C"` on Postgres, which is code-point order like SQLite's. |
 | Every existing backend test now needs a token, and every frontend test a session. | `conftest.py` and `render.tsx` sign in by default, so existing tests change only where they assert whole records. |
@@ -266,11 +266,11 @@ Review and `docs/IMPROVE.md` follow at Deploy. Acceptance criterion 8, the walk-
 
 | File | Tests |
 | --- | --- |
-| `test_settings.py` | With no `DATABASE_URL`, SQLite at the default path or `ACCOUNTABLE_DB`. With one, Postgres through psycopg. A `.env` file is read outside test mode and ignored in test mode, including its `DATABASE_URL`. Outside test mode, a missing `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY` stops the start and names it. |
+| `test_settings.py` | In test mode, SQLite at the default path or `ACCOUNTABLE_DB`, with the shared settings ignored. Outside it, Postgres through psycopg and Supabase. Outside test mode, each missing setting stops the start and is named, and the server refuses SQLite. |
 | `test_migrations.py` | A database at `0001` with linked records upgrades to head with every row and link kept, and both people columns null. The migrations rendered as Postgres SQL switch on row level security for every table, and the SQLite run doesn't. `drop_everything` leaves a database that counts as new. |
 | `test_schema.py` (extended) | `schema.py` matches the migrated database, `users` and the eight columns included. |
 | `test_today.py` | A request's `X-Local-Date` is today for that request: late deals, follow-ups due and the dashboard's months follow it. Missing, malformed, or more than a day from the server's date: the server's date. |
-| `test_seed.py` (extended) | The sample team has three people with `example.com` emails. Every record and activity was added by one of them, all three appear, and about a third were last changed by a different one. A reset keeps people outside the sample team. The Supabase prompt when the database is Postgres, the local prompt otherwise, and nothing changes without "yes". |
+| `test_seed.py` (extended) | The sample team has three people with `example.com` emails. Every record and activity was added by one of them, all three appear, and about a third were last changed by a different one. A reset keeps people outside the sample team. The command refuses while `DATABASE_URL` is set and never touches Supabase, and nothing changes without "yes". |
 | `test_auth.py` | Every route but `/health` and `/config` answers 401 with no token, a malformed one, an expired one, the wrong audience, the wrong issuer, or one signed by another key; checked by walking the app's routes, so a new route can't be missed. A valid token gets through. Outside test mode, a token from the stand-in's key is refused. The person comes from the token's subject even when the body or a query names someone else. |
 | `test_people.py` | The first request adds the person to `users`; a token with a new name or email updates them. Initials and names (U6): "Ana Ruiz" AR, "Cher" C, "Mary Jo van Dyke" MD, extra spaces ignored, "émile zola" ÉZ, no name gives the email and its first letter. `GET /me`. |
 | `test_who_changed.py` | Creating each kind of record sets both people. A change by a second person sets only `updated_by`. Winning a deal sets the main contact's `updated_by` to the winner (D10). A move on the board sets the deal's; the cards renumbered beside it keep theirs (P3). Deleting an organization or contact leaves the linked records' `updated_by` alone. A body with `created_by` or `updated_by` is refused. A record with no one recorded returns `null`. Timelines and recent activity carry who logged each activity. |
@@ -315,7 +315,7 @@ Each fails on any console error, and runs in test mode with the stand-in, never 
 
 ### By hand
 
-- Phase 1, step 5, against Supabase: real sign-in, who added a record, the seed prompt, and the Data API seeing nothing.
+- Phase 1, step 5, against Supabase: real sign-in, who added a record, sign-up refused, the Data API seeing nothing, and the seed refusing.
 - Phase 2: the same searches on SQLite and Supabase.
 - Phase 3: ui-check in all three modes.
 - Phase 4: `npm start` against Supabase, then the deployed app at its `onrender.com` address (success criterion 6).
