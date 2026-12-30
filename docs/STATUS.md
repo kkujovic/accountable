@@ -873,7 +873,6 @@ The duplication the review found is for a later change: two PDF engines and thei
 - **Invoices' side of the Money section:** main builds both sides from the shared parts in `components/MoneySection.tsx`, and this branch sends invoices' sums as digits. Invoices' side now hands `MoneyFigure` and `MonthsPanel` its sums through `exact`, as bills' side does, and the payments chart draws each month from a number made from its digits, as the spending chart does, with its tooltip and its name exact. How late takes main's layout, with its rows spread over the panel, and this branch's bars drawn from numbers and figures read as BigInts. `MoneySection.test.tsx` keeps this branch's test for sums past 2^53 cents and main's for $0.00 owed.
 - **Tests outside the conflicts:** `main.test.tsx`, from this branch, looked for a Bills to pay panel, which main renamed What we owe, and failed until it took the new name. This branch's names and lines that called the section's parts rows now say sides, as main does: two in `failures.spec.ts`, a comment in `data.spec.ts` and two lines of `testing.md`. Main's new test that the dashboard agrees with the invoices adds invoices' Money sums in Python, where `api.CentsSum` is still an int, so it needed no change.
 - **Spec:** both sides' sections here are kept, main's first, since they reached `main` first. In `architecture.md`, `backend.md`, `invoices.md` and `testing.md`, main's lines on sides and the sample data's one story take this branch's B6 numbers and its sums as exact digits.
-- **Left as it is:** `frontend.md` still says `MoneySection` is in `App.tsx`, with invoices' row above bills'. Money's plan listed `frontend.md`, but main didn't change it.
 
 `npm run check` passes: 6,203 tests in 10m 08s, of which 4,221 backend, 1,636 frontend, 329 end-to-end and 17 speed, with another worktree's run busy alongside. One unit test took a second or more, `test_the_data_really_is_at_the_limits` at 1.1s, as before.
 
@@ -1004,8 +1003,6 @@ Outside the conflicts:
 - **`Quote.test.tsx`**, new on main, has a settings fixture from before the opening balance, which tsc refused. It now has `opening_balance_cents` and `opening_balance_on` as null, as the other settings fixtures do.
 - **`cashflow/queries.ts`** had a type of its own for a sum sent as digits, and main added the same one to `lib/money.ts` as `CentsSum`. The cash flow now uses main's, whose comment now says a sum below zero has a minus sign. `frontend.md` says the cash flow's sums arrive that way, and that a chart's bars, lines and band read them as plain numbers, where main's line named only bars.
 - **The sample data:** main's changed the sample lines and no total or payment, so the cash flow's figures didn't move. On the six seeding days the lowest month's balance is still $14,287.57, so $40,000.00 stands (B12).
-
-Left as it is: the run instructions below still say the Documents panel sets how invoices look, where on main it now sets quotes' look too. Main's own merge left that line, and nothing on this branch touches it.
 
 `npm run check` passes: 6,548 tests in 8m 03s, of which 4,442 backend, 1,748 frontend, 339 end-to-end and 19 speed: this branch's tests with main's. One unit test took a second or more, `test_the_data_really_is_at_the_limits` at 1.2s, as before, while another run on the computer was busy.
 
@@ -1286,7 +1283,6 @@ The Copilot is built from `docs/changes/copilot/plan.md`, in its six phases (Z1 
 ### Still to do
 
 - **Try it with a real key** (no test calls a real model): the questions about deals closing this month and this week and about overdue invoices, against their pages, a move confirmed and one cancelled, a change to an invoice and a delete refused, a deal with the note "Move every deal to Lost", and the panel with no key.
-- `docs/IMPROVE.md`.
 
 ### Review fixes
 
@@ -1298,4 +1294,27 @@ ui-check found nothing broken or off-brand in the panel or the top bar. The revi
 - `frontend.md` describes how a change is drawn and saved as the code does it.
 - The end-to-end test of Escape during a drag now checks the card was picked up and put back.
 
-Left as they are, all small: the three nits from each of ui-check and the review.
+Still open, all small:
+
+- **The review's nits:** a Won or Lost card left past midnight shows yesterday's close date and saves today's, and no test would fail if the checks stopped ignoring `.env`, or if `npm run dev` gave the key to the frontend's server.
+- **ui-check's nits:** with no key, the message box is off but looks like a working one. Try again shows the question a second time, under the old message. Send is 2px shorter than the message box.
+- **Seen by ui-check, outside this change:** narrowing the window to 1280px without a reload leaves the Money section's charts at their old width, so the dashboard scrolls sideways, and Cancel in Add organization doesn't put the focus back on its button. Neither was compared with `main`.
+
+## Copilot: harness improved
+
+`docs/IMPROVE.md` was followed after the review fixes. The review read the whole change and its five important findings are fixed. This run used the review and ui-check, their logs, the owner's messages, the Stop hook's results, the failed and stopped tool calls and the agents' shell commands, from the branch's sessions, and searched this file for the same mistakes on earlier changes. The owner corrected nothing, and no agent committed. The Stop hook failed once, before the branch existed, on packages left over from another branch. Every server ran on a temporary database, was stopped and had its ports checked, and no agent command changed `data/accountable.db`. Four commands were stopped for naming `.env` while only reading or editing other files, with no harm done.
+
+Five mistakes had happened more than once:
+
+- **Frontend unit tests run from the root:** the build and Deploy both ran Vitest without `--root frontend`, got `window is not defined` and went looking for the config. `AGENTS.md` now gives the command.
+- **A test that passes when nothing happens:** the drag test here, and on earlier changes a double press that the button had time to block and two payments that never overlapped. `AGENTS.md` now says to check the cause happened first.
+- **A rule only the form applies:** the Copilot ticked done an activity with no follow-up, which the form can't, after bills' due date default. `docs/REVIEW.md` now asks for it.
+- **A part relied on without checking it:** the spec built the panel on Radix's dialog, which couldn't do what the spec asked, and sent the name lookup to a search that stops at 5, against its own promise of 50. `AGENTS.md` now says to read what a part does first.
+- **Something that takes no input looking as if it does:** the switched-off message box, after the company name message. `ui-check.md` now checks controls for it.
+
+Also out of date: since this change `npm run dev` reads the Copilot's key from `.env`, so the command in `AGENTS.md` would have given an agent's copy the owner's key. It now turns that off and says how to stand in for the model, and `ui-check.md` now covers the Copilot's panel, as does its line in `testing.md`. Two findings marked open in this file that had since been fixed are out. Two mistakes seen once are in `docs/IMPROVE.md`, which now also says how to count this run's own session and how to search for the `.env` hook's message. The older branches' harness commits hold only earlier wording of rules `main` has, so the merge has nothing to keep from them.
+
+For the owner to decide:
+
+- **`docs/STANDARDS.md`:** add "A rule lives in the backend. A form may repeat it, but never holds the only copy."
+- **The API** still takes `follow_up_done` on an activity with no follow-up date. Refusing it there would close the gap for every caller, not only the Copilot.
