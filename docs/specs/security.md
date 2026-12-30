@@ -19,7 +19,8 @@ Part of the [spec](../spec.md), which has the summary, the terms, the quality ru
 ### Keys and settings
 
 - The browser holds only the Supabase URL and the publishable key. The database password, inside `DATABASE_URL`, stays on the server.
-- The three settings live in `.env` on this computer and in Render's own settings for the shared app. `.env` stays out of git, `render.yaml` names the settings without their values, and gitleaks allows a key in `.env` and nowhere else. CI uses no secrets.
+- The OpenRouter key stays on the backend too. The backend sends it to OpenRouter and nowhere else, `GET /copilot` says only whether there is one, and it's never built into the page, written to a log or repeated in a message.
+- The three settings, and the Copilot's two (C12), live in `.env` on this computer and in Render's own settings for the shared app. `.env` stays out of git, `render.yaml` names the settings without their values, and gitleaks allows a key in `.env` and nowhere else. CI uses no secrets.
 - The company settings ([B1](settings.md#company-settings)) are the team's data, not keys or configuration. They hold no secrets, live in the database with the records, and are never read from `.env`.
 - The app never uses Supabase's secret key. The backend reaches the database through `DATABASE_URL`, and checks tokens with the public keys.
 
@@ -43,6 +44,15 @@ Part of the [spec](../spec.md), which has the summary, the terms, the quality ru
 - Website links must be `http` or `https`, so a saved value can't run a script when clicked.
 - A quote's PDF draws everything typed as plain text, never as markup or formatting (Q32), so a description or a name can't change what the PDF shows or does. The PDF is made by the backend from the saved quote, at the request of a signed-in person, and its route needs a token like every other.
 - The backend works out every amount on a quote from its lines and the tax rate, and never takes a subtotal, tax or total from the request (Q15).
+
+### The Copilot
+
+- The model never acts. It can only ask for one of the tools in `shared/copilot-tools.json`, and the browser checks each request against that list before doing anything. The backend's `copilot/` passes messages to OpenRouter and back, and has no way to read or change a record.
+- A change is sent by the browser, once the person presses Confirm, through the same routes as the app's forms and with the same checks. So a model that's wrong, or talked round by text in a record, can do no more than put up a card (Z21, Z22).
+- Text in records is untrusted, because anyone who can type a note could write a command in it. It goes to the model marked as data, and an answer is drawn as plain text, with no HTML, images or links, so an answer can't run a script or send anything to another site (Z23).
+- `POST /copilot/reply` takes messages from the person, the Copilot and its tools only, so a request can't replace the Copilot's instructions, which the backend adds itself. A signed-in person could still send made-up messages of their own, and would gain nothing: the reply is only words and requests for tools, and they can already do all that the tools can.
+- The backend calls one address, OpenRouter's, over HTTPS. Only the tests can point it elsewhere, at their stand-in, through `ACCOUNTABLE_OPENROUTER_URL`. It sends no name for the app and no address for it. A refusal from OpenRouter never reaches the browser as a 401, which would sign the person out.
+- What people ask, and the records looked up for it, leave Accountable for OpenRouter and the model's provider (Z25). A free model's provider may keep them or train on them. OpenRouter's own privacy settings, in its dashboard, decide which providers the key can use. The backend's log keeps only that a request failed and its status, never the text.
 
 ### Invoices and the logo
 
