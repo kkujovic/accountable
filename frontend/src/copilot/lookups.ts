@@ -124,7 +124,7 @@ function found({ id, name, industry, organization_name, stage, unit_price_cents 
 }
 
 async function findRecords({ text }: LookupFields["find_records"], { read }: Context): Promise<Found> {
-  const reply = await read<SearchReply>(`/search${query({ q: text })}`);
+  const reply = await read<SearchReply>(`/search${query({ q: text, limit: MOST })}`);
   const kinds = Object.entries(reply).map(([kind, group]) => {
     const records = group.results.map(found);
     return [kind, { matching: group.count, left_out: group.count - records.length, records }] as const;

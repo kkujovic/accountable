@@ -114,6 +114,20 @@ def test_each_group_shows_five_with_the_count_of_all(api, make):
     assert [result["name"] for result in found["results"]] == ["A Sam", "B Sam", "C Sam", "D Sam", "E Sam"]
 
 
+def test_a_longer_list_of_each_kind_can_be_asked_for_up_to_50(api, make):
+    for number in range(51):
+        make.organization(f"Sam {number}")
+    found = api.get(SEARCH, params={"q": "sam", "limit": 50}).json()["organizations"]
+    assert (found["count"], len(found["results"])) == (51, 50)
+
+
+@pytest.mark.parametrize("limit", ["0", "51", "many"])
+def test_a_limit_outside_1_to_50_is_refused(api, limit):
+    reply = api.get(SEARCH, params={"q": "sam", "limit": limit})
+    assert reply.status_code == 422
+    assert set(reply.json()["fields"]) == {"limit"}
+
+
 def test_the_same_name_twice_keeps_the_older_first(api, make):
     first = make.organization("Twin")
     second = make.organization("Twin")

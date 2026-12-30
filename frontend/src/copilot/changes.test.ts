@@ -198,6 +198,29 @@ describe("an activity's card", () => {
     expect(drawn.body).toEqual({ follow_up_done: true });
   });
 
+  it("can't tick done an activity that has no follow-up, as the form can't", async () => {
+    const records = crmRecords();
+    Object.assign(records["/activities/5"], { follow_up_date: null });
+    const drawn = await drawCard(request("edit_activity", { id: 5, follow_up_done: true }), context(records));
+    expect(drawn).toEqual({ reason: "The activity has no follow-up date, so it can't be marked done." });
+  });
+
+  it("ticks done a follow-up given its date in the same change", async () => {
+    const records = crmRecords();
+    Object.assign(records["/activities/5"], { follow_up_date: null });
+    const fields = { id: 5, follow_up_date: "2026-11-09", follow_up_done: true };
+    const drawn = await card("edit_activity", fields, records);
+    expect(drawn.body).toEqual({ follow_up_date: "2026-11-09", follow_up_done: true });
+  });
+
+  it.each(["2026-11-04T09", "20261104T0900", "2026-11-04T0900"])(
+    "reads a time written as %s, rather than failing to draw the card",
+    async (occurred_at) => {
+      const drawn = await card("edit_activity", { id: 5, occurred_at });
+      expect(drawn.body).toEqual({ occurred_at: new Date(2026, 10, 4, 9).toISOString() });
+    },
+  );
+
   it("takes a time in the same minute as the same time", async () => {
     const shown = new Date("2026-11-01T15:30:00Z");
     const same = `${shown.getFullYear()}-11-01T${String(shown.getHours()).padStart(2, "0")}:${String(shown.getMinutes()).padStart(2, "0")}`;

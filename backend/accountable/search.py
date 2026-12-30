@@ -1,5 +1,5 @@
 """The top bar's search, GET /search: the check on the text, one query over the kinds
-each area gives it, the order, the limit of 5 and the counts (K1 to K8).
+each area gives it, the order, how many of each are shown and the counts (K1 to K8).
 
 It knows nothing about any area's tables. Each area's own search.py gives its kinds,
 and main.py hands them over.
@@ -17,6 +17,8 @@ from sqlalchemy import ColumnElement, Connection, Row, Select, Text, cast, func,
 from accountable import db
 
 SHOWN = 5
+MOST_ASKED = 50
+"""The most of each kind a caller can ask for, such as the Copilot (Z9)."""
 LONGEST = 100
 LIKE_ESCAPE = "/"
 
@@ -53,6 +55,7 @@ def _search_text(value: str) -> str:
 
 
 SearchText = Annotated[str, Query(), AfterValidator(_search_text)]
+Limit = Annotated[int, Query(ge=1, le=MOST_ASKED)]
 
 
 class Group(BaseModel):
@@ -93,8 +96,8 @@ def _in_order(rows: list[Row], text: str) -> list[Row]:
     return sorted(rows, key=lambda row: (not row.name.lower().startswith(start), _alphabetical(row.name), row.id))
 
 
-def _group(rows: list[Row], result: Callable[[Row], BaseModel]) -> Group:
-    return Group(count=len(rows), results=[result(row) for row in rows[:SHOWN]])
+def _group(rows: list[Row], result: Callable[[Row], BaseModel], limit: int) -> Group:
+    return Group(count=len(rows), results=[result(row) for row in rows[:limit]])
 
 
 def router(kinds: Sequence[Kind]) -> APIRouter:
@@ -102,9 +105,9 @@ def router(kinds: Sequence[Kind]) -> APIRouter:
     routes = APIRouter()
 
     @routes.get("/search")
-    def search(q: SearchText) -> dict[str, Group]:
+    def search(q: SearchText, limit: Limit = SHOWN) -> dict[str, Group]:
         with db.reading() as conn:
             rows = _in_order(_matching(conn, kinds, q), q)
-        return {kind.name: _group([row for row in rows if row.kind == kind.name], kind.result) for kind in kinds}
+        return {kind.name: _group([row for row in rows if row.kind == kind.name], kind.result, limit) for kind in kinds}
 
     return routes

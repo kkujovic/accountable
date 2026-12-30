@@ -337,8 +337,14 @@ describe("the search", () => {
       deals: { count: 1, results: [{ id: 2, name: "Acme rollout", stage: "new", organization_name: "Acme" }] },
       products: { count: 1, results: [{ id: 3, name: "Acme kit", unit_price_cents: 100 }] },
     };
-    const { data, line, paths } = await run("find_records", { text: "a&b" }, { "/search?q=a%26b": reply });
-    expect(paths).toEqual(["/search?q=a%26b"]);
+    const { data, line, paths } = await run(
+      "find_records",
+      { text: "a&b" },
+      {
+        "/search?q=a%26b&limit=50": reply,
+      },
+    );
+    expect(paths).toEqual(["/search?q=a%26b&limit=50"]);
     expect(data.organizations).toMatchObject({ matching: 7, left_out: 6 });
     expect(data.deals.records[0]).toEqual({ id: 2, name: "Acme rollout", stage: "New", organization: "Acme" });
     expect(data.products.records[0].unit_price).toBe("$1.00");

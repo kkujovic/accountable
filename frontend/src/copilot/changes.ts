@@ -111,8 +111,9 @@ function website(value: string | null | undefined) {
 
 /** A date and time with no zone is the person's own, as the form's box is. One that isn't a time is left alone. */
 function instant(value: string) {
-  const shown = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00` : value;
-  return isValid(parseISO(shown)) ? new Date(shown).toISOString() : value;
+  // Converted by what checked it: new Date() can't read every form parseISO takes.
+  const time = parseISO(value);
+  return isValid(time) ? time.toISOString() : value;
 }
 
 /** The form's box only holds minutes, so a time in the same minute is the same time. */
@@ -403,6 +404,10 @@ async function addActivity(fields: ChangeFields["add_activity"], { now, read }: 
 
 async function editActivity({ id, ...fields }: ChangeFields["edit_activity"], { read }: DrawContext): Promise<Draft> {
   const now = await current<Activity & { about: About }>("activity", id, read);
+  const followUp = fields.follow_up_date === undefined ? now.follow_up_date : fields.follow_up_date;
+  if (fields.follow_up_done && !followUp) {
+    throw new NoCard("The activity has no follow-up date, so it can't be marked done.");
+  }
   const asked = fields.occurred_at === undefined ? undefined : instant(fields.occurred_at);
   const after = {
     ...fields,

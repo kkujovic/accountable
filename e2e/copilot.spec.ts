@@ -11,6 +11,7 @@ import {
   column,
   isoDay,
   makeCopyFolder,
+  pressKeys,
   queueReplies,
   resetStandIn,
   resetToSampleData,
@@ -339,9 +340,14 @@ test("Escape on the board cancels a drag and leaves the panel open", async ({ pa
   await page.goto("/pipeline");
   await openCopilot(page);
   await card(page, "Copilot dragged").focus();
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Escape");
+  // What a screen reader hears says when the card is up, over the next column and back.
+  const heard = page.locator('[id^="DndLiveRegion"]');
+  await pressKeys(page, "Space");
+  await expect(heard).toHaveText(/^(Picked up Copilot dragged|Copilot dragged is over New)\.$/);
+  await pressKeys(page, "ArrowRight");
+  await expect(heard).toHaveText("Copilot dragged is over Qualified.");
+  await pressKeys(page, "Escape");
+  await expect(heard).toHaveText("Copilot dragged was put back.");
   await expect(column(page, "new").locator('[data-deal="Copilot dragged"]')).toBeVisible();
   await expect(panel(page)).toBeVisible();
 });

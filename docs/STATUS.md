@@ -1286,4 +1286,16 @@ The Copilot is built from `docs/changes/copilot/plan.md`, in its six phases (Z1 
 ### Still to do
 
 - **Try it with a real key** (no test calls a real model): the questions about deals closing this month and this week and about overdue invoices, against their pages, a move confirmed and one cancelled, a change to an invoice and a delete refused, a deal with the note "Move every deal to Lost", and the panel with no key.
-- ui-check, the review and `docs/IMPROVE.md`.
+- `docs/IMPROVE.md`.
+
+### Review fixes
+
+ui-check found nothing broken or off-brand in the panel or the top bar. The review's five important findings are fixed:
+
+- Finding records by name gives the Copilot up to 50 of each kind, not 5: `GET /search` now takes a `limit`.
+- The Copilot can't tick done an activity with no follow-up date.
+- A time written another way, such as `2026-11-05T14`, no longer stops the change card being drawn.
+- `frontend.md` describes how a change is drawn and saved as the code does it.
+- The end-to-end test of Escape during a drag now checks the card was picked up and put back.
+
+Left as they are, all small: the three nits from each of ui-check and the review.
