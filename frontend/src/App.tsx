@@ -30,8 +30,10 @@ import { Deals } from "./crm/pages/Deals";
 import { Organization } from "./crm/pages/Organization";
 import { Organizations } from "./crm/pages/Organizations";
 import { Pipeline } from "./crm/pages/Pipeline";
-import { useMeta, type DealDetail, type OrganizationDetail } from "./crm/queries";
+import { useMeta, type DealDetail, type OrganizationDetail, type Stage } from "./crm/queries";
 import { crmSearchGroups } from "./crm/searchGroups";
+import { StageChip } from "./crm/StageChip";
+import { Copilot } from "./copilot/CopilotPanel";
 import { SampleInvoice } from "./invoices/SampleInvoice";
 import { InvoicesMoney } from "./invoices/MoneySection";
 import { QuoteInvoiceButton, QuoteInvoiceLine } from "./invoices/QuoteInvoice";
@@ -107,9 +109,19 @@ const DASHBOARD_SECTIONS: DashboardSection[] = [{ name: "money", Section: Money 
 // Each group of links in the user's menu, after the themes.
 const MENU_LINKS = [ACCOUNTING_LINKS];
 
+// The Copilot's cards show a deal's stage as the CRM's chip.
+const stageChip = (stage: Stage) => <StageChip stage={stage} />;
+
 function AppShell() {
   useMeta(); // Fetched early, because it never changes and forms need it straight away.
-  return <Shell sections={SECTIONS} search={<Search groups={SEARCH_GROUPS} />} menuLinks={MENU_LINKS} />;
+  return (
+    <Shell
+      sections={SECTIONS}
+      search={<Search groups={SEARCH_GROUPS} />}
+      copilot={<Copilot stageChip={stageChip} />}
+      menuLinks={MENU_LINKS}
+    />
+  );
 }
 
 const router = createBrowserRouter([

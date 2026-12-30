@@ -269,6 +269,10 @@ class About(BaseModel):
     name: str
 
 
+class ActivityDetail(Activity):
+    about: About
+
+
 class TimelineEntry(BaseModel):
     kind: Literal["activity", "stage_change"]
     id: int

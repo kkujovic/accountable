@@ -2,10 +2,11 @@
 // Node built-ins only: on the first run, no npm package is installed yet.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const MIN_NODE_MAJOR = 24;
@@ -18,9 +19,17 @@ export const LOCKFILE_MARGIN_MS = 2000;
 /** The shared app's settings. With all three, the backend runs as the shared app, against Supabase. */
 export const SHARED_SETTINGS = ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"];
 
-// The names the shared app's build reads, and uv's own way to load a settings file such as .env.
+/**
+ * The Copilot's settings, for the backend alone. Neither is required, unlike the shared app's:
+ * without a key the app runs, and the Copilot's panel says it needs one (C9, C12).
+ */
+export const COPILOT_SETTINGS = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL"];
+
+// The Copilot's settings, which only a backend is given, the names the shared app's build
+// reads, and uv's own way to load a settings file such as .env.
 const LEFT_OUT_LOCALLY = new Set([
   ...SHARED_SETTINGS,
+  ...COPILOT_SETTINGS,
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_PUBLISHABLE_KEY",
   "UV_ENV_FILE",
@@ -54,9 +63,26 @@ export function afterFailedInstall(hasNodeModules) {
   return { stop: true, message: "Couldn't install the packages. The first run needs an internet connection." };
 }
 
+/** The settings file's text, or nothing where there's no file, or ACCOUNTABLE_ENV_FILE is off, as in every test. */
+export function readSettingsFile(env = process.env, file = path.join(ROOT, ".env")) {
+  return env.ACCOUNTABLE_ENV_FILE !== "off" && existsSync(file) ? readFileSync(file, "utf8") : "";
+}
+
+/** Each named setting, from the shell where it's set there and from the settings file otherwise. A blank one is unset. */
+export function pickSettings(names, shell, fileText = "") {
+  const fromFile = parseEnv(fileText);
+  const found = names.map((name) => [name, [shell[name], fromFile[name]].find((value) => value?.trim())]);
+  return Object.fromEntries(found.filter(([, value]) => value));
+}
+
+export function copilotSettings(shell, fileText) {
+  return pickSettings(COPILOT_SETTINGS, shell, fileText);
+}
+
 /**
  * The environment for every command but npm start: the shell's, without the shared app's
- * settings, so nothing the local commands start can reach Supabase, whatever the shell has.
+ * settings, so nothing the local commands start can reach Supabase, whatever the shell has,
+ * and without the Copilot's, which the script that starts a backend hands to it.
  */
 export function localEnv(env = process.env) {
   // Windows ignores case in these names, so database_url there is the same setting.

@@ -1,0 +1,620 @@
+{
+  "about": "The Copilot's tools (Z5, Z12, Z21): each one's name, what it's for, and its fields as a JSON schema that allows no other field. backend/accountable/copilot gives them to the model, and frontend/src/copilot/tools.ts checks each request from the model against them. There is no tool that deletes, or that changes anything but an organization, contact, deal or activity.",
+  "tools": [
+    {
+      "name": "find_records",
+      "description": "Find organizations, contacts, deals and active products whose name holds some text. Use it to get a record's id from its name.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Part of a name."
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_organizations",
+      "description": "List organizations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "type": "string",
+            "description": "Only this industry."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_contacts",
+      "description": "List contacts.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["lead", "qualified", "customer"]
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_deals",
+      "description": "List deals. With close_from or close_to and no stages, it gives the deals closing then: open deals only, late ones included.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+            },
+            "description": "Only deals in these stages."
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "close_from": {
+            "type": "string",
+            "format": "date",
+            "description": "Close date on or after this, yyyy-mm-dd."
+          },
+          "close_to": {
+            "type": "string",
+            "format": "date",
+            "description": "Close date on or before this, yyyy-mm-dd."
+          },
+          "late": {
+            "type": "boolean",
+            "description": "true for only late deals: open, with a close date before today."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_crm_record",
+      "description": "One organization, contact or deal: its fields, what's linked to it and its 20 newest timeline entries.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["organization", "contact", "deal"]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": ["kind", "id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_sales_figures",
+      "description": "The dashboard's sales figures: revenue, the pipeline, expected revenue, and every follow-up not yet done, overdue or upcoming.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_products",
+      "description": "List the price list's products.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["active", "archived"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_quotes",
+      "description": "List quotes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["draft", "sent", "accepted", "declined", "expired"],
+            "description": "expired is a sent quote past its valid-until date."
+          },
+          "deal_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_invoices",
+      "description": "List invoices.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "shows_as": {
+            "type": "string",
+            "enum": ["draft", "issued", "part_paid", "overdue", "paid", "void"],
+            "description": "The status the invoice shows."
+          },
+          "deal_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "due_from": {
+            "type": "string",
+            "format": "date",
+            "description": "Due on or after this, yyyy-mm-dd."
+          },
+          "due_to": {
+            "type": "string",
+            "format": "date",
+            "description": "Due on or before this, yyyy-mm-dd."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_document",
+      "description": "One quote or invoice, with its lines and totals, and an invoice's payments.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["quote", "invoice"]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": ["kind", "id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_bills",
+      "description": "List the bills received from suppliers.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["unpaid", "overdue", "paid"],
+            "description": "unpaid includes overdue ones."
+          },
+          "supplier_id": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The organization the bill is from."
+          },
+          "category": {
+            "type": "string",
+            "enum": ["software", "contractors", "travel", "office", "marketing", "other"]
+          },
+          "due_from": {
+            "type": "string",
+            "format": "date",
+            "description": "Due on or after this, yyyy-mm-dd."
+          },
+          "due_to": {
+            "type": "string",
+            "format": "date",
+            "description": "Due on or before this, yyyy-mm-dd."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_money",
+      "description": "What customers owe and have paid, and what the business owes and spends.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_cash_flow",
+      "description": "Money in, money out and the cash balance for the last 12 months and the next 3. With a month, what's expected in it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "This month or one of the next three, yyyy-mm."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_profit_and_loss",
+      "description": "Revenue, expenses and profit for a month, quarter or year.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": ["month", "quarter", "year"]
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "A day in the period, yyyy-mm-dd. Today if left out."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_balance_sheet",
+      "description": "What the business owns and owes at the end of a day.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day, yyyy-mm-dd. Today if left out."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_aged_balances",
+      "description": "What customers owe, or what the business owes suppliers, by how long it's past due.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": ["customers", "suppliers"]
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day, yyyy-mm-dd. Today if left out."
+          }
+        },
+        "required": ["side"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_journal_entries",
+      "description": "The books' journal entries, newest first.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "receivable",
+              "payable",
+              "tax_payable",
+              "owners_equity",
+              "revenue",
+              "expense_software",
+              "expense_contractors",
+              "expense_travel",
+              "expense_office",
+              "expense_marketing",
+              "expense_other"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "A date, yyyy-mm-dd."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "A date, yyyy-mm-dd."
+          },
+          "text": {
+            "type": "string",
+            "description": "Part of a description or document number."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_organization",
+      "description": "Add an organization. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_organization",
+      "description": "Edit an organization. Send only the fields to change. null clears a field. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "website": {
+            "type": ["string", "null"]
+          },
+          "industry": {
+            "type": ["string", "null"]
+          },
+          "notes": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_contact",
+      "description": "Add a contact at an organization. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "job_title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["lead", "qualified", "customer"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_contact",
+      "description": "Edit a contact. Send only the fields to change. null clears a field. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "organization_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "email": {
+            "type": ["string", "null"]
+          },
+          "phone": {
+            "type": ["string", "null"]
+          },
+          "job_title": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["lead", "qualified", "customer"]
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_deal",
+      "description": "Add a deal, with an organization and a main contact. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "main_contact_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+          },
+          "value": {
+            "type": "number",
+            "description": "Whole US dollars."
+          },
+          "probability": {
+            "type": "number",
+            "description": "From 0 to 100. Leave it out to take the stage's usual one."
+          },
+          "close_date": {
+            "type": "string",
+            "description": "yyyy-mm-dd."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_deal",
+      "description": "Edit a deal, such as moving it to another stage. Send only the fields to change. null clears a field. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "organization_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "main_contact_id": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "stage": {
+            "type": "string",
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+          },
+          "value": {
+            "type": "number",
+            "description": "Whole US dollars."
+          },
+          "probability": {
+            "type": "number",
+            "description": "From 0 to 100. Leave it out to take the stage's usual one."
+          },
+          "close_date": {
+            "type": "string",
+            "description": "yyyy-mm-dd."
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_activity",
+      "description": "Log a note, call or email with a contact or a deal (give one of contact_id and deal_id), with an optional follow-up date. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "deal_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": ["note", "call", "email"]
+          },
+          "description": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "description": "When it happened, yyyy-mm-ddThh:mm in the team's time. Now if left out."
+          },
+          "follow_up_date": {
+            "type": "string",
+            "description": "yyyy-mm-dd."
+          },
+          "follow_up_done": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_activity",
+      "description": "Edit an activity, such as ticking its follow-up done. Its id is in its record's timeline. Send only the fields to change. null clears a field. The person sees a card with the change and must press Confirm before anything is saved.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": ["note", "call", "email"]
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "occurred_at": {
+            "type": "string",
+            "description": "When it happened, yyyy-mm-ddThh:mm in the team's time. Now if left out."
+          },
+          "follow_up_date": {
+            "type": ["string", "null"],
+            "description": "yyyy-mm-dd, or null to clear it."
+          },
+          "follow_up_done": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

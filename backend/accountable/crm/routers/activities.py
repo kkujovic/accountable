@@ -3,7 +3,7 @@ from sqlalchemy import delete, insert, select, update
 
 from accountable import api, db, who
 from accountable.auth import CurrentUser
-from accountable.crm import schemas
+from accountable.crm import schemas, timeline
 from accountable.crm.tables import activities, contacts, deals
 
 router = APIRouter(prefix="/activities")
@@ -31,6 +31,21 @@ def add_activity(body: schemas.ActivityCreate, user: CurrentUser, now: api.Now) 
             insert(activities).values(**values, **who.added(user, now)).returning(activities.c.id)
         ).scalar_one()
         return schemas.Activity(**_get(conn, new_id)._mapping)
+
+
+@router.get("/{activity_id}")
+def get_activity(activity_id: api.PathId) -> schemas.ActivityDetail:
+    """With the contact or deal it's about, for the Copilot's change card (Z14)."""
+    query = (
+        select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
+        .select_from(timeline.activities_with_names)
+        .where(activities.c.id == activity_id)
+    )
+    with db.reading() as conn:
+        row = conn.execute(query).one_or_none()
+    if row is None:
+        raise HTTPException(404, "Activity not found")
+    return schemas.ActivityDetail(**row._mapping, about=timeline.about(row))
 
 
 @router.patch("/{activity_id}")

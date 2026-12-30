@@ -406,6 +406,23 @@ def test_an_activity_needs_exactly_one_of_contact_and_deal(api, linked, make):
     assert api.post(ACTIVITIES, json={**body, "deal_id": deal}).status_code == 201
 
 
+def test_one_activity_is_read_by_its_id_with_what_its_about(api, linked, make):
+    _organization, contact = linked
+    deal = make.deal("Renewal")
+    on_deal = make.activity(deal_id=deal, type="call", follow_up_date=TODAY)
+    on_contact = make.activity(contact_id=contact, description="Met for lunch")
+
+    read = api.get(f"{ACTIVITIES}/{on_deal}").json()
+    assert read["about"] == {"kind": "deal", "id": deal, "name": "Renewal"}
+    assert (read["type"], read["deal_id"], read["follow_up_date"]) == ("call", deal, TODAY.isoformat())
+    assert api.get(f"{ACTIVITIES}/{on_contact}").json()["about"] == {
+        "kind": "contact",
+        "id": contact,
+        "name": "Sam Carter",
+    }
+    assert api.get(f"{ACTIVITIES}/999").status_code == 404
+
+
 def test_an_activity_on_a_missing_record_is_refused(api):
     assert "deal_id" in error_fields(api.post(ACTIVITIES, json={"description": "Hi", "deal_id": 999}))
 

@@ -1076,7 +1076,7 @@ Built on the `quote-to-invoice` branch from `docs/changes/quote-to-invoice/plan.
 
 Accountable runs two ways:
 
-- **The local copy**, from `npm run dev`, runs on your own computer with made-up data and four made-up teammates. Nothing you enter leaves the computer.
+- **The local copy**, from `npm run dev`, runs on your own computer with made-up data and four made-up teammates. Nothing you enter leaves the computer, unless you [set up the Copilot](#set-up-the-copilot), which sends your messages and the records it looks up to OpenRouter.
 - **The shared app** is the team's Accountable, on Render, with its data in Supabase. Everyone signs in with their own email and password. `npm start` runs the same thing on your computer, against the same Supabase data. [The shared app](#the-shared-app) below says how to set it up.
 
 ### Install two things, once
@@ -1094,7 +1094,7 @@ Open a terminal in this folder and run:
 npm run dev
 ```
 
-The first time, this downloads what Accountable needs, so it takes a few minutes and needs an internet connection. After that it starts in seconds and works with no connection at all. When it's ready it prints an address:
+The first time, this downloads what Accountable needs, so it takes a few minutes and needs an internet connection. After that it starts in seconds and works with no connection at all, apart from the Copilot. When it's ready it prints an address:
 
 ```
 Accountable is running at http://localhost:5173
@@ -1119,6 +1119,25 @@ Below the dashboard's own part, the Money section starts with the cash flow: the
 The menu under your initials also has an Accounting group, with Profit and loss, Balance sheet, Journal and Aged balances. Each page says its report is coming soon. Behind them the books are kept: the first start after this change posts the entries for every invoice, payment, bill and opening balance the database already has, so the books are complete from the start, and on a new database the sample data posts its own.
 
 The search box in the top bar finds organizations, contacts, deals and active products by any part of their name. The round button at the top right, with your initials, opens a menu with your name, the theme, Company settings and Sign out. Company settings holds the business's details for its quotes and invoices: its name, address, email and phone, the sales tax, the payment terms, and the prefixes for quote and invoice numbers. Its Cash panel holds the opening balance, the cash in the bank at the start of a chosen day, which the dashboard's cash flow counts from. Its Documents panel sets how quotes and invoices look: one of three designs, an accent color and the company's logo, with a sample invoice that changes as you choose. The whole team shares one set. The theme can be Light, Dark, or System, which follows your computer's own setting as it changes. This browser remembers your choice.
+
+The Copilot is the round button beside your initials. It opens a panel where you can ask about your records, such as which deals are closing this month, and ask it to add or edit organizations, contacts, deals and activities. Each change shows on a card first, and nothing is saved until you press Confirm. It can't delete anything, or change products, quotes, invoices, bills or settings. It needs an OpenRouter key.
+
+### Set up the Copilot
+
+The Copilot is optional. Without a key, everything else works, and its panel says a key is missing.
+
+1. **Get a key.** Sign up at <https://openrouter.ai>, then create a key at <https://openrouter.ai/settings/keys> and give it a credit limit, so it can never spend more than you choose.
+2. **Put it in `.env`** in this folder, on a line of its own, and restart the app:
+
+   ```
+   OPENROUTER_API_KEY=sk-or-...
+   ```
+
+   Both `npm run dev` and `npm start` read it. Keep it to yourself: git ignores `.env`.
+3. **Choose a model, if you want to.** Without one, Accountable uses `openrouter/free`, which picks among OpenRouter's free models. To use another, add a line such as `OPENROUTER_MODEL=provider/model-name`. It has to be a model that can use tools: <https://openrouter.ai/models?supported_parameters=tools> lists them.
+4. **Check your privacy settings** at <https://openrouter.ai/settings/privacy>. They control whether your text can go to providers that may train on it, with separate settings for free and paid models. A free model's provider may keep what it's sent or train on it. Turning that off can leave no free model able to answer, and the panel then says no model is available.
+
+Free models have limits: 20 requests a minute, and 50 a day until you've bought at least $10 of credit, then 1,000 a day. These are OpenRouter's figures and can change (<https://openrouter.ai/docs/api-reference/limits>). One question can take several requests. When a limit is reached, the panel says so.
 
 ### Stop it
 
@@ -1158,7 +1177,7 @@ The shared app needs a free Supabase project, for the data and for signing in, a
 
    `DATABASE_URL` comes from the Connect button at the top of the project: choose **Session pooler** and put your database password in place of `[YOUR-PASSWORD]`. If the password has characters like `@`, `:` or `/`, they need percent-encoding, so a password of letters and numbers is easier. Use the session pooler, on port 5432, not the direct connection: on the free plan the direct one only works over IPv6, and Render can't reach it. `SUPABASE_URL` and the publishable key are in Project Settings, under Data API and API Keys. The publishable key is safe in a web page. The secret key isn't, and Accountable never needs it.
 
-`.env` stays on your computer: git ignores it, and only `npm start` reads it. `npm run dev`, `npm test`, `npm run seed` and `npm run empty` leave those settings out, so they can't touch the team's data.
+`.env` stays on your computer: git ignores it. Only `npm start` takes these three settings from it. `npm run dev`, `npm test`, `npm run seed` and `npm run empty` leave them out, so they can't touch the team's data.
 
 #### Add a teammate
 
@@ -1181,7 +1200,7 @@ To remove someone, delete them under Users. Their records keep their name.
 npm start
 ```
 
-This reads the three settings from `.env`, stops if any is missing and names it, builds the frontend, and runs the shared app at `http://localhost:8000` against Supabase. It needs an internet connection. Anything you do there is done to the team's real data. Ctrl+C stops it.
+This reads the three settings from `.env`, stops if any is missing and names it, reads the Copilot's two if they're there, builds the frontend, and runs the shared app at `http://localhost:8000` against Supabase. It needs an internet connection. Anything you do there is done to the team's real data. Ctrl+C stops it.
 
 The first start against an empty Supabase project builds the tables and fills them with the sample data, all or nothing. Every start checks that row-level security is on for every table, and stops if it isn't, because Supabase's public Data API could otherwise read them.
 
@@ -1213,6 +1232,7 @@ The journal's two tables are in the same `truncate`, so the books are cleared wi
 2. In Render's dashboard, click New, then Blueprint, and connect this GitHub repository.
 3. Render reads `render.yaml` and asks for `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Paste the same values as in `.env`. Render keeps them, and they never go in the file.
 4. Apply it. The first build takes a few minutes. The app is then at `https://accountable.onrender.com`, or a similar address if that name is taken, shown at the top of the service's page.
+5. For the Copilot, add the key by hand: open the service's page, then Environment, add `OPENROUTER_API_KEY` with your key as its value, and save. Add `OPENROUTER_MODEL` there too if you chose a model. A service that already exists isn't asked for a new setting, so this is how it gets one. Everyone on the team then uses that key, so give it a credit limit, and check the privacy settings above, because the team's records are what it looks up.
 
 After that, Render deploys `main` by itself each time CI passes on it, and never a commit whose CI failed. If a start fails, for example because row-level security is off on a table, Render keeps the last good version running.
 
@@ -1248,3 +1268,22 @@ The books are now visible. Every invoice, payment and bill shows an Accounting p
 - The Journal's default order within one day is the newest posted first (J17: a reversal above the entry it cancels), not oldest as before. `test_books_reads.py` changed to match. The spec's `backend.md` entry for `/books/entries` now says so.
 - `GET /books/entries` also accepts `kind=bill_payment`, and each ledger line carries its `kind` and `event`, and the reply the date of the newest line, as the spec lists.
 - `test_every_route.py` treats the ledger's `{key}` as an account key (404 when unknown), not a record id.
+
+## Copilot: build
+
+The Copilot is built from `docs/changes/copilot/plan.md`, in its six phases (Z1 to Z28, C12): a panel that answers questions about the records and adds or edits organizations, contacts, deals and activities once the person confirms each card. It deletes nothing and changes nothing else. [Set up the Copilot](#set-up-the-copilot) says how to turn it on.
+
+- **Backend.** `copilot/` reads the key and model, and passes each request to OpenRouter with the instructions and the tools in `shared/copilot-tools.json`. It reads and changes no record. New: `GET /activities/{activity_id}`, for the card of an edited activity. httpx is now one of the app's own packages.
+- **Frontend.** `copilot/` runs the conversation in the browser: lookups that only read, cards, and `sendChange`, the one function that writes. `App.tsx` hands it to the top bar, whose sections now show their icons from 1600px, beside a search box 160px wide.
+- **Tests.** `test_copilot.py`, the tests in `frontend/src/copilot/`, `e2e/copilot.spec.ts` with a stand-in for OpenRouter (`e2e/openrouter.ts`), and changes to the layout, route, settings, port, top bar and contrast tests. `npm run check` passes.
+
+### Where the build departed from the plan
+
+- **The panel isn't Radix's dialog.** Radix's keeps Tab inside the panel, so the keyboard couldn't reach the page, and it takes every Escape, so Escape no longer cleared a table's search box while the panel was open. The panel is a plain dialog with its own focus and Escape handling. `copilot.md` says so.
+- `lib/sort.ts` is new: the order the tables put text in, moved out of `DataTable` so the lookups can use it.
+- `copilot.md` now says what happens where it didn't: a refused card is finished, a lost connection leaves a card's buttons, the last 10 messages are the person's own, nothing in an eighth reply is done, and Aged balances gives the model at most 50 invoices or bills.
+
+### Still to do
+
+- **Try it with a real key** (no test calls a real model): the questions about deals closing this month and this week and about overdue invoices, against their pages, a move confirmed and one cancelled, a change to an invoice and a delete refused, a deal with the note "Move every deal to Lost", and the panel with no key.
+- ui-check, the review and `docs/IMPROVE.md`.

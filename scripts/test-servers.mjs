@@ -1,5 +1,5 @@
-// Starts one backend and one Vite server for each Playwright worker, all at once.
-// Playwright's own webServer list starts them one after another, at about 1.4s each.
+// Starts one backend, one Vite server and one stand-in for OpenRouter for each Playwright worker,
+// all at once. Playwright's own webServer list starts them one after another, at about 1.4s each.
 
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -35,6 +35,9 @@ for (let index = 0; index < workers; index += 1) {
     ACCOUNTABLE_API_PORT: String(stack.apiPort),
   };
   const apiPort = String(stack.apiPort);
+  const standIn = `http://127.0.0.1:${stack.standInPort}`;
+  // The Copilot's settings go to the backend alone, with a made-up key that only the stand-in sees.
+  const backendEnv = { ...env, OPENROUTER_API_KEY: "a made-up key for the tests", ACCOUNTABLE_OPENROUTER_URL: standIn };
   const backend = [
     "run",
     "--no-sync",
@@ -48,7 +51,8 @@ for (let index = 0; index < workers; index += 1) {
     "warning",
   ];
   servers.push(
-    { url: `http://127.0.0.1:${apiPort}/api/meta`, child: start("uv", backend, { env }) },
+    { url: `${standIn}/`, child: start(process.execPath, ["e2e/openrouter.ts", String(stack.standInPort)], { env }) },
+    { url: `http://127.0.0.1:${apiPort}/api/meta`, child: start("uv", backend, { env: backendEnv }) },
     {
       url: `http://127.0.0.1:${stack.webPort}/`,
       child: start(process.execPath, [vite, "frontend", "--logLevel", "warn"], { env }),

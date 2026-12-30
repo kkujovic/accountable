@@ -28,6 +28,8 @@ const PORTS_PER_WORKER = 4;
 const FIRST_WORKER_PORT = FIRST_PORT + 1 + MAX_RUNS;
 // After every worker's ports, so that none of the ports from before there were turns moved.
 const FIRST_TURN_PORT = FIRST_WORKER_PORT + MAX_RUNS * MAX_WORKERS * PORTS_PER_WORKER;
+// One for each worker's stand-in for OpenRouter, after the turns, for the same reason.
+const FIRST_STAND_IN_PORT = FIRST_TURN_PORT + TURNS;
 
 /**
  * The ports the runs on this computer share it through: one for the speed tests' turn, one for
@@ -58,8 +60,10 @@ export function chooseWorkers({ cores, memoryGb, requested, otherRuns = 0 }) {
 }
 
 function portsFor(slot, worker) {
-  const first = FIRST_WORKER_PORT + (slot * MAX_WORKERS + worker) * PORTS_PER_WORKER;
-  return { webPort: first, apiPort: first + 1, copyWebPort: first + 2, copyApiPort: first + 3 };
+  const place = slot * MAX_WORKERS + worker;
+  const first = FIRST_WORKER_PORT + place * PORTS_PER_WORKER;
+  const standInPort = FIRST_STAND_IN_PORT + place;
+  return { webPort: first, apiPort: first + 1, copyWebPort: first + 2, copyApiPort: first + 3, standInPort };
 }
 
 /** Everything one Playwright worker has to itself, so workers, and runs in other worktrees, can run side by side. */

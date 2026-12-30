@@ -148,6 +148,9 @@ def test_the_routes_were_found():
     assert target("GET", "/api/search") == "/api/search?q=harbor"
     assert ("POST", "/api/organizations", "name") in BODY_TEXT
     assert ("PATCH", "/api/activities/{activity_id}", "description") in BODY_TEXT
+    assert ("GET", "/api/activities/{activity_id}") in RECORD_ROUTES
+    assert ("GET", "/api/copilot") in READS
+    assert ("POST", "/api/copilot/reply") in WRITES
     assert ("PATCH", "/api/products/{product_id}") in ROUTES
     assert ("PATCH", "/api/products/{product_id}", "description") in BODY_TEXT
     assert ("GET", "/api/invoices/money") in READS

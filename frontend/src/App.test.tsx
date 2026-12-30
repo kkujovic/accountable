@@ -674,6 +674,47 @@ describe("the app, signed in", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it.each(["/", "/deals", "/products", "/accounting/journal", "/settings", "/no/such/page"])(
+    "has the Copilot's button in the top bar at %s",
+    async (path) => {
+      render(<App />);
+      visit(path);
+      expect(await within(screen.getByRole("banner")).findByRole("button", { name: "Copilot" })).toBeTruthy();
+    },
+  );
+
+  it("keeps the Copilot's conversation from page to page, and drops it at sign-out", async () => {
+    mockApi({
+      "GET /meta": META,
+      "GET /me": ALEX,
+      "GET /local/teammates": [ALEX],
+      "POST /local/sign-in": { token: "alex-token" },
+      "GET /copilot": { ready: true },
+      "POST /copilot/reply": { text: "Two are.", calls: [] },
+    });
+    render(<App />);
+    visit("/");
+    await heading();
+    const clicks = user();
+    const copilot = () => screen.findByRole("button", { name: "Copilot" });
+    const panel = () => within(screen.getByRole("dialog", { name: "Copilot" }));
+
+    await clicks.click(await copilot());
+    await clicks.type(panel().getByRole("textbox", { name: "Message" }), "How many?{Enter}");
+    expect(await panel().findByText("Two are.")).toBeTruthy();
+    await clicks.click(topBar().getByRole("link", { name: "Contacts" }));
+    expect((await heading()).textContent).toBe("Contacts");
+    expect(panel().getByText("Two are.")).toBeTruthy();
+
+    await clicks.click(screen.getByRole("button", { name: "Menu for Alex Rivera" }));
+    await clicks.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    await clicks.click(await signInScreen());
+    await heading();
+    await clicks.click(await copilot());
+    expect(panel().queryByText("How many?")).toBeNull();
+    expect(panel().getByRole("button", { name: "Which invoices are overdue?" })).toBeTruthy();
+  });
+
   it("goes to a section from the top bar", async () => {
     visit("/");
     render(<App />);

@@ -1,14 +1,21 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  COPILOT_SETTINGS,
   LOCKFILE_MARGIN_MS,
   SHARED_SETTINGS,
   afterFailedInstall,
   commandFor,
+  copilotSettings,
   isReady,
   localEnv,
   needsInstall,
   nodeProblem,
+  readSettingsFile,
   uvProblem,
 } from "./setup.mjs";
 
@@ -140,9 +147,48 @@ describe("localEnv", () => {
     expect(localEnv({ database_url: "postgresql://x", Supabase_Url: "https://x", UV_ENV_FILE: "x" })).toEqual({});
   });
 
+  it("leaves out the Copilot's settings, which only a backend is given", () => {
+    const given = { OPENROUTER_API_KEY: "made-up", openrouter_model: "some/model", PATH: "/usr/bin" };
+    expect(localEnv(given)).toEqual({ PATH: "/usr/bin" });
+  });
+
   it("doesn't change the environment it's given", () => {
     const given = { ...shared };
     localEnv(given);
     expect(given).toEqual(shared);
+  });
+});
+
+describe("copilotSettings", () => {
+  const file = "OPENROUTER_API_KEY=from-the-file\nOPENROUTER_MODEL=file/model\nDATABASE_URL=elsewhere\n";
+
+  it("takes each from the shell first, then the settings file, and nothing else", () => {
+    expect(COPILOT_SETTINGS).toEqual(["OPENROUTER_API_KEY", "OPENROUTER_MODEL"]);
+    expect(copilotSettings({ OPENROUTER_MODEL: "shell/model", PATH: "/usr/bin" }, file)).toEqual({
+      OPENROUTER_API_KEY: "from-the-file",
+      OPENROUTER_MODEL: "shell/model",
+    });
+  });
+
+  it("requires neither, and counts a blank one as unset", () => {
+    expect(copilotSettings({})).toEqual({});
+    expect(copilotSettings({ OPENROUTER_API_KEY: " " }, "OPENROUTER_MODEL=\n")).toEqual({});
+    expect(copilotSettings({ OPENROUTER_API_KEY: "" }, file).OPENROUTER_API_KEY).toBe("from-the-file");
+  });
+});
+
+describe("readSettingsFile", () => {
+  const folder = mkdtempSync(path.join(tmpdir(), "accountable-settings-"));
+  const file = path.join(folder, "settings");
+  writeFileSync(file, "OPENROUTER_API_KEY=made-up\n");
+  afterAll(() => rmSync(folder, { recursive: true, force: true }));
+
+  it("reads the file", () => {
+    expect(readSettingsFile({}, file)).toBe("OPENROUTER_API_KEY=made-up\n");
+  });
+
+  it("reads nothing with ACCOUNTABLE_ENV_FILE off, or with no file", () => {
+    expect(readSettingsFile({ ACCOUNTABLE_ENV_FILE: "off" }, file)).toBe("");
+    expect(readSettingsFile({}, path.join(folder, "nothing"))).toBe("");
   });
 });

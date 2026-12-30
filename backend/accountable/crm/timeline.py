@@ -87,15 +87,18 @@ def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[boo
     return union_all(from_activities, from_changes)
 
 
+def about(row: Any) -> schemas.About:
+    """The deal or contact an activity or a stage change is about, from a row with their ids and names."""
+    if row.deal_id is not None:
+        return schemas.About(kind="deal", id=row.deal_id, name=row.deal_name)
+    return schemas.About(kind="contact", id=row.contact_id, name=row.contact_name)
+
+
 def _entry(row: Any) -> schemas.TimelineEntry:
     if row.kind == "stage_change":
         description = f"Moved from {STAGE_NAMES[row.from_stage]} to {STAGE_NAMES[row.to_stage]}"
     else:
         description = row.description
-    if row.deal_id is not None:
-        about = schemas.About(kind="deal", id=row.deal_id, name=row.deal_name)
-    else:
-        about = schemas.About(kind="contact", id=row.contact_id, name=row.contact_name)
     return schemas.TimelineEntry(
         kind=row.kind,
         id=row.id,
@@ -104,7 +107,7 @@ def _entry(row: Any) -> schemas.TimelineEntry:
         description=description,
         follow_up_date=_as_date(row.follow_up_date),
         follow_up_done=bool(row.follow_up_done),
-        about=about,
+        about=about(row),
         created_by=person(row.created_by, row.created_by_name, row.created_by_email),
     )
 

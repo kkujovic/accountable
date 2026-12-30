@@ -28,6 +28,7 @@ import {
 } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { compare } from "../lib/sort";
 import { useAddress, type AddressChange } from "../lib/useAddress";
 import { EmptyState } from "./EmptyState";
 import { LoadFailed } from "./LoadFailed";
@@ -152,11 +153,6 @@ type Props<T extends RowData> = RowButtons<T> & {
   filterNote?: FilterNote<T>;
   ref?: Ref<TableHandle>;
 };
-
-function compare(a: string | number, b: string | number) {
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
-}
 
 function blankToUndefined<V>(value: V | null | undefined | ""): V | undefined {
   return value === null || value === "" ? undefined : (value as V | undefined);

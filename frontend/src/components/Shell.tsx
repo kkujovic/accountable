@@ -11,13 +11,13 @@ import { UserMenu, type MenuGroup } from "./UserMenu";
 export type Section = { to: string; label: string; icon: ReactNode };
 
 /**
- * The top bar and the page under it. The sections, the search box and the groups of links in the user's
- * menu come from App.tsx, because they know about each area. Below 1536px wide the links drop their icons and
- * close up, so nine sections fit at every width from 1280px, even beside the widest date (N1).
+ * The top bar and the page under it. The sections, the search box, the Copilot and the groups of links in
+ * the user's menu come from App.tsx, because they know about each area. Below 1600px wide the links drop their
+ * icons and close up, so nine sections fit at every width from 1280px, even beside the widest date (N1).
  */
-type Props = { sections: Section[]; search: ReactNode; menuLinks: MenuGroup[] };
+type Props = { sections: Section[]; search: ReactNode; copilot: ReactNode; menuLinks: MenuGroup[] };
 
-export function Shell({ sections, search, menuLinks }: Props) {
+export function Shell({ sections, search, copilot, menuLinks }: Props) {
   const today = useToday();
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,12 +30,12 @@ export function Shell({ sections, search, menuLinks }: Props) {
               to={to}
               end={to === "/"}
               className={({ isActive }) =>
-                `flex h-9 items-center gap-[7px] rounded-control px-2 font-medium min-[1536px]:px-3 ${
+                `flex h-9 items-center gap-[7px] rounded-control px-2 font-medium min-[1600px]:px-3 ${
                   isActive ? "bg-sea-green font-semibold text-midnight" : "hover:bg-page"
                 }`
               }
             >
-              <span className="contents max-[1536px]:hidden">{icon}</span>
+              <span className="contents max-[1600px]:hidden">{icon}</span>
               {label}
             </NavLink>
           ))}
@@ -43,6 +43,7 @@ export function Shell({ sections, search, menuLinks }: Props) {
         <div className="ml-auto flex items-center gap-3">
           {search}
           <span className="num text-[13px] whitespace-nowrap text-muted">{formatDate(today)}</span>
+          {copilot}
           <UserMenu groups={menuLinks} />
         </div>
       </header>

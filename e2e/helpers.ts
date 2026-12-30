@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { stackFor } from "../scripts/test-plan.mjs";
+import type { StandInReply } from "./openrouter";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -450,4 +451,45 @@ export async function addIssuedInvoice(request: APIRequestContext, name: string,
   const draft = await startInvoice(request, linked.deal.id);
   const invoice = await issueInvoice(request, draft.id, { lines: [{ product_id: product.id }] });
   return { ...linked, product, invoice };
+}
+
+// The stand-in for OpenRouter (e2e/openrouter.ts) that this worker's backend asks.
+const STAND_IN = `http://127.0.0.1:${stack.standInPort}`;
+
+async function standIn(route: string, init?: RequestInit) {
+  const reply = await fetch(`${STAND_IN}${route}`, init);
+  if (!reply.ok) throw new Error(`The stand-in refused ${route}: ${reply.status}`);
+  return reply.json();
+}
+
+export async function resetStandIn() {
+  await standIn("/reset", { method: "POST" });
+}
+
+/** Queues what the model will answer, one reply for each request the backend makes. */
+export async function queueReplies(...replies: StandInReply[]) {
+  await standIn("/queue", { method: "POST", body: JSON.stringify(replies) });
+}
+
+export type SentMessage = { role: string; content: string | null; tool_call_id?: string };
+
+/** The messages of each request the backend has made to the model, the instructions first. */
+export async function sentToModel(): Promise<SentMessage[][]> {
+  const requests: { messages: SentMessage[] }[] = await standIn("/sent");
+  return requests.map((request) => request.messages);
+}
+
+/** A reply from the model in words. */
+export function says(text: string): StandInReply {
+  return { body: { choices: [{ message: { content: text } }] } };
+}
+
+/** A reply from the model asking for tools, each a name and its fields. */
+export function asksFor(...calls: [string, object][]): StandInReply {
+  const asked = calls.map(([name, fields], place) => ({
+    id: `call-${place}-${name}`,
+    type: "function",
+    function: { name, arguments: JSON.stringify(fields) },
+  }));
+  return { body: { choices: [{ message: { content: null, tool_calls: asked } }] } };
 }

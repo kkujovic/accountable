@@ -35,6 +35,14 @@ const BUILT_ON: Record<string, string[]> = {
   books: [SHARED_FROM_BOOKS],
 };
 
+// The Copilot sits on top of every area (Z6): it may take types from each one's queries.ts, and
+// the files that say what a record counts as. Nothing imports it but App.tsx.
+const COPILOT_RULES = ["crm/deals.ts", "quotes/status.ts", "bills/status.tsx", "books/balance.ts"];
+
+function copilotMayImport(target: string) {
+  return COPILOT_RULES.includes(target) || /^(?:\w+|books\/profit)\/queries\.ts$/.test(target);
+}
+
 function areaOf(file: string) {
   const first = file.split("/")[0];
   return AREAS.includes(first) ? first : undefined;
@@ -74,7 +82,7 @@ function appCode() {
 
 describe("the layout rules", () => {
   it("find every area", () => {
-    expect(AREAS).toEqual(["aging", "bills", "books", "cashflow", "crm", "invoices", "products", "quotes"]);
+    expect(AREAS).toEqual(["aging", "bills", "books", "cashflow", "copilot", "crm", "invoices", "products", "quotes"]);
   });
 
   it("read where each import leads", () => {
@@ -104,7 +112,8 @@ describe("the layout rules", () => {
         .filter(({ target }) => target.startsWith(`${area}/`));
       expect(importing.map(({ file }) => file)).toContain("App.tsx"); // The check is looking in the right place.
       const wrong = importing.filter(
-        ({ file, target }) => file !== "App.tsx" && !(isLaterArea(file) && laterAreaMayImport(target)),
+        ({ file, target }) =>
+          file !== "App.tsx" && areaOf(file) !== "copilot" && !(isLaterArea(file) && laterAreaMayImport(target)),
       );
       expect(wrong).toEqual([]);
     },
@@ -136,7 +145,7 @@ describe("the layout rules", () => {
       .filter(isLaterArea)
       .flatMap((file) => imported(file).map((target) => ({ file, target })))
       .filter(({ file, target }) => isLaterArea(target) && areaOf(target) !== areaOf(file))
-      .filter(({ target }) => target !== SHARED_FROM_BOOKS);
+      .filter(({ file, target }) => areaOf(file) !== "copilot" && target !== SHARED_FROM_BOOKS);
     expect(wrong).toEqual([]);
   });
 });
@@ -170,13 +179,13 @@ describe("the cash flow", () => {
 });
 
 describe("the aged balances", () => {
-  it("import no other area, and only App.tsx names them", () => {
+  it("import no other area, and only App.tsx and the Copilot name them", () => {
     const own = appCode().filter((file) => areaOf(file) === "aging");
     expect(own).toContain("aging/AgedTable.tsx"); // The check is looking in the right place.
     const importing = own.flatMap((file) => imported(file));
     expect(importing.filter((target) => ![undefined, "aging"].includes(areaOf(target)))).toEqual([]);
     const naming = appCode()
-      .filter((file) => areaOf(file) !== "aging")
+      .filter((file) => areaOf(file) !== "aging" && areaOf(file) !== "copilot")
       .filter((file) => imported(file).some((target) => areaOf(target) === "aging"));
     expect(naming).toEqual(["App.tsx"]);
   });
@@ -191,7 +200,8 @@ describe("the books", () => {
   const own = () => appCode().filter((file) => areaOf(file) === "books");
   const outsideImportsOfBooks = () =>
     appCode()
-      .filter((file) => areaOf(file) !== "books")
+      // The Copilot is held to its own list, below.
+      .filter((file) => areaOf(file) !== "books" && areaOf(file) !== "copilot")
       .flatMap((file) => imported(file).map((target) => ({ file, target })))
       .filter(({ target }) => areaOf(target) === "books");
 
@@ -278,5 +288,58 @@ describe("the balance sheet", () => {
     ).toEqual([]);
     expect(appCode()).toContain("components/charts/StackSegment.tsx");
     expect(imported("components/charts/StackSegment.tsx").filter((target) => areaOf(target) !== undefined)).toEqual([]);
+  });
+});
+
+describe("the Copilot", () => {
+  const own = () => appCode().filter((file) => areaOf(file) === "copilot");
+  const source = (file: string) => readFileSync(path.join(SOURCE, file), "utf8");
+  const fromOtherAreas = () =>
+    own()
+      .flatMap((file) => imported(file).map((target) => ({ file, target })))
+      .filter(({ target }) => ![undefined, "copilot"].includes(areaOf(target)));
+
+  it("imports from other areas only their queries.ts and what says what a record counts as", () => {
+    expect(fromOtherAreas().map(({ target }) => target)).toContain("crm/deals.ts"); // Looking in the right place.
+    expect(fromOtherAreas().filter(({ target }) => !copilotMayImport(target))).toEqual([]);
+  });
+
+  it("takes only types from other areas' queries.ts, so it can't call their saves", () => {
+    const statements = own().flatMap((file) =>
+      [...source(file).matchAll(/^import (type )?[^;]*?from "([^"]*\/queries)";/gm)]
+        .filter(([, , specifier]) => areaOf(resolved(file, specifier)) !== "copilot")
+        .map(([statement, type]) => ({ file, statement, type })),
+    );
+    expect(statements.length).toBeGreaterThan(5); // The check is looking in the right place.
+    expect(statements.filter(({ type }) => !type)).toEqual([]);
+  });
+
+  it("is imported by nothing but App.tsx", () => {
+    const naming = appCode()
+      .filter((file) => areaOf(file) !== "copilot")
+      .filter((file) => imported(file).some((target) => areaOf(target) === "copilot"));
+    expect(naming).toEqual(["App.tsx"]);
+  });
+
+  it("calls the backend only from queries.ts and changes.ts", () => {
+    const calling = own().filter((file) => /import \{[^}]*\bapi\b[^}]*\} from "\.\.\/lib\/api"/.test(source(file)));
+    expect(calling).toContain("copilot/queries.ts");
+    expect(calling.filter((file) => !["copilot/queries.ts", "copilot/changes.ts"].includes(file))).toEqual([]);
+  });
+
+  it("sends nothing but a GET, apart from sendChange and the conversation's own post (Z21)", () => {
+    // Every line that gives a request a method.
+    const methods = (text: string) => text.split("\n").filter((line) => /\bmethod\b\s*[:,}]/.test(line));
+    const posting = methods(source("copilot/queries.ts"));
+    expect(posting).toHaveLength(1);
+    expect(posting[0]).toContain('"/copilot/reply", { method: "POST"');
+    for (const file of own().filter((name) => name !== "copilot/queries.ts")) {
+      const outside = source(file).replace(/^export (async )?function sendChange\b[\s\S]*?^}/m, "");
+      expect(methods(outside), file).toEqual([]);
+    }
+  });
+
+  it("never says DELETE", () => {
+    expect(own().filter((file) => /\bDELETE\b/.test(source(file)))).toEqual([]);
   });
 });

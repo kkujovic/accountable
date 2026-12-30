@@ -40,6 +40,15 @@ NOW = datetime(2026, 10, 31, 15, 0, 0)
 SHARED_APP_SETTINGS = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
 
 
+def _check_copilot_key() -> None:
+    if os.environ.get("OPENROUTER_API_KEY", "").strip():
+        pytest.exit(
+            "Refusing to run with OPENROUTER_API_KEY set: no test may call a real model. "
+            "Run them with npm test, which leaves it out.",
+            returncode=2,
+        )
+
+
 def _check_database_path() -> None:
     shared = [name for name in SHARED_APP_SETTINGS if os.environ.get(name, "").strip()]
     if shared:
@@ -56,6 +65,7 @@ def _check_database_path() -> None:
 
 
 _check_database_path()
+_check_copilot_key()
 
 from accountable import auth, db, settings, users
 from accountable.bills.tables import bill_number_key, bills

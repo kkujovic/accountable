@@ -43,7 +43,18 @@ def names(path: Path, area: str) -> bool:
 
 
 def test_the_areas_are_found():
-    assert AREAS == ["aging", "bills", "books", "cashflow", "company", "crm", "invoices", "products", "quotes"]
+    assert AREAS == [
+        "aging",
+        "bills",
+        "books",
+        "cashflow",
+        "company",
+        "copilot",
+        "crm",
+        "invoices",
+        "products",
+        "quotes",
+    ]
 
 
 def imported_areas(source: str) -> set[tuple[str, str]]:
@@ -217,6 +228,12 @@ def test_the_cash_flow_imports_no_area_but_company():
         if area_of(path) == "cashflow":
             found |= {area for area, _ in imported_areas(path.read_text())} - {"cashflow"}
     assert found == {"company"}
+
+
+def test_the_copilot_imports_no_area_at_all():
+    """It reads and changes no record: the browser does both, through the areas' own routes (Z21)."""
+    found = {area for path in sources() if area_of(path) == "copilot" for area, _ in imported_areas(path.read_text())}
+    assert found == {"copilot"}
 
 
 def test_quotes_routes_start_with_quotes_alone():

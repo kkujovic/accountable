@@ -3,8 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ROOT, SHARED_SETTINGS } from "./setup.mjs";
-import { PORT, backendCommand, buildEnv, missingMessage, readSettings } from "./start.mjs";
+import { COPILOT_SETTINGS, ROOT, SHARED_SETTINGS } from "./setup.mjs";
+import { PORT, backendCommand, backendEnv, buildEnv, missingMessage, readSettings } from "./start.mjs";
 
 const DATABASE_URL = "postgresql://postgres.project:database-password@pooler.supabase.example:5432/postgres";
 const SUPABASE_URL = "https://project.supabase.example";
@@ -82,6 +82,27 @@ describe("buildEnv", () => {
   it("keeps the rest of the shell, so the build can find its tools", () => {
     expect(env.PATH).toBe("/usr/bin");
   });
+
+  it("never gives it the Copilot's settings", () => {
+    const given = { ...shell, OPENROUTER_API_KEY: "made-up-key", OPENROUTER_MODEL: "some/model" };
+    const built = buildEnv(ALL, given);
+    for (const name of COPILOT_SETTINGS) expect(built).not.toHaveProperty(name);
+    expect(Object.values(built).join("\n")).not.toContain("made-up-key");
+  });
+});
+
+describe("backendEnv", () => {
+  const file = `${envFile(ALL)}\nOPENROUTER_API_KEY=file-key\n`;
+
+  it("passes the Copilot's settings on when they're set, from the shell first", () => {
+    expect(backendEnv(ALL, {}, file)).toEqual({ ...ALL, OPENROUTER_API_KEY: "file-key" });
+    expect(backendEnv(ALL, { OPENROUTER_API_KEY: "shell-key" }, file).OPENROUTER_API_KEY).toBe("shell-key");
+  });
+
+  it("adds neither when they aren't set, and never reports one missing", () => {
+    expect(backendEnv(ALL, { PATH: "/usr/bin" }, envFile(ALL))).toEqual({ ...ALL, PATH: "/usr/bin" });
+    expect(readSettings({}, envFile(ALL)).missing).toEqual([]);
+  });
 });
 
 describe("render.yaml", () => {
@@ -93,8 +114,8 @@ describe("render.yaml", () => {
     expect(backendCommand("127.0.0.1", PORT)).toContain("127.0.0.1");
   });
 
-  it("names the three settings without their values", () => {
-    for (const name of SHARED_SETTINGS) {
+  it("names the three settings and the Copilot's key without their values", () => {
+    for (const name of [...SHARED_SETTINGS, "OPENROUTER_API_KEY"]) {
       expect(blueprint).toMatch(new RegExp(`- key: ${name}\\n\\s*sync: false\\n`));
     }
   });

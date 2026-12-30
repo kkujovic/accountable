@@ -137,6 +137,10 @@ test("the menu button can be reached by Tab, shows a focus ring, and its menu wo
   await page.keyboard.press("Tab");
   await expect(page.getByRole("banner").getByLabel(SEARCH_BOX)).toBeFocused();
   await page.keyboard.press("Tab");
+  const copilot = page.getByRole("banner").getByRole("button", { name: "Copilot" });
+  await expect(copilot).toBeFocused();
+  await expect(copilot).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
   await expect(menuButton(page)).toBeFocused();
   await expect(menuButton(page)).toHaveCSS("outline-color", FOCUS.light);
   await expect(menuButton(page)).toHaveCSS("outline-style", "solid");
@@ -386,6 +390,34 @@ test("the Won stage and late cards take their dark colors", async ({ page, reque
   }
 });
 
+/**
+ * The Copilot's panel with an answer, a lookup, a card waiting and a card the server refused. The model's
+ * replies are stood in for here, and the records, the cards and the refusal are the app's own.
+ */
+async function openCopilotWithCards(page: Page, contacts: number[]) {
+  const edit = (id: number, fields: object) => ({
+    id: `edit-${id}`,
+    name: "edit_contact",
+    arguments: JSON.stringify({ id, ...fields }),
+  });
+  const replies = [
+    { text: "", calls: [{ id: "find", name: "list_deals", arguments: "{}" }] },
+    {
+      text: "Here are the changes.",
+      calls: [edit(contacts[0], { email: "nobody" }), edit(contacts[1], { phone: "555" })],
+    },
+  ];
+  await page.route("**/api/copilot", (route) => route.fulfill({ json: { ready: true } }));
+  await page.route("**/api/copilot/reply", (route) => route.fulfill({ json: replies.shift()! }));
+  await page.getByRole("banner").getByRole("button", { name: "Copilot" }).click();
+  const panel = page.getByRole("dialog", { name: "Copilot" });
+  await panel.getByRole("textbox", { name: "Message" }).fill("Fix two contacts");
+  await page.keyboard.press("Enter");
+  await panel.getByRole("button", { name: "Confirm" }).first().click();
+  await expect(panel.getByText("Enter a valid email")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Confirm" })).toHaveCount(1);
+}
+
 type LowContrast = { text: string; color: string; background: string; ratio: number };
 
 /**
@@ -475,10 +507,16 @@ function findLowContrast(page: Page): Promise<LowContrast[]> {
 }
 
 for (const mode of ["light", "dark"] as const) {
-  test(`text on every screen meets the contrast rules in ${mode} mode`, async ({ page, request }) => {
+  test(`text on every screen meets the contrast rules in ${mode} mode`, async ({
+    page,
+    request,
+    expectConsoleError,
+  }) => {
     test.slow();
+    expectConsoleError(/422 .*\/api\/contacts\/\d+/); // The Copilot's refused card.
     await page.emulateMedia({ reducedMotion: "reduce" });
     const firstId = async (route: string) => (await (await request.get(`/api${route}`)).json())[0].id;
+    const contacts: { id: number }[] = await (await request.get("/api/contacts")).json();
     const records = [
       `/organizations/${await firstId("/organizations")}`,
       `/contacts/${await firstId("/contacts")}`,
@@ -615,6 +653,7 @@ for (const mode of ["light", "dark"] as const) {
           await expect(results.getByRole("option").first()).toBeVisible();
         },
       },
+      { path: "/", ready: (page) => openCopilotWithCards(page, [contacts[0].id, contacts[1].id]) },
       // Last, since it signs out.
       {
         path: "/",

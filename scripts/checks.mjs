@@ -225,6 +225,8 @@ async function startRun(mostWorkers) {
   // Without the shared app's settings, so no check or test can reach Supabase.
   const env = {
     ...localEnv(),
+    // No test reads the settings file, so none ever has the person's OpenRouter key.
+    ACCOUNTABLE_ENV_FILE: "off",
     ACCOUNTABLE_DB: report("test.db"),
     ACCOUNTABLE_TEST_SLOT: String(thisRun.slot),
     // Kept between runs to save filling it each time, and apart from the cache npm run dev uses.

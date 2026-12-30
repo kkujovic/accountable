@@ -76,7 +76,7 @@ The build writes these four into `copilot.md`.
 | File | Change |
 |---|---|
 | `backend/accountable/main.py` | The Copilot's `Area`, with its router and messages and nothing else |
-| `backend/accountable/crm/routers/activities.py`, `crm/schemas.py` | `GET /activities/{activity_id}`, with what it's about, for the card of an edited activity (Z14) |
+| `backend/accountable/crm/routers/activities.py`, `crm/schemas.py`, `crm/timeline.py` | `GET /activities/{activity_id}`, with what it's about, for the card of an edited activity (Z14) |
 | `pyproject.toml`, `uv.lock` | httpx moves from the dev group to the app's dependencies |
 | `render.yaml` | `OPENROUTER_API_KEY` with `sync: false` (W3) |
 
@@ -114,6 +114,7 @@ All in `frontend/src/copilot/`.
 | `frontend/src/App.tsx` | Hands `Copilot` to the shell |
 | `frontend/src/components/Shell.tsx` | The `copilot` prop, between the date and the menu, and the icons' breakpoint from 1536px to 1600px |
 | `frontend/src/components/Search.tsx` | The box from 180px to 160px wide |
+| `frontend/src/lib/sort.ts`, `components/DataTable.tsx` | New `lib/sort.ts`: the order the tables put text in, moved out of `DataTable` so the lookups can use it |
 | `frontend/src/styles.css` | Only if the panel needs something the tokens don't have. No new color is expected |
 
 ### Tests: existing files

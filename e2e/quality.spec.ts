@@ -92,14 +92,14 @@ for (const size of SIZES) {
   });
 }
 
-test("the top bar's sections show their icons from 1536px wide, and only their labels below", async ({ page }) => {
-  await page.setViewportSize({ width: 1536, height: 900 });
+test("the top bar's sections show their icons from 1600px wide, and only their labels below", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
   await expect(links).toHaveCount(9);
   for (const link of await links.all()) await expect(link.locator("svg")).toBeVisible();
 
-  for (const width of [1535, 1440, 1280]) {
+  for (const width of [1599, 1440, 1280]) {
     await page.setViewportSize({ width, height: 720 });
     for (const link of await links.all()) await expect(link.locator("svg"), `${width}px`).toBeHidden();
   }
@@ -230,14 +230,15 @@ async function tabThrough(page: Page, presses: number) {
 test("every control can be reached by Tab and shows a focus ring", async ({ page }) => {
   await page.goto("/organizations");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  // Past the nine sections, the search box, the menu, Add, the table's search and its headings.
-  const table = await tabThrough(page, 24);
+  // Past the nine sections, the search box, the Copilot, the menu, Add, the table's search and its headings.
+  const table = await tabThrough(page, 25);
   for (const name of [
     "A Dashboard",
     "A Deals",
     "A Products",
     "A Bills",
     "INPUT Search organizations, contacts, deals and products",
+    "BUTTON Copilot",
     `BUTTON Menu for ${SIGNED_IN.name}`,
     "BUTTON Add organization",
     "INPUT Search organizations",
@@ -250,19 +251,19 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
 
   await page.goto("/");
   await expect(page.getByTestId("follow-up").first()).toBeVisible();
-  const dashboard = await tabThrough(page, 22);
+  const dashboard = await tabThrough(page, 23);
   expect([...dashboard].some((name) => name.startsWith("INPUT Mark "))).toBe(true);
   expect([...dashboard]).toContain("A Open the pipeline");
 
   await page.goto("/pipeline");
   await expect(page.locator("[data-deal]").first()).toBeVisible();
-  const board = await tabThrough(page, 16);
+  const board = await tabThrough(page, 17);
   expect([...board].some((name) => name.startsWith("BUTTON Add deal to "))).toBe(true);
   expect([...board].some((name) => name.startsWith("A $"))).toBe(true);
 
   await page.goto("/products");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  const products = await tabThrough(page, 21);
+  const products = await tabThrough(page, 22);
   for (const name of ["BUTTON Add product", "INPUT Search products", "INPUT Show archived (2)", "BUTTON Unit price"]) {
     expect([...products], name).toContain(name);
   }
@@ -270,7 +271,7 @@ test("every control can be reached by Tab and shows a focus ring", async ({ page
 
   await page.goto("/bills");
   await expect(page.locator("tbody tr").first()).toBeVisible();
-  const bills = await tabThrough(page, 28);
+  const bills = await tabThrough(page, 29);
   for (const name of ["BUTTON Add bill", "INPUT Search bills", "BUTTON Total"]) {
     expect([...bills], name).toContain(name);
   }
@@ -346,33 +347,38 @@ function linesOf(elements: Locator) {
   );
 }
 
-test("the top bar stays on one line at 1280 by 720, even with the widest date", async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 10, 30, 12, 0) });
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/products");
-  const bar = page.getByRole("banner");
-  await expect(bar).toContainText("Nov 30, 2026");
-  await expect(bar.getByRole("button", { name: `Menu for ${SIGNED_IN.name}` })).toBeVisible();
+// Room the bar must have left over for a scrollbar, which this browser draws over the page.
+const SCROLLBAR = 15;
+const TOP_BAR_GAP = 28;
 
-  expect((await bar.boundingBox())!.height).toBe(56);
-  expect(await linesOf(bar.getByRole("navigation", { name: "Sections" }).getByRole("link"))).toEqual([
-    1, 1, 1, 1, 1, 1, 1, 1, 1,
-  ]);
-  const date = bar.getByText("Nov 30, 2026");
-  expect(await linesOf(date)).toEqual([1]);
-  for (const part of [
-    bar.getByRole("navigation", { name: "Sections" }),
-    bar.getByRole("combobox"),
-    date,
-    bar.getByRole("button", { name: `Menu for ${SIGNED_IN.name}` }),
-  ]) {
-    const box = (await part.boundingBox())!;
-    const barBox = (await bar.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(barBox.y);
-    expect(box.y + box.height).toBeLessThanOrEqual(barBox.y + barBox.height);
-    expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width);
-  }
-});
+for (const width of [1280, 1600]) {
+  test(`the top bar stays on one line ${width}px wide, even with the widest date`, async ({ page }) => {
+    await page.clock.install({ time: new Date(2026, 10, 30, 12, 0) });
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/products");
+    const bar = page.getByRole("banner");
+    await expect(bar).toContainText("Nov 30, 2026");
+    const menu = bar.getByRole("button", { name: `Menu for ${SIGNED_IN.name}` });
+    await expect(menu).toBeVisible();
+    const sections = bar.getByRole("navigation", { name: "Sections" });
+    const search = bar.getByRole("combobox");
+
+    expect((await bar.boundingBox())!.height).toBe(56);
+    expect(await linesOf(sections.getByRole("link"))).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    const date = bar.getByText("Nov 30, 2026");
+    expect(await linesOf(date)).toEqual([1]);
+    for (const part of [sections, search, date, bar.getByRole("button", { name: "Copilot" }), menu]) {
+      const box = (await part.boundingBox())!;
+      const barBox = (await bar.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(barBox.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(barBox.y + barBox.height);
+      expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+    }
+    const sectionsBox = (await sections.boundingBox())!;
+    const spare = (await search.boundingBox())!.x - (sectionsBox.x + sectionsBox.width) - TOP_BAR_GAP;
+    expect(spare).toBeGreaterThanOrEqual(SCROLLBAR);
+  });
+}
 
 test("the Company settings form can be tabbed through in order, with a focus ring on each box", async ({ page }) => {
   await openSettings(page);
